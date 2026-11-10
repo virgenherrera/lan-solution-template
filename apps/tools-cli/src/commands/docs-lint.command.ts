@@ -109,19 +109,32 @@ export class DocsLintCommand extends CommandRunner {
     return [...definers]
       .filter(([, docs]) => docs.length > 1)
       .flatMap(([id, docs]) =>
-        docs.map(
-          (doc) =>
-            `${doc}:${this.definitionLine(doc, id)}: ${id} defined in ${docs.length} docs: ${docs.join(', ')}`,
-        ),
+        docs.map((doc) => {
+          const line = this.definitionLine(doc, id);
+          return line === undefined
+            ? `${doc}:${this.idsLine(doc)}: ${id} listed in ids but not found in body`
+            : `${doc}:${line}: ${id} defined in ${docs.length} docs: ${docs.join(', ')}`;
+        }),
       );
   }
 
-  // meta.toon keeps no lines, so the definition is found in the doc: the bold heading `**ID`, else the first mention.
-  private definitionLine(doc: string, id: string): number {
+  // meta.toon keeps no lines, so the definition is found in the body after the meta block: a bold opener (**ID or **Title (ID).**) or a table row that starts with the id.
+  private definitionLine(doc: string, id: string): number | undefined {
     const lines = readFileSync(join(this.root.path, doc), 'utf8').split('\n');
-    const bold = lines.findIndex((line) => line.includes(`**${id}`));
-    const any = lines.findIndex((line) => line.includes(id));
-    return (bold >= 0 ? bold : any) + 1 || 1;
+    const start = lines.findIndex((line) => line.startsWith('-->')) + 1;
+    const definition = new RegExp(
+      `\\*\\*${id}\\b|\\(${id}\\)\\.\\*\\*|^\\|\\s*${id}\\s*\\|`,
+    );
+    const index = lines.findIndex(
+      (line, i) => i >= start && definition.test(line),
+    );
+    return index >= 0 ? index + 1 : undefined;
+  }
+
+  // Line of the `ids` key in the meta block, where a missing definition is fixed.
+  private idsLine(doc: string): number {
+    const lines = readFileSync(join(this.root.path, doc), 'utf8').split('\n');
+    return lines.findIndex((line) => line.startsWith('ids')) + 1 || 1;
   }
 
   // Rule 3. Reuse, not reimplement: the snippets in the Checks section are the checks.
