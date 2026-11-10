@@ -83,7 +83,7 @@ flowchart LR
 
 [Back to navigation](#navigation)
 
-Slice 3 merges two models into one array. The supervisor and the assembler read the same constant.
+Slice 3 merges two models into one array. The model is owned by [declared services](../architecture/declared-services.md#who-reads-declaredservices).
 
 ```mermaid
 flowchart LR
@@ -231,7 +231,7 @@ The five slices were built on stacked branches. The tip of `chore/nest-standalon
 
 | Slice | Branch | Commits | What it did | QC | Observable result |
 |---|---|---|---|---|---|
-| 1 | `chore/nest-standalone-s1-exit-codes` | `93cd45e` | `EXIT_CODE` in `libs/service-registry/src/constants/exit-code.ts` (ok=0, startupFailed=1, argumentRejected=2). | 9/9 | Exit codes unchanged. |
+| 1 | `chore/nest-standalone-s1-exit-codes` | `93cd45e` | `EXIT_CODE`, owned by [ADR-013 D8](../architecture/adr/ADR-013-nest-standalone-architecture.md#d8-exit-codes-are-named-constants). | 9/9 | Exit codes unchanged. |
 | 2 | Same branch as slice 1. It was committed there by mistake. The branch was already pushed, so history was not rewritten. | `2fc9ae4` `ServiceLogger` in shared-core, `f72d65e` sea-runtime, `cac5533` api-gateway | `SupervisorLogger` removed in step 1. The logging redesign then replaced `ServiceLogger` with `AppLogger` and accepted the D6 decorator. | 10/10 | Step 1: stderr identical, 0 differences. |
 | 3 | `chore/nest-standalone-s3-declared-services` | `61e18dc`, `4f04586` | One `DeclaredServices` model. The `project` field and `entry` removed. | 10/10 | Same `services.json` hash. |
 | 4 | `chore/nest-standalone-s4-dead-code` | `a63e906` | Deleted `ControlMessage`, `StatusSnapshot`, `sharedCoreName`, `SPAWNED_PATTERN`. | 9/9 | Same output and hash. |

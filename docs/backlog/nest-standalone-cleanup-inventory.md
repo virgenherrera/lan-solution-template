@@ -34,7 +34,7 @@ See also: [ADR-013](../architecture/adr/ADR-013-nest-standalone-architecture.md)
 
 | Item | Value |
 |---|---|
-| Status | Done in slices 3 and 4, merged in PR #25 (`cfec959`). Eight rows are `deleted`; `controlMessageSchema` stays `verify`. |
+| Status | Done in slices 3 and 4, merged in PR #25 (`cfec959`). Nine rows are `deleted`; `controlMessageSchema` stays `verify`. |
 | Used by | Slice 4 of [Epic: Nest standalone refactor](nest-standalone-refactor.md) |
 | Requirements | none. No REQ or AC id is invented here. |
 | Rule | Delete only what has zero references in source, tests, tools, scripts and non-TypeScript files. No test or smoke is edited by the refactor. If a deletion needs a test edit, the symbol is not dead. |

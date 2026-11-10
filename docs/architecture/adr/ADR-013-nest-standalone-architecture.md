@@ -232,7 +232,7 @@ D7 is met. Its original byte-identical criterion fell with D5.
 
 Status: Proposed
 
-One `EXIT_CODE` contract (created in slice 1 at `libs/service-registry/src/exit-code.ts`, moved in slice 5 to `libs/service-registry/src/constants/exit-code.ts`) replaces the magic numbers of `process.exit` and `process.exitCode`. The values stay: `0`, `1` and `2` keep the meaning of [ADR-006](ADR-006-sidecar-status-contract.md).
+One `EXIT_CODE` contract replaces the magic numbers of `process.exit` and `process.exitCode`. The values stay: `0`, `1` and `2` keep the meaning of [ADR-006](ADR-006-sidecar-status-contract.md).
 
 The constant covers every value found, including `130` on signal in the PostgreSQL smoke. The inventory lists them.
 
@@ -266,9 +266,9 @@ Logging is not a service and has no place in `startOrder`. TLS certificates are 
 
 Status: Proposed
 
-One constant, `SERVICES` of type `DeclaredServices`, replaces `ServiceRoute` and `ServiceDefinition`. The assembler and the supervisor read the same constant. The [declared services page](../declared-services.md) holds the model.
+One constant, `SERVICES` of type `DeclaredServices`, replaces `ServiceRoute` and `ServiceDefinition`. The [declared services page](../declared-services.md#who-reads-declaredservices) owns the model and who reads it.
 
-The human decided two points on 2026-11-06: a service has no pre or post routines, and `SERVICES` is a plain constant with no helper function, validated by Zod at run time. The reasons and the lost compile-time check of `dependsOn` are in [Decision: plain typed array](../declared-services.md#decision-plain-typed-array).
+The decisions on pre and post routines and on the plain typed array are recorded in [declared services](../declared-services.md#decision-plain-typed-array).
 
 The `web` field is deprecated and this refactor does not touch it ([details](../declared-services.md#deprecated-the-web-flag)).
 

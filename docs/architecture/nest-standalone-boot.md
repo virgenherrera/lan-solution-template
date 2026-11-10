@@ -35,7 +35,7 @@ See also: [ADR-013](adr/ADR-013-nest-standalone-architecture.md) | [Declared ser
 
 This page supports the refactor of [ADR-013](adr/ADR-013-nest-standalone-architecture.md), merged to `main` in PR #25 (`cfec959`). The refactor is a pure structure change. The stdout contract of [ADR-006](adr/ADR-006-sidecar-status-contract.md), the exit code numbers and the boot order do not change. The service model is in [declared services](declared-services.md).
 
-Every file and line cited below comes from mapping reports. One section is superseded by the merged code: [Target module graph](#target-module-graph). [Not verified](#not-verified) lists what a QC check must confirm before the code phase relies on it.
+Most files and lines cited below come from mapping reports made before the merge, and the code has changed since. One section is superseded by the merged code: [Target module graph](#target-module-graph). [Not verified](#not-verified) lists what nobody has re-checked.
 
 | Topic | What you find | Section |
 | --- | --- | --- |
@@ -156,7 +156,7 @@ Superseded. The diagram is the target graph proposed before the refactor. The me
 
 - Every module reads configuration from the validated config singleton.
 - Every logger goes through the Nest `Logger`.
-- The assembler and the supervisor read the same `SERVICES` constant ([Declared services](declared-services.md)).
+- The service model and its readers are owned by [Declared services](declared-services.md#who-reads-declaredservices).
 - Each module folder uses the five role folders in the [folder tree](#target-folder-tree).
 
 | Source | Covers |
@@ -234,7 +234,7 @@ Line format in the `sidecar` target:
 
 [Back to navigation](#navigation)
 
-The exit code contract is owned by [ADR-013 D8](adr/ADR-013-nest-standalone-architecture.md#d8-exit-codes-are-named-constants). The constant lives in `libs/service-registry/src/constants/exit-code.ts`. The numeric values do not change. The table of 26 `process.exit` calls that stood here was superseded by the merged code and is removed; the `tools/scripts/` sites it listed moved to `apps/tools-cli`. Not verified: the current list of exit sites.
+The exit code contract is owned by [ADR-013 D8](adr/ADR-013-nest-standalone-architecture.md#d8-exit-codes-are-named-constants). The numeric values do not change. The table of 26 `process.exit` calls that stood here was superseded by the merged code and is removed; the `tools/scripts/` sites it listed moved to `apps/tools-cli`. Not verified: the current list of exit sites.
 
 ---
 
@@ -253,7 +253,7 @@ apps/<app>/src/
   constants/       constants, including EXIT_CODE and SERVICES
 ```
 
-The role folders (`interfaces`, `schemas`, `services`, `modules`, `constants`) are a proposal of the refactor. Mapping C found that `nest-base` and `virgenherrera` do not use them. They use feature folders with a barrel `index.ts`, a `dto` subfolder, and `*.module.ts`, `*.controller.ts` and `*.filter.ts` files. The layout is therefore a decision of this project, not a copy of the reference.
+Slice 5 applied the role folders (`interfaces`, `schemas`, `services`, `modules`, `constants`) in part, as [ADR-013 D9](adr/ADR-013-nest-standalone-architecture.md#d9-folders-by-role-and-self-describing-names) records. `apps/sea-runtime/src` has `interfaces`, `modules` and `services`, and no `schemas` or `constants` folder. Mapping C found that `nest-base` and `virgenherrera` do not use them. They use feature folders with a barrel `index.ts`, a `dto` subfolder, and `*.module.ts`, `*.controller.ts` and `*.filter.ts` files. The layout is therefore a decision of this project, not a copy of the reference.
 
 Source: mapping C (`folder_convention_check`, `nest_base_tree`).
 
@@ -265,7 +265,7 @@ Source: mapping C (`folder_convention_check`, `nest_base_tree`).
 
 | Item | Why it is missing | Who verifies |
 | --- | --- | --- |
-| Every file and line cited on this page | Mapping reports supplied them; nobody re-read the code | QC before the code phase |
+| Every file and line cited on this page | Mapping reports supplied them; nobody re-read the code after the merge | Whoever next edits the page |
 | The runtime links the `@nestjs/common` version that mapping C inspected | Mapping C could not confirm it | QC |
-| The timing of the gateway exit when certificates are missing | Not observed | Code phase smoke |
-| Child stderr inheritance and the Nest format on a real terminal | Nobody ran a supervisor with a child on a TTY | Code phase smoke |
+| The timing of the gateway exit when certificates are missing | Not observed | Smoke run |
+| Child stderr inheritance and the Nest format on a real terminal | Nobody ran a supervisor with a child on a TTY | Smoke run |
