@@ -952,7 +952,7 @@ docs[107]:
     related[8]: docs/requirements/01-purpose-and-scope.md,docs/requirements/06-web-gateway-https-pwa.md,docs/requirements/08-web-angular.md,docs/requirements/09-desktop-tauri.md,docs/requirements/10-node-sea-distribution.md,docs/architecture/adr/ADR-002-single-sea-portability.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/backlog/poc-1c-sea-build.md
     status: proposed
     updated: 2026-11-10
-    refs[4]: REQ-DESK-01,REQ-SEA-01,REQ-WEB-03,REQ-WEB-04
+    refs[6]: REQ-DESK-01,REQ-RUNTIME-01,REQ-RUNTIME-03,REQ-SEA-01,REQ-WEB-03,REQ-WEB-04
   - doc: lan-solution-template-SRS-v1.6.md
     title: LAN Solution Template SRS v1.6 (historical original)
     type: requirement

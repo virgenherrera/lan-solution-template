@@ -14,31 +14,33 @@ updated: 2026-11-10
 
 [Home](../README.md) | [Requirements](requirements/README.md) | [Architecture](architecture/overview.md) | [Roadmap](roadmap/PROPOSAL.md)
 
-This page is the root every other doc hangs from. The central idea comes from the human, restated here in English. Status is `proposed` until the human confirms it.
+This page is the root every other doc hangs from. Status is `proposed`: no user quote is on file for any line here, so nothing below is a decision. Lines marked "Proposal" are agent text. Lines with `src:` cite an existing doc. The human confirms or corrects the whole page.
 
 ## Central idea
 
-Propose one fullstack solution (NestJS and Angular) on a LAN, reaching each kind of device in its own way:
+Proposal: one fullstack solution (NestJS and Angular) on a LAN, reaching each kind of device in its own way:
 
 - A desktop app, via Tauri.
 - Mobile apps, via PWA. This is why the HTTPS certificates matter.
 - Angular techniques such as code splitting and Module Federation, to deliver to each device the app it needs.
 - A backend: a NestJS API gateway.
 
+The human proposed this idea in conversation. A verbatim quote is not yet recorded in the repo.
+
 ## Core parts
 
-- **Desktop app.** Tauri v2 ships the Node SEA as a sidecar ([REQ-DESK-01](requirements/09-desktop-tauri.md)). See [09 Desktop Tauri](requirements/09-desktop-tauri.md).
-- **Mobile apps.** Delivered as a PWA. The human ties the HTTPS certificates to the PWA. The LAN TLS rules are in [06 Web gateway, HTTPS, PWA](requirements/06-web-gateway-https-pwa.md).
-- **Per-device delivery.** The human wants code splitting and Module Federation to give each device the app it needs. The SRS states only two parts: protected routes lazy-load ([REQ-WEB-03](requirements/08-web-angular.md)), and federation is prepared with no fictitious remotes ([REQ-WEB-04](requirements/08-web-angular.md)). Per-device delivery itself is not verified in the SRS. See [08 Web Angular](requirements/08-web-angular.md).
-- **Backend.** A NestJS API gateway, the only public HTTP entry point of the LAN ([06](requirements/06-web-gateway-https-pwa.md)). See [01 Purpose and scope](requirements/01-purpose-and-scope.md).
+- **Desktop app.** Tauri v2 ships the Node SEA as a sidecar. src: [REQ-DESK-01](requirements/09-desktop-tauri.md).
+- **Mobile apps.** The SRS covers a PWA over LAN TLS. src: [06 Web gateway, HTTPS, PWA](requirements/06-web-gateway-https-pwa.md). The link between the HTTPS certificates and the PWA is a proposal; the SRS rules are TLS-04 and PWA-01 to 03 in that page.
+- **Per-device delivery.** The SRS states only two parts: protected routes lazy-load (src: [REQ-WEB-03](requirements/08-web-angular.md)), and federation is prepared with no fictitious remotes (src: [REQ-WEB-04](requirements/08-web-angular.md)). Per-device delivery itself is not verified in the SRS. Proposal: code splitting and Module Federation serve this part.
+- **Backend.** A NestJS API gateway. The HTTPS gateway is the only public HTTP entry point of the LAN. src: [01 Purpose and scope](requirements/01-purpose-and-scope.md).
 
-## Supporting decisions
+## Supporting parts
 
-These two decisions come from the human. They support the core parts and are not parts themselves.
+Proposal: these two support the core parts and are not parts themselves.
 
-- **sea-runtime.** One SEA per platform: the same file runs the supervisor and each service ([ADR-002](architecture/adr/ADR-002-single-sea-portability.md)). Human reason: orchestrate child processes so that no more than one Node binary is embedded per microservice, and so that an all-in-one sidecar can be bundled. Links: [ADR-002](architecture/adr/ADR-002-single-sea-portability.md), [ADR-012](architecture/adr/ADR-012-sea-runtime-child-registry.md), [10 Node SEA distribution](requirements/10-node-sea-distribution.md).
-- **sea-build.** The `compile-sea` build bundles the Nest entrypoints into that single SEA ([REQ-SEA-01](requirements/10-node-sea-distribution.md)). Delivered in POC-1c. Links: [POC-1c SEA build](backlog/poc-1c-sea-build.md), [10 Node SEA distribution](requirements/10-node-sea-distribution.md).
+- **sea-runtime.** One SEA per platform: the same file runs the supervisor and each service. src: [ADR-002](architecture/adr/ADR-002-single-sea-portability.md), [REQ-RUNTIME-01 and REQ-RUNTIME-03](requirements/09-desktop-tauri.md). The child registry is in [ADR-012](architecture/adr/ADR-012-sea-runtime-child-registry.md). More in [10 Node SEA distribution](requirements/10-node-sea-distribution.md). The installer holds one physical SEA, not a Node binary per service (src: REQ-RUNTIME-01). The all-in-one sidecar motive is not stated in a cited doc: not verified.
+- **sea-build.** The `compile-sea` command bundles the entrypoints into that single SEA. src: [REQ-SEA-01](requirements/10-node-sea-distribution.md). Built in POC-1c. src: [POC-1c SEA build](backlog/poc-1c-sea-build.md).
 
 ## Test for any doc
 
-Every doc must answer one question: which part of the central idea requires it? If no part does, the doc is a candidate for deletion. Only the human decides.
+Proposal: every doc answers one question. Which part of the central idea requires it? If no part does, the doc is a candidate for deletion. Only the human decides.
