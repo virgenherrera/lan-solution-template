@@ -46,7 +46,7 @@ updated: 2026-11-09
 **REQ-SEA-03.** SEA baseline: `useVfs: false`, `useSnapshot: false`, `useCodeCache: true` **only for compatible native builds**. In any cross build with an incompatible code cache, it **MUST** be disabled and documented. The release configuration **SHOULD** set `execArgvExtension: "none"` so that `NODE_OPTIONS` cannot alter runtime flags. If an extension is needed for diagnostics, it must be explicit. It must not ship as an insecure default.
 
 **REQ-SEA-04.** SQL migrations and **the compiled output `dist/web-angular`** **MUST** be embedded as SEA assets. Never embed its sources. The embedding uses `node:sea` and a manifest of paths/hashes. The **`sea-runtime` supervisor (not the backend)** **MUST** send the web tree to `api-gateway` over IPC from memory, without extraction (`--web ipc`, POC-1f). It **MUST NOT** treat `getAsset()` as a path/directory.
-  *Human decision 17 (extraction and `--web-root`) is replaced by POC-1f: [stages](../architecture/stages.md). Not verified against the SRS owner. The spike result is in [SPIKE-spa-serving](../results/POC-01-Result.md).*
+  *Human decision 17 (extraction and `--web-root`) is replaced by POC-1f: [stages](../architecture/stages.md). Not verified against the SRS owner. The spike result is in [POC-01-Result](../results/POC-01-Result.md).*
 
 **REQ-SEA-05.** Databases, configurations, logs, certificates, extracted native extensions and models **MUST** reside outside the read-only executable. The base directory, the `config.json` location, the permissions and the strict-config rule are in [REQ-CFG-05](04-configuration.md). In a SEA the base directory is the directory of `process.execPath`. The distribution **MUST** work without a connection at runtime.
 

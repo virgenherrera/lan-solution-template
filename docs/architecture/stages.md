@@ -7,7 +7,7 @@ summary: The human's stage idea of 2026-11-09, stage table, promotion tools, cro
 ids[0]:
 related[5]: docs/architecture/overview.md,docs/architecture/current-state.md,docs/requirements/11-nx-quality-testing.md,docs/backlog/td-compile-sea-standalone.md,docs/architecture/adr/ADR-013-nest-standalone-architecture.md
 status: proposed
-updated: 2026-11-09
+updated: 2026-11-10
 -->
 
 # Stages and promotion tools
@@ -43,7 +43,7 @@ Source: the human, 2026-11-09, in conversation. This is a paraphrase, not a quot
 - The transversal promotion tools are to be redesigned surgically, after asking what each one is for.
 - The APP suites are per stage, so Nx can pick by the folders a PR touches the suites that must run (`nx affected`). That needs the stage dependency edges in the project graph.
 
-The full line-by-line duplicate inventory is in git history at commit 79c2cf4. It will be regenerated when the refactor starts.
+The full line-by-line duplicate inventory is in git history at commit 79c2cf4. It predates the Nest standalone refactor, merged in PR #25 ([ADR-013](adr/ADR-013-nest-standalone-architecture.md)), so its line numbers may have drifted. Not verified against current code.
 
 ## Stage model
 
