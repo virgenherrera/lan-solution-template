@@ -29,7 +29,7 @@ Database adapters and startup order. Next: [web gateway, HTTPS and PWA](06-web-g
 
 | Topic | Point |
 |---|---|
-| Adapters | SQLite (default, built); PostgreSQL (alternative, TBD: [POC-6](../backlog/poc-6-postgresql-adapter-parity.md)) |
+| Adapters | SQLite (default, built); PostgreSQL (alternative, TBD: [POC-6](../results/POC-06-Result.md)) |
 | Vectors | `sqlite-vector` and `pgvector` |
 | Schemas | Own schemas and migrations per engine |
 | Migrator | In-house, in the supervisor at startup; `drizzle-kit` runs at build time only |

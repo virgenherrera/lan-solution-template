@@ -4,7 +4,7 @@ doc: docs/backlog/service-status-indicator.md
 title: "Service status indicator"
 type: backlog
 summary: "Backlog item: per-service status owned by the supervisor and published as stdout events; tray and web UI consumers are open."
-related[4]: docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/backlog/README.md,docs/backlog/poc-5-tauri-sidecar-desktop-shell.md,docs/results/POC-02-Result.md
+related[4]: docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/backlog/README.md,docs/results/POC-05-Result.md,docs/results/POC-02-Result.md
 status: current
 updated: 2026-11-10
 -->
@@ -35,7 +35,7 @@ updated: 2026-11-10
 | Status | Supervisor side done: the `status` event on the sidecar stdout ([ADR-006](../architecture/adr/ADR-006-sidecar-status-contract.md)). Tray and web UI consumers are open. No POC id |
 | Origin | Human request: "un estado (estilo xampp) mostrando que el servicio esta iniciando o reiniciando" |
 | Depends on | [POC-2](../results/POC-02-Result.md) slices 2d and 2e, both done |
-| Natural consumer | [POC-5](poc-5-tauri-sidecar-desktop-shell.md) tray |
+| Natural consumer | [POC-5](../results/POC-05-Result.md) tray |
 | Requirements | None cite this item. No REQ or AC id |
 
 ---
@@ -65,7 +65,7 @@ The aggregate state alone hides a restart: a pending restart collapses into `deg
 
 | Consumer | Today | Need |
 |---|---|---|
-| Tray in [POC-5](poc-5-tauri-sidecar-desktop-shell.md) | Tray states `starting`, `ready`, `error` ([REQ-DESK-03](../requirements/09-desktop-tauri.md)). Rabbit hole A5: whether the tray shows `degraded` | Show `restarting` and per-service state. Needs a decision on A5 |
+| Tray in [POC-5](../results/POC-05-Result.md) | Tray states `starting`, `ready`, `error` ([REQ-DESK-03](../requirements/09-desktop-tauri.md)). Rabbit hole A5: whether the tray shows `degraded` | Show `restarting` and per-service state. Needs a decision on A5 |
 | Web UI | None | A status view that survives a gateway restart. No endpoint exists. Needs a transport decision |
 
 ---
@@ -78,7 +78,7 @@ The aggregate state alone hides a restart: a pending restart collapses into `deg
 - No log viewer. Logs stay on the supervisor stderr.
 - No start, stop or restart buttons. This item shows state only.
 - No new requirement or acceptance criterion.
-- No tray design. [POC-5](poc-5-tauri-sidecar-desktop-shell.md) owns it.
+- No tray design. [POC-5](../results/POC-05-Result.md) owns it.
 
 ---
 

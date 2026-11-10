@@ -5,7 +5,7 @@ title: "Technical debt: tools/scripts outside the standalone pattern"
 type: backlog
 summary: "Technical debt record TD-TOOLS-01: all of tools/scripts becomes one CLI app that follows the ADR-013 entrypoint pattern."
 ids[0]:
-related[5]: docs/architecture/current-state.md,docs/backlog/README.md,docs/backlog/nest-standalone-refactor.md,docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/requirements/10-node-sea-distribution.md
+related[4]: docs/architecture/current-state.md,docs/backlog/README.md,docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/requirements/10-node-sea-distribution.md
 status: proposed
 updated: 2026-11-10
 -->
@@ -226,4 +226,4 @@ High-risk item 5, delivery or environment. `package`, `smoke-sea` and the instal
 - [Current state and direction](../architecture/current-state.md): the component map, the test direction and the gaps.
 - [ADR-013](../architecture/adr/ADR-013-nest-standalone-architecture.md): the entrypoint pattern, D2 (logger), D4 (`provideLogger`), D8 (exit codes).
 - [10-node-sea-distribution.md](../requirements/10-node-sea-distribution.md): REQ-SEA-01, REQ-SEA-03, REQ-SEA-04.
-- [Backlog](README.md) and the [Nest standalone refactor follow-ups](nest-standalone-refactor.md#follow-ups).
+- [Backlog](README.md) and the [Nest standalone refactor follow-ups](../architecture/adr/ADR-013-nest-standalone-architecture.md#delivery-of-the-refactor-pr-25).

@@ -4,16 +4,16 @@ doc: docs/backlog/poc-7-auth-roles.md
 title: "POC-7 Auth and roles"
 type: backlog
 summary: "Backlog item for authentication and roles."
-related[3]: docs/backlog/README.md,docs/backlog/poc-6-postgresql-adapter-parity.md,docs/backlog/poc-8-msi-matrix-versioning.md
+related[3]: docs/backlog/README.md,docs/results/POC-06-Result.md,docs/backlog/poc-8-msi-matrix-versioning.md
 status: current
-updated: 2026-10-30
+updated: 2026-11-10
 -->
 
 # POC-7: Auth and roles
 
 [Home](../../README.md) | [Requirements](../requirements/README.md) | [Architecture](../architecture/overview.md) | [Standards](../standards/README.md) | [Roadmap](../roadmap/PROPOSAL.md) | [Traceability](../requirements/traceability.md) | [Backlog](README.md)
 
-[Previous](poc-6-postgresql-adapter-parity.md) | [Up](README.md) | [Next](poc-8-msi-matrix-versioning.md)
+[Previous](../results/POC-06-Result.md) | [Up](README.md) | [Next](poc-8-msi-matrix-versioning.md)
 
 ## Navigation
 

@@ -4,14 +4,14 @@ doc: docs/results/POC-01-Result.md
 title: "POC-1 Result"
 type: backlog
 summary: "Consolidated result of POC-1 slices 1a to 1e: versions, OS and Node matrix, manual edits, deviations and open items."
-related[4]: docs/backlog/README.md,docs/backlog/poc-1e-hardening-desktop-skeleton.md,docs/results/POC-01c-Result.md,docs/architecture/adr/ADR-001-version-substitutions.md
+related[3]: docs/backlog/README.md,docs/results/POC-01c-Result.md,docs/architecture/adr/ADR-001-version-substitutions.md
 status: current
 updated: 2026-11-10
 -->
 
 # POC-1 Result
 
-Consolidated result of POC-1, slices 1a to 1e. Backlog: [POC-1e](../backlog/poc-1e-hardening-desktop-skeleton.md) and [backlog index](../backlog/README.md). Slice page: [1c](POC-01c-Result.md). Slices 1a, 1b and 1d are in [Slice findings](#slice-findings-1a-1b-and-1d). Decision record: [ADR-001](../architecture/adr/ADR-001-version-substitutions.md).
+Consolidated result of POC-1, slices 1a to 1e. Backlog index: [backlog](../backlog/README.md). Slice page: [1c](POC-01c-Result.md). Slices 1a, 1b and 1d are in [Slice findings](#slice-findings-1a-1b-and-1d). Decision record: [ADR-001](../architecture/adr/ADR-001-version-substitutions.md).
 
 ## Summary
 
@@ -143,6 +143,24 @@ Each entry has no CLI route, or the CLI could not write it. Full rows with reaso
 - `apps/sea-runtime/package.json` and `apps/desktop/package.json`: project-level `dependsOn` lists `test` explicitly. Reason: a project-level `dependsOn` replaces the `targetDefaults` list.
 - `package.json`: root `securityCheck` script and `test` script. Reason: no CLI writes a security gate or a filter adapter call.
 - `tools/scripts/test-filter.ts`: new file. Reason: no CLI generates it.
+
+## Delivery and backlog scope
+
+The backlog pages of slices 1a to 1e were folded into this page and removed. Their tasks are all done except the two items noted under Open items.
+
+| Slice | Delivered | Acceptance criteria of the pitch | OQ cited |
+|---|---|---|---|
+| 1a Monorepo init | PR #4 (commit `2c815c9`, slices 1a to 1c) | AC-01, AC-22, AC-23, AC-24 | OQ3 (Node line against the pin) |
+| 1b Nest apps | PR #4 | AC-13 | none |
+| 1c SEA build | PR #4 | none cited by its tasks | none |
+| 1d Angular and link | PR #5 | AC-13 | Decision Log item 17 (settled by the classification rule below) |
+| 1e Hardening and desktop skeleton | PR #6 | AC-01, AC-02, AC-13, AC-19, AC-22, AC-32, AC-33, AC-34 | OQ4 (OS targets follow Tauri 2, decided, human decision 15) |
+
+Three backlog items were never ticked: the Tauri 2 supported-operating-systems check (the saved prerequisites page gives no WebView2 minimum), the Linux `libatomic.so.1` decision from 1c (closed by POC-2 slice 2g: install `libatomic1`; see the [POC-2 result](POC-02-Result.md)), and the 1c clause "invalidate the build when a registered service is added or changed" moved to POC-2 and was proved there (REQ-BUILD-04).
+
+The pnpm trust policy in `pnpm-workspace.yaml` (commit `124ebc6`) declares `allowBuilds: true` for `@parcel/watcher`, `esbuild`, `lmdb`, `msgpackr-extract` and `nx`, and `allowBuilds: false` for `@nestjs/core`. `minimumReleaseAgeExclude` and `auditConfig.ignoreCves` are empty. The `securityCheck` of 1e runs `pnpm audit --audit-level=high` and fails closed.
+
+---
 
 ## Slice findings 1a, 1b and 1d
 

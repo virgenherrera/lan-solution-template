@@ -5,14 +5,14 @@ title: "ADR-009 Desktop process model"
 type: architecture
 summary: "How the Tauri host starts, watches and stops the SEA supervisor, and how it trusts ca.crt. Verified on macOS only."
 ids[0]:
-related[10]: docs/architecture/adr/ADR-002-single-sea-portability.md,docs/results/POC-05-Result.md,docs/backlog/poc-5-tauri-sidecar-desktop-shell.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/adr/ADR-010-first-run-admin-setup.md,docs/architecture/overview.md,docs/roadmap/PROPOSAL.md,docs/requirements/09-desktop-tauri.md
+related[9]: docs/architecture/adr/ADR-002-single-sea-portability.md,docs/results/POC-05-Result.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/adr/ADR-010-first-run-admin-setup.md,docs/architecture/overview.md,docs/roadmap/PROPOSAL.md,docs/requirements/09-desktop-tauri.md
 status: proposed
-updated: 2026-11-09
+updated: 2026-11-10
 -->
 
 # ADR-009: Desktop process model
 
-[Overview](../overview.md) | [Roadmap](../../roadmap/PROPOSAL.md) | [ADR-006](ADR-006-sidecar-status-contract.md) | [ADR-007](ADR-007-persistence-system.md) | [ADR-008](ADR-008-tls-trust-model.md) | [POC-5 result](../../results/POC-05-Result.md) | [POC-5 backlog](../../backlog/poc-5-tauri-sidecar-desktop-shell.md)
+[Overview](../overview.md) | [Roadmap](../../roadmap/PROPOSAL.md) | [ADR-006](ADR-006-sidecar-status-contract.md) | [ADR-007](ADR-007-persistence-system.md) | [ADR-008](ADR-008-tls-trust-model.md) | [POC-5 result](../../results/POC-05-Result.md)
 
 ## Navigation
 

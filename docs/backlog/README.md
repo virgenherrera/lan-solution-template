@@ -25,7 +25,7 @@ updated: 2026-11-10
 
 [Back to navigation](#navigation)
 
-Local epics from the roadmap pitches. Start at [POC-1a](poc-1a-monorepo-init.md). POC-1 is the umbrella id of slices 1a to 1e. POC-2 is the umbrella id of slices 2a to 2h. Merged: PRs #4 to #6 (POC-1), #11 (POC-2), #12 and #13 (persistence stack), #14, #15, #16, #17 (persistence system), #18 (POC-4), #21 (POC-5, squash `35525d9`), #22 (POC-8, squash `e2c63e6`), #23 (POC-6, squash `c510d54`), #24 (sea-runtime review findings, `3126021`), #25 (Nest standalone refactor, squash `cfec959`).
+Local epics from the roadmap pitches. Start at the [POC-1 result](../results/POC-01-Result.md). POC-1 is the umbrella id of slices 1a to 1e. POC-2 is the umbrella id of slices 2a to 2h. Merged: PRs #4 to #6 (POC-1), #11 (POC-2), #12 and #13 (persistence stack), #14, #15, #16, #17 (persistence system), #18 (POC-4), #21 (POC-5, squash `35525d9`), #22 (POC-8, squash `e2c63e6`), #23 (POC-6, squash `c510d54`), #24 (sea-runtime review findings, `3126021`), #25 (Nest standalone refactor, squash `cfec959`).
 
 ```mermaid
 flowchart LR
@@ -66,18 +66,14 @@ Slices 1a to 1e together cover the POC-1 pitch (AC-01, AC-02, AC-13, AC-19, AC-2
 
 | POC | Epic file | Status | AC ids (pitch) |
 |---|---|---|---|
-| POC-1a | [Monorepo init](poc-1a-monorepo-init.md) | Delivered in PR #4 (commit `2c815c9`, slices 1a to 1c) | AC-01, AC-22, AC-23, AC-24 |
-| POC-1b | [Nest apps](poc-1b-nest-apps.md) | Delivered in PR #4 | AC-13 |
-| POC-1c | [SEA build](poc-1c-sea-build.md) | Delivered in PR #4 | none cited by its tasks |
-| POC-1d | [Angular and link](poc-1d-angular-link.md) | Delivered in PR #5 | AC-13 |
-| POC-1e | [Hardening and desktop skeleton](poc-1e-hardening-desktop-skeleton.md) | Delivered in PR #6 | AC-01, AC-02, AC-13, AC-19, AC-22, AC-32, AC-33, AC-34 |
+| POC-1 | [Monorepo, Nest apps, SEA build, Angular link, hardening and desktop skeleton (slices 1a to 1e)](../results/POC-01-Result.md) | Delivered in PR #4 (commit `2c815c9`, slices 1a to 1c), PR #5 (1d) and PR #6 (1e); see also [POC-1c](../results/POC-01c-Result.md) | AC-01, AC-02, AC-13, AC-19, AC-22, AC-23, AC-24, AC-32, AC-33, AC-34 |
 | POC-2 | [Single SEA and runtime supervisor](../results/POC-02-Result.md) | Done and merged in PR #11, slices 2a to 2h; decision: [ADR-002](../architecture/adr/ADR-002-single-sea-portability.md) | AC-11, AC-28, AC-29, AC-30, AC-31 |
 | POC-3 | [Config and SQLite vector persistence inside the SEA](../results/POC-03-Result.md) | Done and merged in PR #12, slices 3a to 3g; config and paths later changed by the persistence system | AC-07, AC-08, AC-10 |
 | DBM | [Drizzle build-time migrations](../results/DBM-Result.md) | Done and merged in PR #12, slices DBM-a to DBM-h; extends POC-3 | AC-07, AC-08, AC-10 (as POC-3) |
 | DBM schema gate | [Live schema validation at startup](../results/DBM-Schema-Gate-Result.md) | Done and merged in PR #12, slices DBM-i to DBM-n (DBM-n is the api-gateway database module); extends DBM | AC-07, AC-08, AC-10 (as POC-3) |
 | POC-4 | [HTTPS gateway serving the Angular PWA](../results/POC-04-Result.md) | Done and merged in PR #18 (T0 to T8, independent verification included); decision: [ADR-008](../architecture/adr/ADR-008-tls-trust-model.md); result: [POC-04-Result](../results/POC-04-Result.md) | AC-04, AC-05, AC-12, AC-14, AC-15, AC-16, AC-17 |
-| POC-5 | [Tauri desktop shell with SEA sidecar](poc-5-tauri-sidecar-desktop-shell.md) | Done and merged in PR #21 (squash `35525d9`), server mode, verified on macOS only; client mode pending; see [POC-05-Result](../results/POC-05-Result.md), [ADR-009](../architecture/adr/ADR-009-desktop-process-model.md) and the proposed [ADR-010](../architecture/adr/ADR-010-first-run-admin-setup.md) | AC-03, AC-18, AC-20, AC-30 |
-| POC-6 | [PostgreSQL adapter parity (built on branch)](poc-6-postgresql-adapter-parity.md) | Built on `minor/poc-06-postgresql-parity` (adapter, migrations, parity check and the Docker APP smoke test `sea-runtime:smoke-pg`). Merged in PR #23 (squash `c510d54`). Verified on macOS arm64 with `pgvector/pgvector:pg17` only; see [POC-06-Result](../results/POC-06-Result.md) | AC-09 |
+| POC-5 | [Tauri desktop shell with SEA sidecar](../results/POC-05-Result.md) | Done and merged in PR #21 (squash `35525d9`), server mode, verified on macOS only; client mode pending; see [POC-05-Result](../results/POC-05-Result.md), [ADR-009](../architecture/adr/ADR-009-desktop-process-model.md) and the proposed [ADR-010](../architecture/adr/ADR-010-first-run-admin-setup.md) | AC-03, AC-18, AC-20, AC-30 |
+| POC-6 | [PostgreSQL adapter parity (built on branch)](../results/POC-06-Result.md) | Built on `minor/poc-06-postgresql-parity` (adapter, migrations, parity check and the Docker APP smoke test `sea-runtime:smoke-pg`). Merged in PR #23 (squash `c510d54`). Verified on macOS arm64 with `pgvector/pgvector:pg17` only; see [POC-06-Result](../results/POC-06-Result.md) | AC-09 |
 | POC-7 | [Auth and roles](poc-7-auth-roles.md) | Cycle 3 (planned) | AC-06 |
 | POC-8 | [MSI credential dialog, platform matrix and lockstep versioning](poc-8-msi-matrix-versioning.md) | Built on `chore/poc-08-matrix-versioning` in macOS only (human decision, 2026-11-04): lockstep versioning, platform matrix, macOS `.pkg` installer with per-install CA and uninstall. The `.pkg` is built and inspected, NOT installed. Merged in PR #22 (squash `e2c63e6`). Result: [POC-08-Result](../results/POC-08-Result.md); decisions: the proposed [ADR-011](../architecture/adr/ADR-011-macos-installer-and-install-time-trust.md). Windows and Linux are [technical debt](td-windows-linux-distribution.md) | AC-21, AC-25, AC-33 |
 | POC-9 | [GitHub Actions CI/CD and releases (HOLD)](poc-9-ci-cd-releases.md) | HOLD (decision 9) | AC-26, AC-27, AC-35, AC-36, AC-02, AC-32 |
@@ -88,7 +84,7 @@ Slices 1a to 1e together cover the POC-1 pitch (AC-01, AC-02, AC-13, AC-19, AC-2
 | none | [Technical debt: Windows and Linux distribution](td-windows-linux-distribution.md) | Technical debt, no design, nothing verified; cut from POC-8 by the human on 2026-11-04, plus the macOS follow-ups that POC-8 left | none (no new id) |
 | none | [Technical debt: compile-sea.ts standalone pattern](td-compile-sea-standalone.md) | Technical debt TD-TOOLS-01, proposed, not scheduled; `tools/scripts/compile-sea.ts` (498 lines) moves to the ADR-013 entrypoint pattern; open decision: Nest standalone or a simple class | none (no new id) |
 | none | [Persistence system](../architecture/adr/ADR-007-persistence-system.md) | Done and merged in PR #17 | AC-07, AC-08, AC-10 (as POC-3) |
-| none | [Epic: Nest standalone refactor](nest-standalone-refactor.md) | Done and merged in PR #25 (squash `cfec959`); human acceptance of the Proposed decisions still pending: five ordered slices (exit code constants, Nest Logger, unified DeclaredServices, dead code cleanup, folder reorganization); decision: [ADR-013](../architecture/adr/ADR-013-nest-standalone-architecture.md) | none (no new id) |
+| none | [Epic: Nest standalone refactor](../architecture/adr/ADR-013-nest-standalone-architecture.md#delivery-of-the-refactor-pr-25) | Done and merged in PR #25 (squash `cfec959`); human acceptance of the Proposed decisions still pending: five ordered slices (exit code constants, Nest Logger, unified DeclaredServices, dead code cleanup, folder reorganization); decision: [ADR-013](../architecture/adr/ADR-013-nest-standalone-architecture.md) | none (no new id) |
 
 ---
 

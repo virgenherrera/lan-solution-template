@@ -5,9 +5,9 @@ title: "ADR-006 Sidecar status contract and typed service array"
 type: architecture
 summary: "Defines the stdio contract with the host, no HTTP listener, and one typed array that declares the services."
 ids[0]:
-related[5]: docs/architecture/adr/ADR-002-single-sea-portability.md,docs/architecture/overview.md,docs/backlog/service-status-indicator.md,docs/backlog/poc-5-tauri-sidecar-desktop-shell.md,docs/requirements/traceability.md
+related[5]: docs/architecture/adr/ADR-002-single-sea-portability.md,docs/architecture/overview.md,docs/backlog/service-status-indicator.md,docs/results/POC-05-Result.md,docs/requirements/traceability.md
 status: current
-updated: 2026-11-09
+updated: 2026-11-10
 -->
 
 # ADR-006: Sidecar status contract and typed service array

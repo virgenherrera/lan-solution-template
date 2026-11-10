@@ -5,14 +5,14 @@ title: "Declared services contract"
 type: architecture
 summary: "Single DeclaredServices model (implemented in slice 3) that replaced ServiceRoute and ServiceDefinition, validated at run time, with no per-service routines."
 ids[0]:
-related[6]: docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/nest-standalone-boot.md,docs/backlog/nest-standalone-refactor.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/overview.md
+related[5]: docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/nest-standalone-boot.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/overview.md
 status: current
 updated: 2026-11-10
 -->
 
 # Declared services contract
 
-[Overview](overview.md) | [ADR-013](adr/ADR-013-nest-standalone-architecture.md) | [Nest standalone boot](nest-standalone-boot.md) | [ADR-009](adr/ADR-009-desktop-process-model.md) | [Epic](../backlog/nest-standalone-refactor.md)
+[Overview](overview.md) | [ADR-013](adr/ADR-013-nest-standalone-architecture.md) | [Nest standalone boot](nest-standalone-boot.md) | [ADR-009](adr/ADR-009-desktop-process-model.md)
 
 ## Navigation
 
@@ -31,7 +31,7 @@ updated: 2026-11-10
 
 Implemented in slice 3, 2026-11-06. Two decisions by the human shaped it: the contract carries no per-service routines, and the array is a plain typed constant validated at run time.
 
-Slice 3 is a pure refactor, merged in PR #25 (`cfec959`; slice status in the [epic result](../backlog/nest-standalone-refactor.md#result)). The `services.json` asset is byte-identical to the one built before the slice. The model lives in `libs/service-registry/src/schemas/declared-services.ts`.
+Slice 3 is a pure refactor, merged in PR #25 (`cfec959`; slice status in [ADR-013](adr/ADR-013-nest-standalone-architecture.md#delivery-of-the-refactor-pr-25)). The `services.json` asset is byte-identical to the one built before the slice. The model lives in `libs/service-registry/src/schemas/declared-services.ts`.
 
 The author read the code lines cited in the tables. Claims taken from mapping reports are collected in [Not verified](#not-verified).
 
@@ -89,7 +89,7 @@ The `web` field stays in the contract unchanged and is marked deprecated. Nothin
 
 Today the Angular build output is embedded in the SEA binary. The supervisor reads it and sends it to the gateway over IPC at every start. The IPC path exists because the gateway must run without SEA (REQ-NET-02, `docs/roadmap/PROPOSAL.md:808`).
 
-The target is an idea of the human, not scheduled. The build script of the service takes care of what it needs, for example a pre-step that runs the Angular build and leaves the bundle next to the service. The `web` flag and the `--web ipc` argument then disappear. See the follow-up in the [epic](../backlog/nest-standalone-refactor.md#follow-ups).
+The target is an idea of the human, not scheduled. The build script of the service takes care of what it needs, for example a pre-step that runs the Angular build and leaves the bundle next to the service. The `web` flag and the `--web ipc` argument then disappear. See the follow-up in [ADR-013](adr/ADR-013-nest-standalone-architecture.md#delivery-of-the-refactor-pr-25).
 
 ```mermaid
 flowchart LR

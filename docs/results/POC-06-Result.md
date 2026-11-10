@@ -5,14 +5,14 @@ title: "POC-06 Result"
 type: backlog
 summary: "Result of POC-6: PostgreSQL adapter with pgvector, migrations, parity check and a Docker APP smoke test. Branch built, health and dependency cleanup added, PR pending."
 ids[0]:
-related[8]: docs/backlog/poc-6-postgresql-adapter-parity.md,docs/architecture/adr/ADR-003-config-and-db-strategy.md,docs/architecture/adr/ADR-004-drizzle-build-time-migrations.md,docs/architecture/adr/ADR-005-live-schema-validation.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/results/POC-05-Result.md,docs/standards/README.md,docs/roadmap/PROPOSAL.md
+related[7]: docs/architecture/adr/ADR-003-config-and-db-strategy.md,docs/architecture/adr/ADR-004-drizzle-build-time-migrations.md,docs/architecture/adr/ADR-005-live-schema-validation.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/results/POC-05-Result.md,docs/standards/README.md,docs/roadmap/PROPOSAL.md
 status: current
-updated: 2026-11-05
+updated: 2026-11-10
 -->
 
 # POC-06 Result
 
-Branch: `minor/poc-06-postgresql-parity`. Epic: [POC-6](../backlog/poc-6-postgresql-adapter-parity.md). Decisions: [ADR-003](../architecture/adr/ADR-003-config-and-db-strategy.md) (adapter, `pg` config block, no vector fallback) and [ADR-005](../architecture/adr/ADR-005-live-schema-validation.md) (live schema per engine). No new ADR: every decision of this slice already sits in those two and in decision 10 of the [proposal](../roadmap/PROPOSAL.md#adr-index). Pull request: pending.
+Branch: `minor/poc-06-postgresql-parity`. Backlog index: [backlog](../backlog/README.md). Decisions: [ADR-003](../architecture/adr/ADR-003-config-and-db-strategy.md) (adapter, `pg` config block, no vector fallback) and [ADR-005](../architecture/adr/ADR-005-live-schema-validation.md) (live schema per engine). No new ADR: every decision of this slice already sits in those two and in decision 10 of the [proposal](../roadmap/PROPOSAL.md#adr-index). Pull request: pending.
 
 ## Summary
 

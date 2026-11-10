@@ -1,4 +1,4 @@
-docs[78]:
+docs[70]:
   - doc: docs/architecture/adr/ADR-001-version-substitutions.md
     title: ADR-001 Version substitutions in POC-1
     type: architecture
@@ -49,9 +49,9 @@ docs[78]:
     type: architecture
     summary: "Defines the stdio contract with the host, no HTTP listener, and one typed array that declares the services."
     ids: []
-    related[5]: docs/architecture/adr/ADR-002-single-sea-portability.md,docs/architecture/overview.md,docs/backlog/service-status-indicator.md,docs/backlog/poc-5-tauri-sidecar-desktop-shell.md,docs/requirements/traceability.md
+    related[5]: docs/architecture/adr/ADR-002-single-sea-portability.md,docs/architecture/overview.md,docs/backlog/service-status-indicator.md,docs/results/POC-05-Result.md,docs/requirements/traceability.md
     status: current
-    updated: 2026-11-09
+    updated: 2026-11-10
     refs[1]: REQ-RUNTIME-05
   - doc: docs/architecture/adr/ADR-007-persistence-system.md
     title: ADR-007 Persistence system
@@ -76,18 +76,18 @@ docs[78]:
     type: architecture
     summary: "How the Tauri host starts, watches and stops the SEA supervisor, and how it trusts ca.crt. Verified on macOS only."
     ids: []
-    related[10]: docs/architecture/adr/ADR-002-single-sea-portability.md,docs/results/POC-05-Result.md,docs/backlog/poc-5-tauri-sidecar-desktop-shell.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/adr/ADR-010-first-run-admin-setup.md,docs/architecture/overview.md,docs/roadmap/PROPOSAL.md,docs/requirements/09-desktop-tauri.md
+    related[9]: docs/architecture/adr/ADR-002-single-sea-portability.md,docs/results/POC-05-Result.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/adr/ADR-010-first-run-admin-setup.md,docs/architecture/overview.md,docs/roadmap/PROPOSAL.md,docs/requirements/09-desktop-tauri.md
     status: proposed
-    updated: 2026-11-09
+    updated: 2026-11-10
     refs[5]: REQ-DESK-06,REQ-ECO-01,REQ-ECO-06,REQ-SEC-05,REQ-TEST-08
   - doc: docs/architecture/adr/ADR-010-first-run-admin-setup.md
     title: ADR-010 First admin authentication
     type: architecture
     summary: "Proposed path for the first real admin: CLI setup plus loopback wizard with one-time token. Five questions answered, wizard unbuilt."
     ids: []
-    related[7]: docs/results/POC-05-Result.md,docs/backlog/poc-5-tauri-sidecar-desktop-shell.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/backlog/poc-7-auth-roles.md,docs/roadmap/PROPOSAL.md
+    related[6]: docs/results/POC-05-Result.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/backlog/poc-7-auth-roles.md,docs/roadmap/PROPOSAL.md
     status: proposed
-    updated: 2026-11-09
+    updated: 2026-11-10
     refs[4]: AC-21,REQ-SEC-02,REQ-SEC-05,REQ-SEC-06
   - doc: docs/architecture/adr/ADR-011-macos-installer-and-install-time-trust.md
     title: ADR-011 macOS installer and install-time trust
@@ -112,10 +112,10 @@ docs[78]:
     type: architecture
     summary: "Target architecture of the Nest standalone refactor: one Nest Logger, stdout contract, EXIT_CODE constants, folder conventions, boot order."
     ids: []
-    related[8]: docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/architecture/declared-services.md,docs/architecture/nest-standalone-boot.md,docs/backlog/nest-standalone-refactor.md,docs/backlog/log-service-otel-grpc.md
+    related[7]: docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/architecture/declared-services.md,docs/architecture/nest-standalone-boot.md,docs/backlog/log-service-otel-grpc.md
     status: proposed
     updated: 2026-11-10
-    refs: []
+    refs[1]: REQ-NET-02
   - doc: docs/architecture/current-state.md
     title: Current state and direction
     type: architecture
@@ -130,7 +130,7 @@ docs[78]:
     type: architecture
     summary: "Single DeclaredServices model (implemented in slice 3) that replaced ServiceRoute and ServiceDefinition, validated at run time, with no per-service routines."
     ids: []
-    related[6]: docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/nest-standalone-boot.md,docs/backlog/nest-standalone-refactor.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/overview.md
+    related[5]: docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/nest-standalone-boot.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/overview.md
     status: current
     updated: 2026-11-10
     refs[1]: REQ-NET-02
@@ -148,7 +148,7 @@ docs[78]:
     type: architecture
     summary: "Diagrams of the standalone Nest boot order, module graph, stdout and stderr channels, exit codes and folder layout."
     ids: []
-    related[6]: docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/declared-services.md,docs/backlog/nest-standalone-refactor.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/architecture/overview.md
+    related[5]: docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/declared-services.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/architecture/overview.md
     status: proposed
     updated: 2026-11-10
     refs: []
@@ -233,86 +233,14 @@ docs[78]:
     status: proposed
     updated: 2026-11-04
     refs[1]: REQ-SEC-06
-  - doc: docs/backlog/nest-standalone-refactor.md
-    title: "Epic: Nest standalone refactor"
-    type: backlog
-    summary: Pure-refactor epic in five slices. Merged to main in PR #25. Human acceptance of the Proposed decisions is pending.
-    ids: []
-    related[5]: docs/backlog/README.md,docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/declared-services.md,docs/architecture/nest-standalone-boot.md,docs/backlog/td-compile-sea-standalone.md
-    status: current
-    updated: 2026-11-10
-    refs[1]: REQ-NET-02
-  - doc: docs/backlog/poc-1a-monorepo-init.md
-    title: POC-1a Monorepo init
-    type: backlog
-    summary: "Backlog slice 1a of POC-1: pinned versions, pnpm workspace, Nx local, root scripts and the Node engine pin."
-    ids: []
-    related[2]: docs/backlog/README.md,docs/backlog/poc-1b-nest-apps.md
-    status: current
-    updated: 2026-10-31
-    refs[11]: AC-01,AC-22,AC-23,AC-24,REQ-BUILD-01,REQ-ECO-01,REQ-ECO-02,REQ-REF-01,REQ-SEC-CI-03,REQ-STACK-01,REQ-SUPPLY-01
-  - doc: docs/backlog/poc-1b-nest-apps.md
-    title: POC-1b Nest apps
-    type: backlog
-    summary: "Backlog slice 1b of POC-1: api-gateway and sea-runtime generated with the Nest CLI, plus shared-core."
-    ids: []
-    related[3]: docs/backlog/README.md,docs/backlog/poc-1a-monorepo-init.md,docs/backlog/poc-1c-sea-build.md
-    status: current
-    updated: 2026-11-03
-    refs[5]: AC-13,REQ-REP-01,REQ-REP-02,REQ-REP-03,REQ-RUNTIME-02
-  - doc: docs/backlog/poc-1c-sea-build.md
-    title: POC-1c SEA build
-    type: backlog
-    summary: "Backlog slice 1c of POC-1: the dummy Nest app packaged as a Node SEA with a minimal native build script."
-    ids: []
-    related[3]: docs/backlog/README.md,docs/backlog/poc-1b-nest-apps.md,docs/backlog/poc-1d-angular-link.md
-    status: current
-    updated: 2026-11-03
-    refs[1]: REQ-BUILD-04
-  - doc: docs/backlog/poc-1d-angular-link.md
-    title: POC-1d Angular and link
-    type: backlog
-    summary: "Backlog slice 1d of POC-1: web-angular generated with the Angular CLI and served by api-gateway over plain HTTP."
-    ids: []
-    related[3]: docs/backlog/README.md,docs/backlog/poc-1c-sea-build.md,docs/backlog/poc-1e-hardening-desktop-skeleton.md
-    status: current
-    updated: 2026-11-03
-    refs[6]: AC-13,REQ-BUILD-03,REQ-BUILD-05,REQ-REP-01,REQ-REP-02,REQ-REP-03
-  - doc: docs/backlog/poc-1e-hardening-desktop-skeleton.md
-    title: POC-1e Hardening and desktop skeleton
-    type: backlog
-    summary: "Backlog slice 1e of POC-1: Tauri desktop skeleton, security gate, test filter, OS matrix and consolidated result page."
-    ids: []
-    related[3]: docs/backlog/README.md,docs/backlog/poc-1d-angular-link.md,docs/results/POC-02-Result.md
-    status: current
-    updated: 2026-11-10
-    refs[21]: AC-01,AC-02,AC-13,AC-19,AC-22,AC-32,AC-33,AC-34,REQ-BUILD-02,REQ-DEPS-01,REQ-ECO-04,REQ-ECO-05,REQ-REP-01,REQ-REP-02,REQ-REP-03,REQ-REP-05,REQ-SEC-CI-01,REQ-SEC-CI-02,REQ-STACK-01,REQ-TEST-02,REQ-TEST-03
-  - doc: docs/backlog/poc-5-tauri-sidecar-desktop-shell.md
-    title: POC-5 Tauri desktop shell with SEA sidecar
-    type: backlog
-    summary: Backlog item for the Tauri desktop shell with SEA sidecar.
-    ids: []
-    related[10]: docs/results/POC-05-Result.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/architecture/adr/ADR-010-first-run-admin-setup.md,docs/backlog/log-service-otel-grpc.md,docs/backlog/README.md,docs/results/POC-04-Result.md,docs/backlog/poc-6-postgresql-adapter-parity.md,docs/backlog/service-status-indicator.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-008-tls-trust-model.md
-    status: current
-    updated: 2026-11-09
-    refs[16]: AC-03,AC-18,AC-20,AC-30,REQ-DESK-01,REQ-DESK-02,REQ-DESK-03,REQ-DESK-04,REQ-DESK-05,REQ-DESK-06,REQ-ECO-01,REQ-ECO-06,REQ-SEC-05,REQ-TEST-08,REQ-TEST-09,REQ-TLS-02
-  - doc: docs/backlog/poc-6-postgresql-adapter-parity.md
-    title: POC-6 PostgreSQL adapter parity (built on branch)
-    type: backlog
-    summary: PostgreSQL adapter parity with pgvector. Merged in PR #23 (squash c510d54).
-    ids: []
-    related[5]: docs/results/POC-06-Result.md,docs/backlog/README.md,docs/backlog/poc-5-tauri-sidecar-desktop-shell.md,docs/backlog/poc-7-auth-roles.md,docs/architecture/adr/ADR-007-persistence-system.md
-    status: current
-    updated: 2026-11-10
-    refs[7]: AC-09,REQ-DB-01,REQ-DB-02,REQ-DB-03,REQ-DB-05,REQ-DB-08,REQ-TEST-06
   - doc: docs/backlog/poc-7-auth-roles.md
     title: POC-7 Auth and roles
     type: backlog
     summary: Backlog item for authentication and roles.
     ids: []
-    related[3]: docs/backlog/README.md,docs/backlog/poc-6-postgresql-adapter-parity.md,docs/backlog/poc-8-msi-matrix-versioning.md
+    related[3]: docs/backlog/README.md,docs/results/POC-06-Result.md,docs/backlog/poc-8-msi-matrix-versioning.md
     status: current
-    updated: 2026-10-30
+    updated: 2026-11-10
     refs[12]: AC-06,REQ-CFG-03,REQ-DB-06,REQ-SEC-01,REQ-SEC-02,REQ-SEC-03,REQ-SEC-04,REQ-SEC-06,REQ-TEST-05,REQ-WEB-02,REQ-WEB-03,REQ-WEB-04
   - doc: docs/backlog/poc-8-msi-matrix-versioning.md
     title: "POC-8 MSI credential dialog, platform matrix and lockstep versioning"
@@ -337,7 +265,7 @@ docs[78]:
     type: backlog
     summary: "Backlog item: per-service status owned by the supervisor and published as stdout events; tray and web UI consumers are open."
     ids: []
-    related[4]: docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/backlog/README.md,docs/backlog/poc-5-tauri-sidecar-desktop-shell.md,docs/results/POC-02-Result.md
+    related[4]: docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/backlog/README.md,docs/results/POC-05-Result.md,docs/results/POC-02-Result.md
     status: current
     updated: 2026-11-10
     refs[1]: REQ-DESK-03
@@ -346,7 +274,7 @@ docs[78]:
     type: backlog
     summary: "Technical debt record TD-TOOLS-01: all of tools/scripts becomes one CLI app that follows the ADR-013 entrypoint pattern."
     ids: []
-    related[5]: docs/architecture/current-state.md,docs/backlog/README.md,docs/backlog/nest-standalone-refactor.md,docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/requirements/10-node-sea-distribution.md
+    related[4]: docs/architecture/current-state.md,docs/backlog/README.md,docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/requirements/10-node-sea-distribution.md
     status: proposed
     updated: 2026-11-10
     refs[3]: REQ-SEA-01,REQ-SEA-03,REQ-SEA-04
@@ -544,16 +472,16 @@ docs[78]:
     type: backlog
     summary: "Consolidated result of POC-1 slices 1a to 1e: versions, OS and Node matrix, manual edits, deviations and open items."
     ids: []
-    related[4]: docs/backlog/README.md,docs/backlog/poc-1e-hardening-desktop-skeleton.md,docs/results/POC-01c-Result.md,docs/architecture/adr/ADR-001-version-substitutions.md
+    related[3]: docs/backlog/README.md,docs/results/POC-01c-Result.md,docs/architecture/adr/ADR-001-version-substitutions.md
     status: current
     updated: 2026-11-10
-    refs[16]: REQ-BUILD-05,REQ-DEPS-01,REQ-ECO-03,REQ-ECO-05,REQ-NET-01,REQ-REF-01,REQ-REP-05,REQ-RUNTIME-02,REQ-STACK-01,REQ-STACK-02,REQ-STACK-03,REQ-STACK-04,REQ-STACK-05,REQ-STACK-06,REQ-STACK-08,REQ-TEST
+    refs[27]: AC-01,AC-02,AC-13,AC-19,AC-22,AC-23,AC-24,AC-32,AC-33,AC-34,REQ-BUILD-04,REQ-BUILD-05,REQ-DEPS-01,REQ-ECO-03,REQ-ECO-05,REQ-NET-01,REQ-REF-01,REQ-REP-05,REQ-RUNTIME-02,REQ-STACK-01,REQ-STACK-02,REQ-STACK-03,REQ-STACK-04,REQ-STACK-05,REQ-STACK-06,REQ-STACK-08,REQ-TEST
   - doc: docs/results/POC-01c-Result.md
     title: POC-1c Result
     type: backlog
     summary: "Result of POC-1c: sea-runtime packaged as one native Node SEA with the api-gateway service, built by the rspack builder, run from a binary with no node on PATH."
     ids: []
-    related[2]: docs/backlog/poc-1c-sea-build.md,docs/results/POC-01-Result.md
+    related[1]: docs/results/POC-01-Result.md
     status: current
     updated: 2026-11-10
     refs[2]: REQ-BUILD-04,REQ-TEST-01
@@ -598,18 +526,18 @@ docs[78]:
     type: backlog
     summary: "Result of POC-5 in server mode: Tauri host, SEA sidecar, tray, CA trust, native E2E. Built and verified on macOS only."
     ids: []
-    related[8]: docs/backlog/poc-5-tauri-sidecar-desktop-shell.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/architecture/adr/ADR-010-first-run-admin-setup.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/results/POC-04-Result.md,docs/backlog/log-service-otel-grpc.md,docs/roadmap/PROPOSAL.md
+    related[7]: docs/architecture/adr/ADR-009-desktop-process-model.md,docs/architecture/adr/ADR-010-first-run-admin-setup.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/results/POC-04-Result.md,docs/backlog/log-service-otel-grpc.md,docs/roadmap/PROPOSAL.md
     status: current
-    updated: 2026-11-04
-    refs[12]: REQ-DESK-01,REQ-DESK-02,REQ-DESK-03,REQ-DESK-04,REQ-DESK-05,REQ-DESK-06,REQ-ECO-01,REQ-ECO-06,REQ-SEC-05,REQ-TEST-08,REQ-TEST-09,REQ-TLS-02
+    updated: 2026-11-10
+    refs[16]: AC-03,AC-18,AC-20,AC-30,REQ-DESK-01,REQ-DESK-02,REQ-DESK-03,REQ-DESK-04,REQ-DESK-05,REQ-DESK-06,REQ-ECO-01,REQ-ECO-06,REQ-SEC-05,REQ-TEST-08,REQ-TEST-09,REQ-TLS-02
   - doc: docs/results/POC-06-Result.md
     title: POC-06 Result
     type: backlog
     summary: "Result of POC-6: PostgreSQL adapter with pgvector, migrations, parity check and a Docker APP smoke test. Branch built, health and dependency cleanup added, PR pending."
     ids: []
-    related[8]: docs/backlog/poc-6-postgresql-adapter-parity.md,docs/architecture/adr/ADR-003-config-and-db-strategy.md,docs/architecture/adr/ADR-004-drizzle-build-time-migrations.md,docs/architecture/adr/ADR-005-live-schema-validation.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/results/POC-05-Result.md,docs/standards/README.md,docs/roadmap/PROPOSAL.md
+    related[7]: docs/architecture/adr/ADR-003-config-and-db-strategy.md,docs/architecture/adr/ADR-004-drizzle-build-time-migrations.md,docs/architecture/adr/ADR-005-live-schema-validation.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/results/POC-05-Result.md,docs/standards/README.md,docs/roadmap/PROPOSAL.md
     status: current
-    updated: 2026-11-05
+    updated: 2026-11-10
     refs[6]: AC-09,REQ-DB-01,REQ-DB-05,REQ-DB-08,REQ-TEST-04,REQ-TEST-06
   - doc: docs/results/POC-08-Result.md
     title: POC-08 Result
@@ -688,7 +616,7 @@ docs[78]:
     type: architecture
     summary: "Central idea of the solution, its core parts, supporting decisions and the test every doc must pass."
     ids: []
-    related[8]: docs/requirements/01-purpose-and-scope.md,docs/requirements/06-web-gateway-https-pwa.md,docs/requirements/08-web-angular.md,docs/requirements/09-desktop-tauri.md,docs/requirements/10-node-sea-distribution.md,docs/architecture/adr/ADR-002-single-sea-portability.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/backlog/poc-1c-sea-build.md
+    related[8]: docs/requirements/01-purpose-and-scope.md,docs/requirements/06-web-gateway-https-pwa.md,docs/requirements/08-web-angular.md,docs/requirements/09-desktop-tauri.md,docs/requirements/10-node-sea-distribution.md,docs/architecture/adr/ADR-002-single-sea-portability.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/results/POC-01c-Result.md
     status: proposed
     updated: 2026-11-10
     refs[9]: REQ-DESK-01,REQ-PWA-01,REQ-PWA-03,REQ-RUNTIME-01,REQ-RUNTIME-03,REQ-SEA-01,REQ-TLS-04,REQ-WEB-03,REQ-WEB-04

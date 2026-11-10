@@ -5,14 +5,14 @@ title: "POC-05 Result"
 type: backlog
 summary: "Result of POC-5 in server mode: Tauri host, SEA sidecar, tray, CA trust, native E2E. Built and verified on macOS only."
 ids[0]:
-related[8]: docs/backlog/poc-5-tauri-sidecar-desktop-shell.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/architecture/adr/ADR-010-first-run-admin-setup.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/results/POC-04-Result.md,docs/backlog/log-service-otel-grpc.md,docs/roadmap/PROPOSAL.md
+related[7]: docs/architecture/adr/ADR-009-desktop-process-model.md,docs/architecture/adr/ADR-010-first-run-admin-setup.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/results/POC-04-Result.md,docs/backlog/log-service-otel-grpc.md,docs/roadmap/PROPOSAL.md
 status: current
-updated: 2026-11-04
+updated: 2026-11-10
 -->
 
 # POC-05 Result
 
-Branch: `minor/poc-05-tauri-sidecar`. Epic: [POC-5](../backlog/poc-5-tauri-sidecar-desktop-shell.md). Decisions: [ADR-009](../architecture/adr/ADR-009-desktop-process-model.md) (desktop process model) and [ADR-010](../architecture/adr/ADR-010-first-run-admin-setup.md) (first admin authentication, proposed).
+Branch: `minor/poc-05-tauri-sidecar`. Backlog index: [backlog](../backlog/README.md). Decisions: [ADR-009](../architecture/adr/ADR-009-desktop-process-model.md) (desktop process model) and [ADR-010](../architecture/adr/ADR-010-first-run-admin-setup.md) (first admin authentication, proposed).
 
 ## Summary
 
@@ -102,6 +102,18 @@ Stated literally. None of these was observed by a person or by a test.
 - Other target triples for `externalBin`.
 - A separate target directory for the E2E build when the installer is produced (the E2E script uses `target/e2e`; the bundle step was not run).
 
+## Items carried from the removed backlog page
+
+The POC-5 backlog page was folded into this page and removed. Its tasks are all done on macOS, with these facts not stated above.
+
+- Pitch no-gos: Tauri hosts no second SPA and no public port; no WDIO plugin in the product; no cross-OS claims without native runs. Pitch acceptance: AC-03, AC-18, AC-20, AC-30 (host OS), with REQ-DESK-01 to REQ-DESK-06, REQ-SEC-05, REQ-TEST-08 and REQ-ECO-06 (Tauri after SEA).
+- Startup splash: the main window opens at host start on a static page (`apps/desktop/splash/index.html`, `build.frontendDist`) while the sidecar boots, and `gateway::on_ready` navigates the same window to the gateway origin. The native E2E asserts that the splash is displayed and that the host log records the move to `https://127.0.0.1:<httpsPort>/`. The gateway page itself is not asserted: the WebView never commits it while the OS does not trust `ca.crt`. Not verified: the splash against a trusted CA, and on Windows and Linux.
+- The native E2E runs inside the `package` step of `apps/desktop`, so `package` now opens a window; a CI run needs a display (not verified). The installer black-box smoke without instrumentation that REQ-TEST-08 asks for does not exist yet (POC-8).
+- Client mode is pending (OQ17, decided by the human on 2026-11-04). The shell would load the UI from a running gateway on another machine (a LAN URL with a port) and run with no IPC capabilities for that origin. Open: whether WKWebView accepts the server certificate after `ca.crt` is installed, and how a client gets `ca.crt` (no gateway endpoint serves it today; see the [device trust guide](../architecture/device-trust-guide.md)). Not verified.
+- First-run setup on Linux and macOS: the wizard recommendation of the spike is a proposal in [ADR-010](../architecture/adr/ADR-010-first-run-admin-setup.md), not decided. On Windows the MSI credential dialog (POC-8) is the fallback.
+
+---
+
 ## Hand edits and deviations
 
 Generated files come from the official CLIs. Edits without a CLI:
@@ -116,7 +128,7 @@ Deviations:
 - The spike hooks `SPIKE_AUTOQUIT_MS`, `SPIKE_EOF` and `SPIKE_SIDECAR_ARGS` were not kept.
 - WDIO permissions live in the overlay `tauri.wdio.conf.json`, not in `capabilities/` (a file there is always loaded and breaks the default build).
 - The first-run wizard has no code in this POC. ADR-010 is a proposal.
-- Requirement ids: REQ-DESK-01, REQ-DESK-02, REQ-DESK-03, REQ-DESK-04, REQ-DESK-05, REQ-DESK-06, REQ-SEC-05, REQ-TLS-02, REQ-TEST-08, REQ-TEST-09 and REQ-ECO-06 (11 ids, the list in the [epic](../backlog/poc-5-tauri-sidecar-desktop-shell.md)). The log service and the first-run setup have no REQ or AC id.
+- Requirement ids: REQ-DESK-01, REQ-DESK-02, REQ-DESK-03, REQ-DESK-04, REQ-DESK-05, REQ-DESK-06, REQ-SEC-05, REQ-TLS-02, REQ-TEST-08, REQ-TEST-09 and REQ-ECO-06 (11 ids). The log service and the first-run setup have no REQ or AC id.
 
 ## Open decisions for the human
 

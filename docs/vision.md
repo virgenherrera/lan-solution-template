@@ -5,7 +5,7 @@ title: Vision
 type: architecture
 summary: Central idea of the solution, its core parts, supporting decisions and the test every doc must pass.
 ids[0]:
-related[8]: docs/requirements/01-purpose-and-scope.md,docs/requirements/06-web-gateway-https-pwa.md,docs/requirements/08-web-angular.md,docs/requirements/09-desktop-tauri.md,docs/requirements/10-node-sea-distribution.md,docs/architecture/adr/ADR-002-single-sea-portability.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/backlog/poc-1c-sea-build.md
+related[8]: docs/requirements/01-purpose-and-scope.md,docs/requirements/06-web-gateway-https-pwa.md,docs/requirements/08-web-angular.md,docs/requirements/09-desktop-tauri.md,docs/requirements/10-node-sea-distribution.md,docs/architecture/adr/ADR-002-single-sea-portability.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/results/POC-01c-Result.md
 status: proposed
 updated: 2026-11-10
 -->
@@ -37,7 +37,7 @@ Proposal: one fullstack solution (NestJS and Angular) on a LAN, reaching each ki
 Proposal: these two support the core parts and are not parts themselves.
 
 - **sea-runtime.** One SEA per platform: the same file runs the supervisor and each service. src: [ADR-002](architecture/adr/ADR-002-single-sea-portability.md), [REQ-RUNTIME-01 and REQ-RUNTIME-03](requirements/09-desktop-tauri.md). The child registry is in [ADR-012](architecture/adr/ADR-012-sea-runtime-child-registry.md). More in [10 Node SEA distribution](requirements/10-node-sea-distribution.md). The installer holds one physical SEA, not a Node binary per service (src: REQ-RUNTIME-01). The all-in-one sidecar motive is not stated in a cited doc: not verified.
-- **sea-build.** The `compile-sea` command bundles the entrypoints into that single SEA. src: [REQ-SEA-01](requirements/10-node-sea-distribution.md). Built in the backlog slice `poc-1c-sea-build`. src: [POC-1c SEA build](backlog/poc-1c-sea-build.md).
+- **sea-build.** The `compile-sea` command bundles the entrypoints into that single SEA. src: [REQ-SEA-01](requirements/10-node-sea-distribution.md). Built in slice POC-1c. src: [POC-1c SEA build](results/POC-01c-Result.md).
 
 ## Test for any doc
 

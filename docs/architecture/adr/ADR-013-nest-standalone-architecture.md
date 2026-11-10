@@ -5,14 +5,14 @@ title: "ADR-013 Nest standalone architecture"
 type: architecture
 summary: "Target architecture of the Nest standalone refactor: one Nest Logger, stdout contract, EXIT_CODE constants, folder conventions, boot order."
 ids[0]:
-related[8]: docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/architecture/declared-services.md,docs/architecture/nest-standalone-boot.md,docs/backlog/nest-standalone-refactor.md,docs/backlog/log-service-otel-grpc.md
+related[7]: docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/architecture/declared-services.md,docs/architecture/nest-standalone-boot.md,docs/backlog/log-service-otel-grpc.md
 status: proposed
 updated: 2026-11-10
 -->
 
 # ADR-013: Nest standalone architecture
 
-[Overview](../overview.md) | [Roadmap](../../roadmap/PROPOSAL.md) | [ADR-006](ADR-006-sidecar-status-contract.md) | [ADR-007](ADR-007-persistence-system.md) | [ADR-008](ADR-008-tls-trust-model.md) | [ADR-012](ADR-012-sea-runtime-child-registry.md) | [Declared services](../declared-services.md) | [Nest standalone boot](../nest-standalone-boot.md) | [Epic](../../backlog/nest-standalone-refactor.md)
+[Overview](../overview.md) | [Roadmap](../../roadmap/PROPOSAL.md) | [ADR-006](ADR-006-sidecar-status-contract.md) | [ADR-007](ADR-007-persistence-system.md) | [ADR-008](ADR-008-tls-trust-model.md) | [ADR-012](ADR-012-sea-runtime-child-registry.md) | [Declared services](../declared-services.md) | [Nest standalone boot](../nest-standalone-boot.md)
 
 ## Navigation
 
@@ -22,18 +22,19 @@ updated: 2026-11-10
 - [Options rejected](#options-rejected)
 - [Consequences](#consequences)
 - [Risks](#risks)
+- [Delivery of the refactor (PR #25)](#delivery-of-the-refactor-pr-25)
 - [Not verified](#not-verified)
 - [Implementation status](#implementation-status)
 
 ## Status
 
-Proposed, 2026-11-06. The human has not yet accepted the Proposed decisions. The code is merged: PR #25 (squash `cfec959`, "task: refactor the runtime into a Nest standalone app") is on `main`. The decisions keep their status; merged code is not acceptance. The slice branches and commits are in the [epic result](../../backlog/nest-standalone-refactor.md#result), which owns the slice status.
+Proposed, 2026-11-06. The human has not yet accepted the Proposed decisions. The code is merged: PR #25 (squash `cfec959`, "task: refactor the runtime into a Nest standalone app") is on `main`. The decisions keep their status; merged code is not acceptance. The slice branches and commits are in [Delivery of the refactor](#delivery-of-the-refactor-pr-25), which owns the slice status.
 
 This ADR governs the refactor. Four pages detail it:
 
 - [Declared services](../declared-services.md): the service model, startup order and the typed array.
 - [Nest standalone boot](../nest-standalone-boot.md): the boot order, with diagrams.
-- [Epic](../../backlog/nest-standalone-refactor.md): the slices.
+- [Delivery of the refactor](#delivery-of-the-refactor-pr-25): the slices.
 
 Each decision carries a status. **Accepted** means the human decided it in the planning conversation of the branch `docs/nest-standalone-refactor`. **Proposed** means the agent proposes it and the human has not reviewed it yet. A Proposed decision becomes Accepted when the human says so.
 
@@ -190,7 +191,7 @@ The schema has no `colors` field, because nothing consumed it.
 
 The text line carries the process name and the class name as scope. The JSON record carries `service.name`, `process.pid` and the scope name, so a reader can tell processes apart.
 
-A file sink with rotation is a documented extension and is not built. Its shape is a pipeline over the same `Subject`: `bufferTime`, then `concatMap` for serial writes, then `scan` to count bytes. The epic lists it as a [follow-up](../../backlog/nest-standalone-refactor.md#follow-ups).
+A file sink with rotation is a documented extension and is not built. Its shape is a pipeline over the same `Subject`: `bufferTime`, then `concatMap` for serial writes, then `scan` to count bytes. The delivery section lists it as a [follow-up](#delivery-of-the-refactor-pr-25).
 
 ### D5. The stderr line format `[id] text` stays
 
@@ -223,7 +224,7 @@ With ES2022 and later, a normal class field is defined on the instance and hides
 
 Status: Accepted
 
-The `SupervisorLogger` class is deleted. Its callers (6 injection sites, see [slice 2 of the epic](../../backlog/nest-standalone-refactor.md#slice-2-nest-logger)) use the Nest `Logger`, as D2 requires. No second logger survives.
+The `SupervisorLogger` class is deleted. Its callers (6 injection sites, see slice 2 in [Delivery of the refactor](#delivery-of-the-refactor-pr-25)) use the Nest `Logger`, as D2 requires. No second logger survives.
 
 D7 is met. Its original byte-identical criterion fell with D5.
 
@@ -324,6 +325,36 @@ This ADR only requires that all code depends on the Nest `LoggerService` interfa
 - **Boot failures before the app exists.** A failure before the factory runs prints through the default Nest logger unless the entrypoint uses its own instance. Mitigation: `provideLogger` is the first thing an entrypoint calls, and `handleFatal` and early messages use that instance.
 - **Lost output on exit.** `process.exit` right after a log call can truncate a buffered stderr write. Today's `console.error` has the same hazard.
 - **Dead-code false positives.** Barrels and string-based loading hide usage (D12). Mitigation: zero references in every file type, and the QC column.
+
+## Delivery of the refactor (PR #25)
+
+The epic page that held the slices was folded into this section and removed. Five slices were built on stacked branches, and PR #25 merged them to `main` as one squash commit, `cfec959`. Each slice was checked by an independent QC step. The logging design was revised after the slices: the logger is created with `provideLogger({ prefix })` and passed to the factory with the `logger` option, or used as an instance where no Nest factory exists. Rules for every slice: pure refactor, `pnpm test` and `smoke-sea` pass, and no test or smoke file changes.
+
+| Slice | Branch | Commits | What it did | QC | Observable result |
+|---|---|---|---|---|---|
+| 1 | `chore/nest-standalone-s1-exit-codes` | `93cd45e` | `EXIT_CODE`, owned by [D8](#d8-exit-codes-are-named-constants). | 9/9 | Exit codes unchanged. |
+| 2 | Same branch as slice 1, committed there by mistake; history was not rewritten because the branch was pushed. | `2fc9ae4`, `f72d65e`, `cac5533` | `SupervisorLogger` removed; the logging redesign then replaced `ServiceLogger` with `AppLogger` and accepted the D6 decorator. | 10/10 | Step 1: stderr identical, 0 differences. |
+| 3 | `chore/nest-standalone-s3-declared-services` | `61e18dc`, `4f04586` | One `DeclaredServices` model. The `project` field and `entry` removed. | 10/10 | Same `services.json` hash. |
+| 4 | `chore/nest-standalone-s4-dead-code` | `a63e906` | Deleted `ControlMessage`, `StatusSnapshot`, `sharedCoreName`, `SPAWNED_PATTERN` (0 references each, QC confirmed 2026-11-06). | 9/9 | Same output and hash. |
+| 5 | `chore/nest-standalone-s5-folders` | `8cd6922`, `c41e07b`, `277acef`, `4406bde`, `dfdf519` | 41 moves of 91 `.ts` files. | 11/11, cumulative from `main` to HEAD | Same output and hash. |
+
+Verification: baseline `main` at `3126021`; `pnpm test` exit 0 (15 of 15 Nx tasks); `smoke-sea` 30 checks; `services.json` sha256 `6a6b83e8e17f4a22d03d47a8db4bac524c6c9293753decb2754db644539e0986`; stderr 33 lines; stdout 3 events. After each slice stdout, stderr and the hash stayed identical, and no test or smoke file was edited in the whole refactor.
+
+Open items: `tools/scripts` (21 exits with a literal and console output; they cannot import the libs without a build) and `apps/web-angular/src/main.ts` stay out of the refactor; `controlMessageSchema` is a chain candidate whose inventory row stayed `verify`; mixed-role files, entrypoints, `tls/`, `db/` and loose functions without a folder are partial coverage of D9; a folder for helpers is open; the deprecated web flag and the follow-up "Service-owned web build" are not done; the Proposed decisions await the human. The stacked slice branches have no pull requests of their own.
+
+Follow-ups, ideas with no slice and no date:
+
+- Service-owned web build: the service build script runs the Angular build and leaves the bundle next to the service, so the `web` flag and `--web ipc` disappear. Blockers: the gateway must run without SEA (REQ-NET-02); removing the field and the argument changes contracts, so it is not a pure refactor.
+- File sink with rotation over the same `Subject` (D4 documents it as an extension). Blockers: no verified source for a size-based rotation pattern in RxJS, and none for the `bufferTime` flush when the stream completes.
+- Tests that assert on log text: `tools/scripts/smoke-sea.ts` and `tools/scripts/smoke-dev.ts` read log text, and `smoke-sea.ts` and `smoke-pg.ts` expect an empty stdout after a failed start. Move readiness to events or health, and failures to an exit code plus a message.
+- Machine-readable `generate-certs` output: the macOS installer `postinstall` reads the fingerprint with `sed -n 's/^CA SHA-256 //p'`. A structured output changes the install script and the `cli` target text the installer consumes (high-risk item 3).
+- `dev:web` reads the CA from `NODE_EXTRA_CA_CERTS`, which breaks the rule that inputs reach the code only through a zod-validated object. Node has no flag for an extra CA, so it stays as is.
+- `compile-sea.ts` outside the standalone pattern: see [TD-TOOLS-01](../../backlog/td-compile-sea-standalone.md). Open decision: Nest standalone or a simple class.
+- The `dev:certs` prebuild gap is done and recorded in [ADR-008](ADR-008-tls-trust-model.md#environments).
+
+Out of scope for the epic: a file sink and a logging child process for the factory (see [the log service idea](../../backlog/log-service-otel-grpc.md); the epic only keeps the `LoggerService` seam open), logging as a service in the startup order, any change to TLS certificate creation, and any new feature, requirement or test edit.
+
+---
 
 ## Not verified
 

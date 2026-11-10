@@ -5,9 +5,9 @@ title: "ADR-010 First admin authentication"
 type: architecture
 summary: "Proposed path for the first real admin: CLI setup plus loopback wizard with one-time token. Five questions answered, wizard unbuilt."
 ids[0]:
-related[7]: docs/results/POC-05-Result.md,docs/backlog/poc-5-tauri-sidecar-desktop-shell.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/backlog/poc-7-auth-roles.md,docs/roadmap/PROPOSAL.md
+related[6]: docs/results/POC-05-Result.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/backlog/poc-7-auth-roles.md,docs/roadmap/PROPOSAL.md
 status: proposed
-updated: 2026-11-09
+updated: 2026-11-10
 -->
 
 # ADR-010: First admin authentication

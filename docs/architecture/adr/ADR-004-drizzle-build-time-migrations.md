@@ -39,7 +39,7 @@ The human asked for a way to declare tables as classes and build them to SQL fil
 
 - `libs/db-migrations/contract/` holds the logical types and the table descriptor.
 - `libs/db-migrations/sqlite/` holds `schema.ts`, `drizzle.config.ts` and `migrations/`.
-- `libs/db-migrations/pg/` is created with the PostgreSQL adapter ([POC-6](../../backlog/poc-6-postgresql-adapter-parity.md)). It is not created now.
+- `libs/db-migrations/pg/` is created with the PostgreSQL adapter ([POC-6](../../results/POC-06-Result.md)). It is not created now.
 - The library is generated with `nx g @nx/js:library`, per the repository rules.
 
 ### Contract between engines

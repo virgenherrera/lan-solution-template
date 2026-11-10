@@ -4,14 +4,14 @@ doc: docs/results/POC-01c-Result.md
 title: "POC-1c Result"
 type: backlog
 summary: "Result of POC-1c: sea-runtime packaged as one native Node SEA with the api-gateway service, built by the rspack builder, run from a binary with no node on PATH."
-related[2]: docs/backlog/poc-1c-sea-build.md,docs/results/POC-01-Result.md
+related[1]: docs/results/POC-01-Result.md
 status: current
 updated: 2026-11-10
 -->
 
 # POC-1c Result
 
-Slice 1c of POC-1, delivered on branch `minor/poc-01b-nest` (same branch and PR as POC-1b, human decision). Backlog: [POC-1c](../backlog/poc-1c-sea-build.md). Previous slice: [POC-1b](POC-01-Result.md).
+Slice 1c of POC-1, delivered on branch `minor/poc-01b-nest` (same branch and PR as POC-1b, human decision). Backlog index: [backlog](../backlog/README.md). Previous slice: [POC-1b](POC-01-Result.md).
 
 This page describes the final state of the branch. The first version of this slice used esbuild and the Nx project `sea-build`. Both were removed. See [Replaced design](#replaced-design).
 
