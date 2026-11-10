@@ -204,7 +204,7 @@ docs[106]:
     ids: []
     related[3]: docs/architecture/stages.md,docs/architecture/current-state.md,docs/requirements/06-web-gateway-https-pwa.md
     status: proposed
-    updated: 2026-11-09
+    updated: 2026-11-10
     refs[9]: REQ-CFG-01,REQ-CFG-06,REQ-NET-02,REQ-NET-03,REQ-NET-04,REQ-NET-06,REQ-SEA-03,REQ-SEC,REQ-SEC-04
   - doc: docs/architecture/stages.md
     title: Stages and promotion tools

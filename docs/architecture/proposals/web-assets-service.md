@@ -7,7 +7,7 @@ summary: "Serve the Angular build from a Nest microservice that holds one precac
 ids[0]:
 related[3]: docs/architecture/stages.md,docs/architecture/current-state.md,docs/requirements/06-web-gateway-https-pwa.md
 status: proposed
-updated: 2026-11-09
+updated: 2026-11-10
 -->
 
 # Proposal: web-assets service
@@ -43,7 +43,7 @@ flowchart LR
   B[compile-sea] -->|one precache artifact| S[(SEA assets)]
   S -->|load into memory| W[web-assets service]
   C[Browser] -->|GET| G[gateway]
-  G -->|web.get over loopback TCP| W
+  G -->|web.get over loopback gRPC| W
   W -->|asset or null| G
   G -->|asset, or 404 on null| C
 ```
@@ -51,7 +51,7 @@ flowchart LR
 - Build: `compile-sea` serializes the built Angular app into one precache artifact (buffers, sha256, content type, cache header). At run time `web-assets` is a Nest microservice, a supervisor child like the gateway. It loads the artifact into memory, reads no files, and answers `web.get` with the asset or `null`.
 - Gateway: its GET controller asks `web-assets` and answers 404 on `null`; extensionless paths get the SPA fallback. No `--web`, no `isSea()`.
 - Address: an optional block of `config.json`. Absent means no client, so `GET /` is 404 (the `ng serve` case). Present but unreachable is a startup error, never a mode.
-- Health and transport: a Terminus assets indicator reports up or down only. Nest TCP on loopback; `dependsOn` orders the start. The APP test hosts the same Nest module in-process with a precache file from the same build step.
+- Health and transport: a Terminus assets indicator reports up or down only. gRPC on loopback (pending rewrite for gRPC: no verificado por ahora); `dependsOn` orders the start. The APP test hosts the same Nest module in-process with a precache file from the same build step.
 
 ## Precache format and rules
 
@@ -64,7 +64,7 @@ flowchart LR
   3. Keep the exact Angular file names (hash cache busting). Hashed names get `immutable`; `index.html` and the service worker files (`ngsw.json`, `ngsw-worker.js`, `manifest.webmanifest`) get `no-cache`. Never transform bytes: `ngsw.json` lists the hash of every file and the Angular service worker rejects a version whose bytes differ. Gzip with `Content-Encoding` is safe because the worker sees decoded bytes (from memory of the Angular docs, not verified here).
   4. Eager load at start, with an async provider, so a bad artifact fails the start. Lazy per-asset decompression with `shareReplay` pays only if the real build is large, which is unmeasured: measure the size of the real build with `ng build` and `du` first.
   5. Media (videos, large images) stays out of the precache. The build fails loudly if a file passes a size cap. Heavy or user content is served from a real data folder with `serve-static`, which already handles Range.
-  6. Over Nest TCP a Buffer is JSON serialized by default (from memory, not verified). The spike must measure the transport cost for multi-MB payloads; this favors the in-process baseline if confirmed.
+  6. Over Nest TCP a Buffer is JSON serialized by default (from memory, not verified). The spike must measure the transport cost for multi-MB payloads; this favors the in-process baseline if confirmed. Pending rewrite for gRPC: no verificado por ahora.
 
 ## What goes away
 
@@ -78,10 +78,10 @@ flowchart LR
 [Back to navigation](#navigation)
 
 - Checked in the tree on 2026-11-09. `@nestjs/microservices` is no project's dependency and is not installed; the [catalog](../../../pnpm-workspace.yaml) holds `@nestjs/terminus` 12.1.0 only. It would be a new exact-version dependency.
-- Terminus 12.1.0 has `MicroserviceHealthIndicator.pingCheck`. It loads `@nestjs/microservices` lazily (optional peer) and accepts any `Transport`. Not verified: a live TCP probe.
+- Terminus 12.1.0 has `MicroserviceHealthIndicator.pingCheck`. It loads `@nestjs/microservices` lazily (optional peer) and accepts any `Transport`. Not verified: a live TCP probe. Pending rewrite for gRPC: no verificado por ahora.
 - A second service needs `dist/main.js` ([assembler-config.ts](../../../libs/service-registry/src/schemas/assembler-config.ts)), an entry in [services.ts](../../../apps/sea-runtime/src/services.ts) and a `workspace:*` dependency in the [sea-runtime package](../../../apps/sea-runtime/package.json). Web discovery ([sea-dependencies.service.ts](../../../apps/tools-cli/src/sea/sea-dependencies.service.ts)) and `web()` in [sea-assets.service.ts](../../../apps/tools-cli/src/sea/sea-assets.service.ts) would be replaced by the precache step.
 - [config.ts](../../../libs/shared-core/src/config.ts) is `z.strictObject({ db, net, tls })` with no defaults. An optional block is one `.optional()` key reusing the `port` validator; absence gets a meaning (no client).
-- [get-test-context.ts](../../../apps/api-gateway/test/get-test-context.ts) writes `config.json` in a temp base. It could write the precache file there and add the block. Not verified: in-process TCP hosting, port clashes between suites, TCP framing for several MB, artifact size.
+- [get-test-context.ts](../../../apps/api-gateway/test/get-test-context.ts) writes `config.json` in a temp base. It could write the precache file there and add the block. Not verified: in-process TCP hosting, port clashes between suites, TCP framing for several MB, artifact size. Pending rewrite for gRPC: no verificado por ahora.
 
 ## What it changes in the SRS
 
@@ -112,4 +112,4 @@ Acceptance: zero stage branches in the gateway; same contract in every stage; on
 - `useVfs` with `serve-static`: costs the code cache, about +114 ms measured on a synthetic entry.
 - Precache loaded inside the gateway, bytes passed by the SEA entry: the SEA entry, not the gateway, picks the input, so it meets the acceptance criterion too. Cost: the gateway must export `main(options)` instead of starting at import time. Benefit: no process, no port and no new dependency. The spike plan compares it with the service.
 - Gateway reads the SEA asset itself: needs `isSea()`, barred by [REQ-NET-02](../../requirements/06-web-gateway-https-pwa.md).
-- A separate public port: breaks the one-origin rule of [REQ-NET-06](../../requirements/06-web-gateway-https-pwa.md). gRPC: heavier than TCP for one call. Bun: outside the Node SEA baseline (not verified further).
+- A separate public port: breaks the one-origin rule of [REQ-NET-06](../../requirements/06-web-gateway-https-pwa.md). gRPC as transport: human decision, 2026-11-10: "maybe el servestatic puede ser un microservicio gRPC" and "de hecho quedaria mas organico el dev discoveru (pudiste conectarte al grpc de assets sino seguro es dev jajaja)". Bun: outside the Node SEA baseline (not verified further).
