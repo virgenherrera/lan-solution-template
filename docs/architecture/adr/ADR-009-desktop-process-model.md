@@ -45,7 +45,7 @@ The human decided on 2026-11-04: "focus on mac yes, for testing since we are on 
 
 ### D2. Server mode first, client mode pending (Human)
 
-The human decided on 2026-11-04 (OQ17): "what if we leave it (pending research/implementation) and for now we go with FF for server mode?" (translated from Spanish; src: [OQ17](../roadmap/PROPOSAL.md#open-questions) is listed as a human decision; the quote itself is not verified). The host starts the local sidecar and loads the local gateway. Loading the UI from a gateway on another machine is not built.
+The human decided on 2026-11-04 (OQ17): "what if we leave it (pending research/implementation) and for now we go with FF for server mode?" (translated from Spanish; src: [OQ17](../../roadmap/PROPOSAL.md#open-questions) is listed as a human decision; the quote itself is not verified). The host starts the local sidecar and loads the local gateway. Loading the UI from a gateway on another machine is not built.
 
 ### D3. Sidecar by `externalBin`, one per target triple (Agent)
 
@@ -120,8 +120,8 @@ The tray item `Trust CA...` reads `<base>/certs/ca.crt` once and accepts exactly
 
 - The WebView navigates only to `https://127.0.0.1:<httpsPort>` (same scheme, host and port). `on_navigation` denies the rest and `on_new_window` denies every new window. The denied URL is logged without query or fragment (A2, commit 47faaa7).
 - One module (`platform.rs`) is the only place that needs a native run per OS.
-- The first start has a gap: until `ca.crt` is trusted, the window cannot load the gateway. The tray item `Trust CA...` fixes it. The agent decided on 2026-11-04 to leave the first-run trust dialog to POC-8: the installer generates and installs the CA with consent, and the tray item stays as a repair and development path (see the [result](../results/POC-05-Result.md#open-decisions-for-the-human)).
-- Open advisories, recorded in the [result](../results/POC-05-Result.md#advisories):
+- The first start has a gap: until `ca.crt` is trusted, the window cannot load the gateway. The tray item `Trust CA...` fixes it. The agent decided on 2026-11-04 to leave the first-run trust dialog to POC-8: the installer generates and installs the CA with consent, and the tray item stays as a repair and development path (see the [result](../../results/POC-05-Result.md#open-decisions-for-the-human)).
+- Open advisories, recorded in the [result](../../results/POC-05-Result.md#advisories):
   - A2b: CSP of the gateway responses, not verified whether it exists. The CSP of the remote page is set by the response headers of the api-gateway, not by Tauri.
   - A3: Windows and Linux were not run.
   - AD6: the navigation log keeps the full payload of non-hierarchical URLs (`data:`, `javascript:`). Log hygiene advisory, open.
