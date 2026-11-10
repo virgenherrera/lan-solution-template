@@ -5,14 +5,14 @@ title: "RESEARCH PWA HTTPS trust on a LAN"
 type: backlog
 summary: "Source-backed research on why a LAN PWA needs HTTPS and how a private CA reaches phones; open gaps go to a spike."
 ids[0]:
-related[5]: docs/backlog/spike-pwa-https-trust.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/device-trust-guide.md,docs/results/POC-04-Result.md,docs/results/SPIKE-pwa-https-trust-Result.md
+related[4]: docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/device-trust-guide.md,docs/results/POC-04-Result.md,docs/results/SPIKE-pwa-https-trust-Result.md
 status: current
-updated: 2026-11-03
+updated: 2026-11-10
 -->
 
 # RESEARCH PWA HTTPS trust on a LAN
 
-Branch: `docs/phone-trust-and-dev-trust`. Follow-up of [POC-04-Result](POC-04-Result.md). Next step: [Spike plan](../backlog/spike-pwa-https-trust.md); its observed results are in [SPIKE-pwa-https-trust-Result](SPIKE-pwa-https-trust-Result.md), which resolves several rows of Not verified. No requirement or ADR changes here: the spike decides first.
+Branch: `docs/phone-trust-and-dev-trust`. Follow-up of [POC-04-Result](POC-04-Result.md). The spike ran after this research; its observed results are in [SPIKE-pwa-https-trust-Result](SPIKE-pwa-https-trust-Result.md), which resolves several rows of Not verified. No requirement or ADR changes here: the spike decides first.
 
 ## Question
 
@@ -63,7 +63,7 @@ Each row has two or more primary sources, or one authoritative specification.
 
 ## Provisional recommendation
 
-Provisional until the [spike](../backlog/spike-pwa-https-trust.md) closes the gaps above.
+Provisional until the [spike](SPIKE-pwa-https-trust-Result.md) closes the gaps above.
 
 - Keep the built-in CA of [ADR-008](../architecture/adr/ADR-008-tls-trust-model.md). Each phone trusts `ca.crt` once, by hand.
 - Keep the leaf at 397 days. The caps do not apply to a user root and no Android cap is known.

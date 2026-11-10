@@ -5,9 +5,9 @@ title: "Technical debt: tools/scripts outside the standalone pattern"
 type: backlog
 summary: "Technical debt record TD-TOOLS-01: all of tools/scripts becomes one CLI app that follows the ADR-013 entrypoint pattern."
 ids[0]:
-related[6]: docs/architecture/current-state.md,docs/backlog/README.md,docs/backlog/nest-standalone-refactor.md,docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/requirements/10-node-sea-distribution.md,docs/backlog/td-dev-certs-prebuild.md
+related[5]: docs/architecture/current-state.md,docs/backlog/README.md,docs/backlog/nest-standalone-refactor.md,docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/requirements/10-node-sea-distribution.md
 status: proposed
-updated: 2026-11-09
+updated: 2026-11-10
 -->
 
 # Technical debt: tools/scripts outside the standalone pattern

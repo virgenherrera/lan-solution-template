@@ -5,14 +5,14 @@ title: "SPIKE PWA HTTPS trust result"
 type: backlog
 summary: "Observed results of the phone-trust spike on Chromium, an iOS simulator and an Android emulator; real phones closed as not needed."
 ids[0]:
-related[5]: docs/backlog/spike-pwa-https-trust.md,docs/results/RESEARCH-pwa-https-trust.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/device-trust-guide.md,docs/results/POC-04-Result.md
+related[4]: docs/results/RESEARCH-pwa-https-trust.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/device-trust-guide.md,docs/results/POC-04-Result.md
 status: current
-updated: 2026-11-03
+updated: 2026-11-10
 -->
 
 # SPIKE PWA HTTPS trust result
 
-Branch: `docs/phone-trust-and-dev-trust`. Plan: [spike plan](../backlog/spike-pwa-https-trust.md). Research: [RESEARCH-pwa-https-trust](RESEARCH-pwa-https-trust.md). The checks ran with a throwaway harness (an HTTPS diagnostic server and drivers for Playwright, `simctl`, Maestro and `adb`). It is not kept in the repository: it is not part of the template.
+Branch: `docs/phone-trust-and-dev-trust`. Research: [RESEARCH-pwa-https-trust](RESEARCH-pwa-https-trust.md). The checks ran with a throwaway harness (an HTTPS diagnostic server and drivers for Playwright, `simctl`, Maestro and `adb`). It is not kept in the repository: it is not part of the template.
 
 ## Summary
 

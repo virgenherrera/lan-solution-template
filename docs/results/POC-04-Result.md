@@ -5,9 +5,9 @@ title: "POC-04 Result"
 type: backlog
 summary: "Result of POC-4: built-in TLS identity, HTTPS gateway with safe redirect, installable PWA, dev loop and sidecar simulation."
 ids[0]:
-related[7]: docs/backlog/poc-4-https-gateway-angular-pwa.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/device-trust-guide.md,docs/results/POC-03-Result.md,docs/roadmap/PROPOSAL.md,docs/backlog/spike-pwa-https-trust.md,docs/results/RESEARCH-pwa-https-trust.md
+related[7]: docs/backlog/poc-4-https-gateway-angular-pwa.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/device-trust-guide.md,docs/results/POC-03-Result.md,docs/roadmap/PROPOSAL.md,docs/results/RESEARCH-pwa-https-trust.md,docs/results/SPIKE-pwa-https-trust-Result.md
 status: current
-updated: 2026-11-03
+updated: 2026-11-10
 -->
 
 # POC-04 Result
@@ -32,6 +32,7 @@ Branch: `minor/poc-04-https-gateway`. Epic: [POC-4](../backlog/poc-4-https-gatew
 | T2 | `feat: serve the gateway over HTTPS with a safe HTTP redirect` | HTTPS listener, redirect listener, exit 1 when a port is taken. |
 | T5 | `feat: add a dev loop that proxies to the HTTPS gateway and ignores runtime state` | `dev:gateway`, `dev:web`, proxy with `secure: true`, `smoke-dev.ts`. |
 | T6 | `feat: run the real-binary smoke over HTTPS and add the sidecar simulation` | `smoke-sea.ts` over HTTPS and the simulation group. |
+| T8 | `feat: validate the TLS files read-only and create them with dev:certs` (`4fba78d`) | Amendment: the gateway validates `ca.crt`, `leaf.crt` and `leaf.key` read-only and exits 1 with every problem named. `pnpm dev:certs` creates and renews them and never replaces a CA. Supersedes the "first start creates" wording of T1. |
 
 T7 is this documentation. The independent verification and the PR follow it.
 
@@ -94,7 +95,7 @@ Generated files come from the official CLIs. These edits have no CLI:
 
 Deviations from the plan:
 
-- Backlog tasks 4 and 5 (key-storage provider, AES-GCM key file) are dropped. No requirement asks for them ([ADR-008](../architecture/adr/ADR-008-tls-trust-model.md#options-rejected)).
+- Backlog tasks 4 and 5 (key-storage provider, AES-GCM key file) and the test that the CA private key is not in the database are dropped. No requirement asks for them ([ADR-008](../architecture/adr/ADR-008-tls-trust-model.md#options-rejected)).
 - The 8443 and 8080 values live in `config.example.json`, not in code. The persisted config has no defaults ([ADR-007](../architecture/adr/ADR-007-persistence-system.md)). [REQ-NET-06](../requirements/06-web-gateway-https-pwa.md) is corrected (see [amendments](../requirements/amendments-2026-10-30.md#editorial-corrections-2026-11-03)).
 - The OQ8 spike became the T0 probe. The pure-JS dependency path was not needed.
 
@@ -106,7 +107,7 @@ Independent verification (read-only, adversarial, against the packaged binary; p
 
 ## Not verified
 
-Follow-up: the source-backed research is in [RESEARCH-pwa-https-trust](RESEARCH-pwa-https-trust.md). The [spike plan](../backlog/spike-pwa-https-trust.md) covers the browser and phone items below.
+Follow-up: the source-backed research is in [RESEARCH-pwa-https-trust](RESEARCH-pwa-https-trust.md). The [spike result](SPIKE-pwa-https-trust-Result.md) covers the browser and phone items below.
 
 - Chrome, Firefox and Safari accepting the CA and an IP SAN leaf.
 - Any mobile or desktop device following the [device-trust guide](../architecture/device-trust-guide.md).
