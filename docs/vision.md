@@ -25,12 +25,10 @@ Proposal: one fullstack solution (NestJS and Angular) on a LAN, reaching each ki
 - Angular techniques such as code splitting and Module Federation, to deliver to each device the app it needs.
 - A backend: a NestJS API gateway.
 
-The human proposed this idea in conversation. A verbatim quote is not yet recorded in the repo.
-
 ## Core parts
 
 - **Desktop app.** Tauri v2 ships the Node SEA as a sidecar. src: [REQ-DESK-01](requirements/09-desktop-tauri.md).
-- **Mobile apps.** The SRS covers a PWA over LAN TLS. src: [06 Web gateway, HTTPS, PWA](requirements/06-web-gateway-https-pwa.md). The link between the HTTPS certificates and the PWA is a proposal; the SRS rules are TLS-04 and PWA-01 to 03 in that page.
+- **Mobile apps.** The SRS covers a PWA over LAN TLS. src: [06 Web gateway, HTTPS, PWA](requirements/06-web-gateway-https-pwa.md). The link between the HTTPS certificates and the PWA is a proposal; the SRS rules are [REQ-TLS-04](requirements/06-web-gateway-https-pwa.md) (certificate reissue on IP or hostname change, trust setup on each OS) and [REQ-PWA-01 to REQ-PWA-03](requirements/06-web-gateway-https-pwa.md) (installable PWA, cache classes, access over LAN without public Internet).
 - **Per-device delivery.** The SRS states only two parts: protected routes lazy-load (src: [REQ-WEB-03](requirements/08-web-angular.md)), and federation is prepared with no fictitious remotes (src: [REQ-WEB-04](requirements/08-web-angular.md)). Per-device delivery itself is not verified in the SRS. Proposal: code splitting and Module Federation serve this part.
 - **Backend.** A NestJS API gateway. The HTTPS gateway is the only public HTTP entry point of the LAN. src: [01 Purpose and scope](requirements/01-purpose-and-scope.md).
 
