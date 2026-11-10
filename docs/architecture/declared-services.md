@@ -5,14 +5,14 @@ title: "Declared services contract"
 type: architecture
 summary: "Single DeclaredServices model (implemented in slice 3) that replaced ServiceRoute and ServiceDefinition, validated at run time, with no per-service routines."
 ids[0]:
-related[7]: docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/nest-standalone-boot.md,docs/backlog/nest-standalone-refactor.md,docs/backlog/nest-standalone-cleanup-inventory.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/overview.md
+related[6]: docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/nest-standalone-boot.md,docs/backlog/nest-standalone-refactor.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/overview.md
 status: current
 updated: 2026-11-10
 -->
 
 # Declared services contract
 
-[Overview](overview.md) | [ADR-013](adr/ADR-013-nest-standalone-architecture.md) | [Nest standalone boot](nest-standalone-boot.md) | [ADR-009](adr/ADR-009-desktop-process-model.md) | [Epic](../backlog/nest-standalone-refactor.md) | [Cleanup inventory](../backlog/nest-standalone-cleanup-inventory.md)
+[Overview](overview.md) | [ADR-013](adr/ADR-013-nest-standalone-architecture.md) | [Nest standalone boot](nest-standalone-boot.md) | [ADR-009](adr/ADR-009-desktop-process-model.md) | [Epic](../backlog/nest-standalone-refactor.md)
 
 ## Navigation
 
@@ -241,7 +241,7 @@ What is lost on purpose: the editor and `tsc` no longer flag a `dependsOn` entry
 
 | Item | Why it is missing | Who verifies |
 | --- | --- | --- |
-| `docs/results/POC-02c-assembler-registry.md:20` is stale | It says `compile-sea` validates with `serviceRegistrySchema`; the symbol is deleted. Recorded in the cleanup inventory | Whoever edits that result page |
+| The 2c section of `docs/results/POC-02-Result.md` is stale | It says `compile-sea` validates with `serviceRegistrySchema`; the symbol is deleted | Whoever edits that result page |
 | Windows path separators | `path.parse` follows the host platform; Windows was not run | QC |
 | Package folder name equals the derived name and the Nx project name | Not checked against every package | QC |
 | The supervisor should wait for the ready message before the next launch | Today it does not. Changing it is a behavior change outside this refactor | Human decision |

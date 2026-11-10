@@ -27,22 +27,22 @@ Update 2026-11-03: PR #15 rebuilt `sea-runtime` as Nest modules, removed any HTT
 
 ### Closed registry in `libs/service-registry`
 
-- One library holds the contract: `ServiceDefinition` (`id`, `entry`, `dependsOn`, `enabled`), the closed registry schema, the services asset schema and `dispatch()`. It imports only `zod` and `node:util` ([2b](../../results/POC-02b-dispatcher-registry.md)).
-- The assembler builds the registry from the workspace dependencies of `sea-runtime`, validates it (unique ids, known dependencies) and checks that each entrypoint exists, before bundling and before `node --build-sea` ([2c](../../results/POC-02c-assembler-registry.md)). Traces to [REQ-RUNTIME-04](../../requirements/09-desktop-tauri.md), [REQ-SEA-01](../../requirements/10-node-sea-distribution.md), [REQ-BUILD-04](../../requirements/11-nx-quality-testing.md).
+- One library holds the contract: `ServiceDefinition` (`id`, `entry`, `dependsOn`, `enabled`), the closed registry schema, the services asset schema and `dispatch()`. It imports only `zod` and `node:util` ([2b](../../results/POC-02-Result.md)).
+- The assembler builds the registry from the workspace dependencies of `sea-runtime`, validates it (unique ids, known dependencies) and checks that each entrypoint exists, before bundling and before `node --build-sea` ([2c](../../results/POC-02-Result.md)). Traces to [REQ-RUNTIME-04](../../requirements/09-desktop-tauri.md), [REQ-SEA-01](../../requirements/10-node-sea-distribution.md), [REQ-BUILD-04](../../requirements/11-nx-quality-testing.md).
 - Re-entry by role: no argument means supervisor mode. `--service <id>` starts one registered service. Anything else exits 2. The selector reads no `process.env` and grants no privilege ([REQ-RUNTIME-03](../../requirements/09-desktop-tauri.md)). The supervisor spawns `process.execPath`, never `node` from `PATH`.
 - A new service needs three registrations: its bootstrap and build output, a workspace dependency of `sea-runtime`, and its Nx build target. Design only, no `auth-ms` ([AC-31](../../requirements/11-nx-quality-testing.md)).
 - Every literal (flag name, exit code 2, asset name, entry path) is the default of a Zod schema. A different value fails the parse.
 
 ### No postject, baseline flags and the code-cache rule
 
-- The SEA is built with `node --build-sea` only. The `package` build log has 0 lines that match `postject` ([REQ-SEA-02](../../requirements/10-node-sea-distribution.md), [2c](../../results/POC-02c-assembler-registry.md)).
+- The SEA is built with `node --build-sea` only. The `package` build log has 0 lines that match `postject` ([REQ-SEA-02](../../requirements/10-node-sea-distribution.md), [2c](../../results/POC-02-Result.md)).
 - Baseline in `ASSEMBLER_CONFIG`: `mainFormat: "module"`, `useVfs: false`, `useSnapshot: false`, `execArgvExtension: "none"` ([REQ-SEA-03](../../requirements/10-node-sea-distribution.md)).
 - `useCodeCache` is on only when the host and target triples are equal. A cross build needs `--target` and `--executable`, turns the cache off and writes `executable` in the SEA config. A target that differs with no `--executable` exits 1.
 - Measured: the `Code cache data rejected.` warning appears on amd64 under Rosetta with the cache on. It does not appear on arm64, with the cache off, or in the cross-built binary. The V8 mechanism and real x64 hardware: not verified.
 
 ### Control channel and states
 
-- Services are spawned with `stdio: ['inherit', 'pipe', 'pipe', 'ipc']` and `serialization: 'advanced'`. The channel stays open for the life of the child ([2d](../../results/POC-02d-readiness-logs.md)).
+- Services are spawned with `stdio: ['inherit', 'pipe', 'pipe', 'ipc']` and `serialization: 'advanced'`. The channel stays open for the life of the child ([2d](../../results/POC-02-Result.md)).
 - Messages are Zod schemas in `libs/service-registry/src/schemas/control-channel.ts`: `ready` (child to supervisor), `state` and `shutdown` (supervisor to child). The web bundle message keeps its schema in `api-gateway` (POC-1f).
 - The gateway sends `ready` after `app.listen` resolves. With no IPC channel it sets `ready` itself after listen. That standalone rule is the gateway's, outside [REQ-RUNTIME-05](../../requirements/09-desktop-tauri.md) (not verified as a requirement).
 
@@ -67,12 +67,12 @@ Update 2026-11-03: PR #15 rebuilt `sea-runtime` as Nest modules, removed any HTT
 - POSIX children are `detached: true`, so each leads a process group and `process.kill(-pid, 'SIGKILL')` reaches descendants. The terminal `Ctrl+C` no longer reaches the child; the supervisor receives it and routes it.
 - Windows: no `detached`; `taskkill /pid <pid> /T /F`. Written and **not verified** (decision D3).
 - The gateway runs `app.close()` on `shutdown` and treats IPC `disconnect` as a stop, so it exits when the supervisor is `SIGKILL`ed (0.032 s measured on macOS).
-- Measured: `SIGTERM` and `SIGINT` exit 0 in 0.007 s; a frozen gateway is killed at 10.003 s; no process left in any case ([2f](../../results/POC-02f-coordinated-shutdown.md)).
+- Measured: `SIGTERM` and `SIGINT` exit 0 in 0.007 s; a frozen gateway is killed at 10.003 s; no process left in any case ([2f](../../results/POC-02-Result.md)).
 
 ### Smoke as a `package` post-step (D5)
 
 - `tools/scripts/smoke-sea.ts` runs the packaged binary and prints one line per check, tagged `@app`. The `sea-runtime` `package` command is `compile-sea.ts && smoke-sea.ts`. The root order `securityCheck`, `build`, `test`, `package` is unchanged ([REQ-RUNTIME-08](../../requirements/09-desktop-tauri.md), [REQ-TEST-07](../../requirements/11-nx-quality-testing.md), [REQ-TEST-08](../../requirements/11-nx-quality-testing.md)).
-- 11 checks pass on macOS arm64, Debian bookworm-slim arm64 and amd64 (Rosetta, cross-built binary). A deliberate break of the health route makes `package` exit 1 at the right check ([2g](../../results/POC-02g-real-binary-smoke.md)).
+- 11 checks pass on macOS arm64, Debian bookworm-slim arm64 and amd64 (Rosetta, cross-built binary). A deliberate break of the health route makes `package` exit 1 at the right check ([2g](../../results/POC-02-Result.md)).
 - It is a package check, not a unit or integration suite ([REQ-TEST-01](../../requirements/11-nx-quality-testing.md)).
 
 ## Consequences

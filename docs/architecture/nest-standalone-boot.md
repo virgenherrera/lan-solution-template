@@ -5,7 +5,7 @@ title: Nest standalone boot and channels
 type: architecture
 summary: Diagrams of the standalone Nest boot order, module graph, stdout and stderr channels, exit codes and folder layout.
 ids[0]:
-related[7]: docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/declared-services.md,docs/backlog/nest-standalone-refactor.md,docs/backlog/nest-standalone-cleanup-inventory.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/architecture/overview.md
+related[6]: docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/declared-services.md,docs/backlog/nest-standalone-refactor.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/architecture/overview.md
 status: proposed
 updated: 2026-11-10
 -->
@@ -14,7 +14,7 @@ updated: 2026-11-10
 
 [Home](../../README.md) | [Requirements](../requirements/README.md) | [Architecture](overview.md) | [Standards](../standards/README.md) | [Roadmap](../roadmap/PROPOSAL.md) | [Traceability](../requirements/traceability.md) | [Backlog](../backlog/README.md)
 
-See also: [ADR-013](adr/ADR-013-nest-standalone-architecture.md) | [Declared services](declared-services.md) | [Epic](../backlog/nest-standalone-refactor.md) | [Cleanup inventory](../backlog/nest-standalone-cleanup-inventory.md)
+See also: [ADR-013](adr/ADR-013-nest-standalone-architecture.md) | [Declared services](declared-services.md) | [Epic](../backlog/nest-standalone-refactor.md)
 
 ## Navigation
 

@@ -5,7 +5,7 @@ title: "ADR-013 Nest standalone architecture"
 type: architecture
 summary: "Target architecture of the Nest standalone refactor: one Nest Logger, stdout contract, EXIT_CODE constants, folder conventions, boot order."
 ids[0]:
-related[9]: docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/architecture/declared-services.md,docs/architecture/nest-standalone-boot.md,docs/backlog/nest-standalone-refactor.md,docs/backlog/nest-standalone-cleanup-inventory.md,docs/backlog/log-service-otel-grpc.md
+related[8]: docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/architecture/declared-services.md,docs/architecture/nest-standalone-boot.md,docs/backlog/nest-standalone-refactor.md,docs/backlog/log-service-otel-grpc.md
 status: proposed
 updated: 2026-11-10
 -->
@@ -34,7 +34,6 @@ This ADR governs the refactor. Four pages detail it:
 - [Declared services](../declared-services.md): the service model, startup order and the typed array.
 - [Nest standalone boot](../nest-standalone-boot.md): the boot order, with diagrams.
 - [Epic](../../backlog/nest-standalone-refactor.md): the slices.
-- [Cleanup inventory](../../backlog/nest-standalone-cleanup-inventory.md): the dead code candidates, with evidence.
 
 Each decision carries a status. **Accepted** means the human decided it in the planning conversation of the branch `docs/nest-standalone-refactor`. **Proposed** means the agent proposes it and the human has not reviewed it yet. A Proposed decision becomes Accepted when the human says so.
 
@@ -48,7 +47,7 @@ The Nest default logger sends most levels to stdout. Stdout is the machine chann
 
 This ADR sets one target: a true Nest standalone application. It has one logger, a clean stdout, named exit codes and folders by role. The refactor changes structure, not behavior.
 
-The evidence for today's code lives in the [boot page](../nest-standalone-boot.md), the [declared services page](../declared-services.md) and the [cleanup inventory](../../backlog/nest-standalone-cleanup-inventory.md). Agent code maps produced it; see [Not verified](#not-verified).
+The evidence for today's code lives in the [boot page](../nest-standalone-boot.md), and the [declared services page](../declared-services.md). Agent code maps produced it; see [Not verified](#not-verified).
 
 ## Decision
 
@@ -234,7 +233,7 @@ Status: Proposed
 
 One `EXIT_CODE` contract replaces the magic numbers of `process.exit` and `process.exitCode`. The values stay: `0`, `1` and `2` keep the meaning of [ADR-006](ADR-006-sidecar-status-contract.md).
 
-The constant covers every value found, including `130` on signal in the PostgreSQL smoke. The inventory lists them.
+The constant covers every value found, including `130` on signal in the PostgreSQL smoke. The removed cleanup inventory listed them.
 
 ### D9. Folders by role and self-describing names
 

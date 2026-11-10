@@ -5,9 +5,9 @@ title: "SPIKE third-party license notices"
 type: backlog
 summary: "Spike: which third-party licenses ship in the SEA and Tauri artifacts, what they require, and how to bundle notices."
 ids[0]:
-related[5]: docs/backlog/third-party-licenses.md,docs/results/SPIKE-spa-serving.md,docs/requirements/10-node-sea-distribution.md,docs/roadmap/PROPOSAL.md,docs/standards/README.md
+related[5]: docs/backlog/third-party-licenses.md,docs/results/POC-01-Result.md,docs/requirements/10-node-sea-distribution.md,docs/roadmap/PROPOSAL.md,docs/standards/README.md
 status: current
-updated: 2026-11-03
+updated: 2026-11-10
 -->
 
 # SPIKE third-party license notices

@@ -271,7 +271,7 @@ Ordering rationale:
 - **No-gos**: no Nx Cloud, no drizzle-kit at run time (build-time only, see [ADR-004](../architecture/adr/ADR-004-drizzle-build-time-migrations.md)), no `bumpDependencies` or `test:doctor` (REQ-DEPS-01). Also no unit or integration suites, no `^` or `~` ranges.
 - **Circuit breaker**: document a missing version. Add a technical link and a minimal substitution (NFR-15, NFR-VER-01, D-06). Do not invent APIs. If the toolchain cannot install, stop and report.
 - **Acceptance criteria**: AC-01, AC-02 (host-checkable part), AC-13, AC-19, AC-22. Also AC-23, AC-24, AC-32, AC-33 (host OS only), AC-34. Also NFR-01..15, REQ-ECO-01, REQ-ECO-02, REQ-BUILD-02..05, REQ-TEST-02, REQ-REF-01.
-- **Deliverable**: one branch and one PR per slice (table below). Each slice writes its own result page, `POC-01a-Result.md` to `POC-01d-Result.md`. The last slice writes `docs/results/POC-01-Result.md`. That page consolidates them and holds a version-verification table and the OS/Node matrix. It also holds `ADR-001` if a substitution happens. PR titles are not fixed yet (not verified).
+- **Deliverable**: one branch and one PR per slice (table below). Each slice writes its own result page. The last slice writes `docs/results/POC-01-Result.md`. That page consolidates them (the 1a, 1b and 1d pages were folded in later) and holds a version-verification table and the OS/Node matrix. It also holds `ADR-001` if a substitution happens. PR titles are not fixed yet (not verified).
 
 #### POC-1 Slices
 
@@ -804,7 +804,7 @@ Human decisions (source: plan `optimized-wondering-waffle.md`, section "Recorded
     - (d) Tests. No unit or integration tests (REQ-TEST-01). Spec files that generators create are deleted in the same commit.
     - The POC-1 and POC-2 pitch text and slice table follow this decision. The package target lives on `sea-runtime`. The minimal supervisor spawn is built in POC-1c. POC-2 keeps the Zod closed-registry dispatcher, IPC shutdown, readiness, restart with backoff, and process-tree cleanup.
 
-17. (2026-10-31) SPA serving in the SEA. Status: decided (human decision). Evidence: [SPIKE-spa-serving](../results/SPIKE-spa-serving.md), branch `minor/poc-01d-angular-link`.
+17. (2026-10-31) SPA serving in the SEA. Status: decided (human decision). Evidence: [POC-1 result](../results/POC-01-Result.md#slice-findings-1a-1b-and-1d), branch `minor/poc-01d-angular-link`.
     - (a) Layering. `api-gateway` stays SEA-agnostic. It never calls `isSea()` and never reads `process.env`. It mounts static serving only when its Zod-validated config has `webRoot`, given as the optional CLI argument `--web-root` (parsed with `node:util`). Superseded by POC-1f: `--web none|ipc`, no `ServeStaticModule`.
     - (b) Supervisor. `sea-runtime` extracts the SEA-embedded web assets to a verified directory and spawns `api-gateway` with `--web-root <dir>`. Superseded by POC-1f: the bundle goes over IPC with `--web ipc`. Other services receive `--service <id>` only.
     - (c) Verified facts from the spike (macOS arm64, Darwin 27.2.0, only platform tested):
@@ -818,7 +818,7 @@ Human decisions (source: plan `optimized-wondering-waffle.md`, section "Recorded
       1. Cache location. The spike used the OS temp directory. [REQ-SEA-05](../requirements/10-node-sea-distribution.md) anchors runtime data under the directory of `process.execPath`. The cache moves there in POC-3.
       2. How `compile-sea` recognizes `web-angular` as an asset bundle, not a service, in POC-1d.
       3. Cache cleanup and 404 for unknown paths, in POC-4.
-    - (e) Item 2 settled in POC-1d: a workspace dependency with `dist/main.js` is a service; one with Angular browser output and `index.html` is the web bundle (at most one). See [POC-1d result](../results/POC-01d-Result.md#classification-rule).
+    - (e) Item 2 settled in POC-1d: a workspace dependency with `dist/main.js` is a service; one with Angular browser output and `index.html` is the web bundle (at most one). See [POC-1d result](../results/POC-01-Result.md).
 
 18. (2026-10-31) POC-2 closed. Status: delivered; the SRS owner has not reviewed the replaced text. Evidence: [POC-02-Result](../results/POC-02-Result.md), [ADR-002](../architecture/adr/ADR-002-single-sea-portability.md).
     - (a) Slices 2a to 2g delivered on `minor/poc-02-supervisor`, one commit per slice (see the slice table). Draft PR not opened.

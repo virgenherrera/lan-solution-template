@@ -1,4 +1,4 @@
-docs[89]:
+docs[78]:
   - doc: docs/architecture/adr/ADR-001-version-substitutions.md
     title: ADR-001 Version substitutions in POC-1
     type: architecture
@@ -112,7 +112,7 @@ docs[89]:
     type: architecture
     summary: "Target architecture of the Nest standalone refactor: one Nest Logger, stdout contract, EXIT_CODE constants, folder conventions, boot order."
     ids: []
-    related[9]: docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/architecture/declared-services.md,docs/architecture/nest-standalone-boot.md,docs/backlog/nest-standalone-refactor.md,docs/backlog/nest-standalone-cleanup-inventory.md,docs/backlog/log-service-otel-grpc.md
+    related[8]: docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/architecture/declared-services.md,docs/architecture/nest-standalone-boot.md,docs/backlog/nest-standalone-refactor.md,docs/backlog/log-service-otel-grpc.md
     status: proposed
     updated: 2026-11-10
     refs: []
@@ -130,7 +130,7 @@ docs[89]:
     type: architecture
     summary: "Single DeclaredServices model (implemented in slice 3) that replaced ServiceRoute and ServiceDefinition, validated at run time, with no per-service routines."
     ids: []
-    related[7]: docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/nest-standalone-boot.md,docs/backlog/nest-standalone-refactor.md,docs/backlog/nest-standalone-cleanup-inventory.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/overview.md
+    related[6]: docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/nest-standalone-boot.md,docs/backlog/nest-standalone-refactor.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/overview.md
     status: current
     updated: 2026-11-10
     refs[1]: REQ-NET-02
@@ -148,7 +148,7 @@ docs[89]:
     type: architecture
     summary: "Diagrams of the standalone Nest boot order, module graph, stdout and stderr channels, exit codes and folder layout."
     ids: []
-    related[7]: docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/declared-services.md,docs/backlog/nest-standalone-refactor.md,docs/backlog/nest-standalone-cleanup-inventory.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/architecture/overview.md
+    related[6]: docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/declared-services.md,docs/backlog/nest-standalone-refactor.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/architecture/overview.md
     status: proposed
     updated: 2026-11-10
     refs: []
@@ -233,21 +233,12 @@ docs[89]:
     status: proposed
     updated: 2026-11-04
     refs[1]: REQ-SEC-06
-  - doc: docs/backlog/nest-standalone-cleanup-inventory.md
-    title: Nest standalone cleanup inventory
-    type: backlog
-    summary: "Evidence table of dead code candidates for the Nest standalone refactor; deleted in slices 3 and 4, one row left to verify."
-    ids: []
-    related[6]: docs/backlog/nest-standalone-refactor.md,docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/declared-services.md,docs/architecture/nest-standalone-boot.md,docs/backlog/README.md,docs/results/POC-02c-assembler-registry.md
-    status: historical
-    updated: 2026-11-10
-    refs: []
   - doc: docs/backlog/nest-standalone-refactor.md
     title: "Epic: Nest standalone refactor"
     type: backlog
     summary: Pure-refactor epic in five slices. Merged to main in PR #25. Human acceptance of the Proposed decisions is pending.
     ids: []
-    related[6]: docs/backlog/README.md,docs/backlog/nest-standalone-cleanup-inventory.md,docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/declared-services.md,docs/architecture/nest-standalone-boot.md,docs/backlog/td-compile-sea-standalone.md
+    related[5]: docs/backlog/README.md,docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/declared-services.md,docs/architecture/nest-standalone-boot.md,docs/backlog/td-compile-sea-standalone.md
     status: current
     updated: 2026-11-10
     refs[1]: REQ-NET-02
@@ -346,9 +337,9 @@ docs[89]:
     type: backlog
     summary: "Backlog item: per-service status owned by the supervisor and published as stdout events; tray and web UI consumers are open."
     ids: []
-    related[5]: docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/backlog/README.md,docs/backlog/poc-5-tauri-sidecar-desktop-shell.md,docs/results/POC-02d-readiness-logs.md,docs/results/POC-02e-bounded-restart.md
+    related[4]: docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/backlog/README.md,docs/backlog/poc-5-tauri-sidecar-desktop-shell.md,docs/results/POC-02-Result.md
     status: current
-    updated: 2026-11-03
+    updated: 2026-11-10
     refs[1]: REQ-DESK-03
   - doc: docs/backlog/td-compile-sea-standalone.md
     title: "Technical debt: tools/scripts outside the standalone pattern"
@@ -553,55 +544,28 @@ docs[89]:
     type: backlog
     summary: "Consolidated result of POC-1 slices 1a to 1e: versions, OS and Node matrix, manual edits, deviations and open items."
     ids: []
-    related[7]: docs/backlog/README.md,docs/backlog/poc-1e-hardening-desktop-skeleton.md,docs/results/POC-01a-Result.md,docs/results/POC-01b-Result.md,docs/results/POC-01c-Result.md,docs/results/POC-01d-Result.md,docs/architecture/adr/ADR-001-version-substitutions.md
+    related[4]: docs/backlog/README.md,docs/backlog/poc-1e-hardening-desktop-skeleton.md,docs/results/POC-01c-Result.md,docs/architecture/adr/ADR-001-version-substitutions.md
     status: current
-    updated: 2026-10-31
-    refs[11]: REQ-DEPS-01,REQ-ECO-03,REQ-ECO-05,REQ-REP-05,REQ-STACK-01,REQ-STACK-02,REQ-STACK-03,REQ-STACK-04,REQ-STACK-05,REQ-STACK-06,REQ-STACK-08
-  - doc: docs/results/POC-01a-Result.md
-    title: POC-1a Result
-    type: backlog
-    summary: "Result of POC-1a: version checks, pnpm and Nx setup, root ECO scripts, manual edits and command log."
-    ids: []
-    related[2]: docs/backlog/poc-1a-monorepo-init.md,docs/backlog/README.md
-    status: current
-    updated: 2026-10-31
-    refs[10]: REQ-DEPS-01,REQ-REF-01,REQ-STACK-01,REQ-STACK-02,REQ-STACK-03,REQ-STACK-04,REQ-STACK-05,REQ-STACK-06,REQ-STACK-08,REQ-SUPPLY-01
-  - doc: docs/results/POC-01b-Result.md
-    title: POC-1b Result
-    type: backlog
-    summary: "Result of POC-1b: Nest CLI generation, NodeAdapter, health endpoint, dev and build checks, manual edits."
-    ids: []
-    related[2]: docs/backlog/poc-1b-nest-apps.md,docs/results/POC-01a-Result.md
-    status: current
-    updated: 2026-10-31
-    refs[10]: REQ-ECO-02,REQ-RUNTIME-01,REQ-RUNTIME-02,REQ-RUNTIME-03,REQ-RUNTIME-06,REQ-STACK-01,REQ-STACK-02,REQ-STACK-04,REQ-STACK-06,REQ-STACK-08
+    updated: 2026-11-10
+    refs[16]: REQ-BUILD-05,REQ-DEPS-01,REQ-ECO-03,REQ-ECO-05,REQ-NET-01,REQ-REF-01,REQ-REP-05,REQ-RUNTIME-02,REQ-STACK-01,REQ-STACK-02,REQ-STACK-03,REQ-STACK-04,REQ-STACK-05,REQ-STACK-06,REQ-STACK-08,REQ-TEST
   - doc: docs/results/POC-01c-Result.md
     title: POC-1c Result
     type: backlog
     summary: "Result of POC-1c: sea-runtime packaged as one native Node SEA with the api-gateway service, built by the rspack builder, run from a binary with no node on PATH."
     ids: []
-    related[2]: docs/backlog/poc-1c-sea-build.md,docs/results/POC-01b-Result.md
+    related[2]: docs/backlog/poc-1c-sea-build.md,docs/results/POC-01-Result.md
     status: current
-    updated: 2026-10-31
+    updated: 2026-11-10
     refs[2]: REQ-BUILD-04,REQ-TEST-01
-  - doc: docs/results/POC-01d-Result.md
-    title: POC-1d Result
-    type: backlog
-    summary: "Result of POC-1d: web-angular generated with the Angular CLI and linked to sea-runtime, so the SEA serves its build over plain HTTP through api-gateway."
-    ids: []
-    related[2]: docs/backlog/poc-1d-angular-link.md,docs/results/POC-01c-Result.md
-    status: current
-    updated: 2026-10-31
-    refs[4]: REQ-BUILD-05,REQ-NET-01,REQ-STACK-05,REQ-TEST
   - doc: docs/results/POC-02-Result.md
     title: POC-2 Result
     type: backlog
     summary: "Consolidated result of POC-2 slices 2a to 2h: commits, measurements, OS matrix, deviations and inherited and new pending items."
     ids: []
-    related[8]: docs/results/POC-02a-launcher-cwd.md,docs/results/POC-02b-dispatcher-registry.md,docs/results/POC-02c-assembler-registry.md,docs/results/POC-02d-readiness-logs.md,docs/results/POC-02e-bounded-restart.md,docs/results/POC-02f-coordinated-shutdown.md,docs/results/POC-02g-real-binary-smoke.md,docs/architecture/adr/ADR-002-single-sea-portability.md
+    related[2]: docs/results/POC-02a-launcher-cwd.md,docs/architecture/adr/ADR-002-single-sea-portability.md
     status: current
     updated: 2026-11-10
-    refs[15]: AC-11,AC-16,AC-18,AC-20,AC-28,AC-29,AC-30,AC-31,REQ-DESK-05,REQ-NET-01,REQ-RUNTIME-08,REQ-SEA-04,REQ-TEST-01,REQ-TEST-08,REQ-TEST-09
+    refs[20]: AC-11,AC-16,AC-18,AC-20,AC-28,AC-29,AC-30,AC-31,AC-34,REQ-BUILD-04,REQ-DESK-02,REQ-DESK-05,REQ-NET-01,REQ-RUNTIME-08,REQ-SEA-03,REQ-SEA-04,REQ-TEST-01,REQ-TEST-03,REQ-TEST-08,REQ-TEST-09
   - doc: docs/results/POC-02a-launcher-cwd.md
     title: POC-2a Launcher cwd
     type: backlog
@@ -611,60 +575,6 @@ docs[89]:
     status: current
     updated: 2026-11-10
     refs: []
-  - doc: docs/results/POC-02b-dispatcher-registry.md
-    title: POC-2b Dispatcher and service registry
-    type: backlog
-    summary: "Result of slice 2b: Zod dispatcher and closed service registry in libs/service-registry, unknown roles rejected, auth-ms registry dry run."
-    ids: []
-    related[2]: docs/results/POC-02-Result.md,docs/architecture/stages.md
-    status: current
-    updated: 2026-11-10
-    refs[1]: AC-31
-  - doc: docs/results/POC-02c-assembler-registry.md
-    title: POC-2c Assembler driven by the registry
-    type: backlog
-    summary: "Result of slice 2c: assembler validates services against the registry, SEA flags come from Zod defaults, invalidation proved by hash."
-    ids: []
-    related[2]: docs/results/POC-02-Result.md,docs/results/POC-02b-dispatcher-registry.md
-    status: current
-    updated: 2026-11-10
-    refs[3]: AC-11,REQ-BUILD-04,REQ-SEA-03
-  - doc: docs/results/POC-02d-readiness-logs.md
-    title: "POC-2d Supervisor readiness, logs and aggregate state"
-    type: backlog
-    summary: "Result of slice 2d: IPC control channel, readiness timeout, prefixed logs, aggregate state and gateway health, observed on the packaged binary."
-    ids: []
-    related[2]: docs/results/POC-02-Result.md,docs/results/POC-02c-assembler-registry.md
-    status: current
-    updated: 2026-11-10
-    refs[1]: REQ-RUNTIME-05
-  - doc: docs/results/POC-02e-bounded-restart.md
-    title: POC-2e Bounded restart
-    type: backlog
-    summary: "Result of slice 2e: per-service lifecycle with backoff, jitter, restart window and counter reset, with delays measured on the packaged binary."
-    ids: []
-    related[2]: docs/results/POC-02-Result.md,docs/results/POC-02d-readiness-logs.md
-    status: current
-    updated: 2026-11-10
-    refs[1]: REQ-DESK-05
-  - doc: docs/results/POC-02f-coordinated-shutdown.md
-    title: POC-2f Coordinated shutdown
-    type: backlog
-    summary: "Result of slice 2f: IPC shutdown, graceful timeout, process-tree kill and orphan checks, measured on the packaged macOS binary."
-    ids: []
-    related[2]: docs/results/POC-02-Result.md,docs/results/POC-02e-bounded-restart.md
-    status: current
-    updated: 2026-11-10
-    refs[2]: REQ-DESK-02,REQ-TEST-09
-  - doc: docs/results/POC-02g-real-binary-smoke.md
-    title: POC-2g Real-binary smoke and Linux run
-    type: backlog
-    summary: "Result of slice 2g: @app smoke of the packaged binary as a post-step of package, run on macOS arm64 and in Debian bookworm arm64 and amd64 containers."
-    ids: []
-    related[2]: docs/results/POC-02-Result.md,docs/results/POC-02f-coordinated-shutdown.md
-    status: current
-    updated: 2026-11-10
-    refs[9]: AC-18,AC-20,AC-28,AC-29,AC-34,REQ-RUNTIME-08,REQ-TEST-01,REQ-TEST-03,REQ-TEST-09
   - doc: docs/results/POC-03-Result.md
     title: POC-03 Result
     type: backlog
@@ -737,23 +647,14 @@ docs[89]:
     status: current
     updated: 2026-11-10
     refs: []
-  - doc: docs/results/SPIKE-spa-serving.md
-    title: SPIKE SPA serving in the SEA
-    type: backlog
-    summary: "Spike: serving a static SPA from api-gateway inside the Node SEA, with the gateway unaware of SEA."
-    ids: []
-    related[3]: docs/results/POC-01c-Result.md,docs/standards/README.md,docs/requirements/10-node-sea-distribution.md
-    status: current
-    updated: 2026-10-31
-    refs: []
   - doc: docs/results/SPIKE-third-party-licenses.md
     title: SPIKE third-party license notices
     type: backlog
     summary: "Spike: which third-party licenses ship in the SEA and Tauri artifacts, what they require, and how to bundle notices."
     ids: []
-    related[5]: docs/backlog/third-party-licenses.md,docs/results/SPIKE-spa-serving.md,docs/requirements/10-node-sea-distribution.md,docs/roadmap/PROPOSAL.md,docs/standards/README.md
+    related[5]: docs/backlog/third-party-licenses.md,docs/results/POC-01-Result.md,docs/requirements/10-node-sea-distribution.md,docs/roadmap/PROPOSAL.md,docs/standards/README.md
     status: current
-    updated: 2026-11-03
+    updated: 2026-11-10
     refs: []
   - doc: docs/roadmap/PROPOSAL.md
     title: "Roadmap Proposal: lan-solution-template (SRS v1.6)"

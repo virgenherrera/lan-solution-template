@@ -25,7 +25,7 @@ The SRS pins some versions in [02-technology-baseline.md](../../requirements/02-
 - Some pinned versions were not in the registry when checked.
 - The baseline names no version for some tools.
 
-Each check and its date is in the slice pages: [1a](../../results/POC-01a-Result.md), [1b](../../results/POC-01b-Result.md), [1c](../../results/POC-01c-Result.md), [1d](../../results/POC-01d-Result.md) and the [POC-1 result](../../results/POC-01-Result.md).
+Each check and its date is in [POC-1c](../../results/POC-01c-Result.md) and the [POC-1 result](../../results/POC-01-Result.md).
 
 ## Decision
 

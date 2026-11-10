@@ -4,9 +4,9 @@ doc: docs/backlog/service-status-indicator.md
 title: "Service status indicator"
 type: backlog
 summary: "Backlog item: per-service status owned by the supervisor and published as stdout events; tray and web UI consumers are open."
-related[5]: docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/backlog/README.md,docs/backlog/poc-5-tauri-sidecar-desktop-shell.md,docs/results/POC-02d-readiness-logs.md,docs/results/POC-02e-bounded-restart.md
+related[4]: docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/backlog/README.md,docs/backlog/poc-5-tauri-sidecar-desktop-shell.md,docs/results/POC-02-Result.md
 status: current
-updated: 2026-11-03
+updated: 2026-11-10
 -->
 
 # Service status indicator

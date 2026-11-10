@@ -5,7 +5,7 @@ title: "Epic: Nest standalone refactor"
 type: backlog
 summary: "Pure-refactor epic in five slices. Merged to main in PR #25. Human acceptance of the Proposed decisions is pending."
 ids[0]:
-related[6]: docs/backlog/README.md,docs/backlog/nest-standalone-cleanup-inventory.md,docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/declared-services.md,docs/architecture/nest-standalone-boot.md,docs/backlog/td-compile-sea-standalone.md
+related[5]: docs/backlog/README.md,docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/declared-services.md,docs/architecture/nest-standalone-boot.md,docs/backlog/td-compile-sea-standalone.md
 status: current
 updated: 2026-11-10
 -->
@@ -44,7 +44,7 @@ This epic is a pure refactor in five ordered slices. Behavior, output bytes and 
 | Status | Done and merged to `main` in PR #25 (squash `cfec959`). Human acceptance of the Proposed decisions is pending. See [Result](#result). |
 | Requirements | None. No REQ or AC id exists for this epic. |
 | Design | [ADR-013](../architecture/adr/ADR-013-nest-standalone-architecture.md), [DeclaredServices](../architecture/declared-services.md), [Nest standalone boot](../architecture/nest-standalone-boot.md) |
-| Related | [Cleanup inventory](nest-standalone-cleanup-inventory.md) |
+| Related | none |
 | Appetite | None decided. Each slice stays near 400 changed lines or less. |
 
 Rules for every slice:
@@ -149,7 +149,7 @@ The contract after slice 3 (no `pre` or `post` hooks, `dependsOn` stays, the nam
 | Goal | One model replaces `ServiceRoute` and the `ServiceDefinition` family: `export const SERVICES: DeclaredServices = [...]`. See the diagram above. |
 | Design | Plain typed array, no helper. A zod schema with `superRefine` validates at run time, as `routesSchema` does today. Name is `path.parse(path).base`. Migrations stay a supervisor step. |
 | Files | In `libs/service-registry/src/`: service-routes, service-definition, startup-order, dispatcher. In `apps/sea-runtime/src/`: services, supervisor files, sea-entry. Also `compile-sea.ts`. |
-| Gate | Remove the `ServiceDefinition` family only after its [inventory](nest-standalone-cleanup-inventory.md) rows reach QC status `confirmed`. Status: implemented in slice 3 (`SERVICES` at `apps/sea-runtime/src/services.ts:4`); the rows are `deleted`/`confirmed`. |
+| Gate | Remove the `ServiceDefinition` family only after its inventory rows reach QC status `confirmed`. Status: implemented in slice 3 (`SERVICES` at `apps/sea-runtime/src/services.ts:4`); the rows are `deleted`/`confirmed`. |
 | Accept | Tests and `smoke-sea` pass, no test edit. The `services.json` asset from `compile-sea.ts` is byte-identical. No declared `id` input remains in `apps` and `libs`. |
 | Risk | item 3. Runtime consumes the `services.json` asset and the dispatcher arguments. |
 | Size | under 350 changed lines |
@@ -162,7 +162,7 @@ The contract after slice 3 (no `pre` or `post` hooks, `dependsOn` stays, the nam
 
 | Field | Value |
 |---|---|
-| Goal | Delete code with zero references, each row confirmed by the QC step of the [cleanup inventory](nest-standalone-cleanup-inventory.md). |
+| Goal | Delete code with zero references, each row confirmed by the QC step of the cleanup inventory. |
 | Scope | Result: deleted `ControlMessage`, `StatusSnapshot`, `sharedCoreName` and `SPAWNED_PATTERN` (0 references each, QC confirmed 2026-11-06). Kept: `controlMessageSchema`, a chain candidate whose only use was `ControlMessage`; its inventory row is `verify`. |
 | Files | `control-channel.ts`, `status-snapshot.ts` and `supervisor-log.ts` in `libs/service-registry/src/`, and `libs/shared-core/src/index.ts`. The barrels keep their other exports. |
 | Accept | Tests and `smoke-sea` pass, no test edit. A repository search for each deleted symbol returns nothing. A needed test edit means the symbol was not dead. |

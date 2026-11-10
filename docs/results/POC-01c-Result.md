@@ -4,14 +4,14 @@ doc: docs/results/POC-01c-Result.md
 title: "POC-1c Result"
 type: backlog
 summary: "Result of POC-1c: sea-runtime packaged as one native Node SEA with the api-gateway service, built by the rspack builder, run from a binary with no node on PATH."
-related[2]: docs/backlog/poc-1c-sea-build.md,docs/results/POC-01b-Result.md
+related[2]: docs/backlog/poc-1c-sea-build.md,docs/results/POC-01-Result.md
 status: current
-updated: 2026-10-31
+updated: 2026-11-10
 -->
 
 # POC-1c Result
 
-Slice 1c of POC-1, delivered on branch `minor/poc-01b-nest` (same branch and PR as POC-1b, human decision). Backlog: [POC-1c](../backlog/poc-1c-sea-build.md). Previous slice: [POC-1b](POC-01b-Result.md).
+Slice 1c of POC-1, delivered on branch `minor/poc-01b-nest` (same branch and PR as POC-1b, human decision). Backlog: [POC-1c](../backlog/poc-1c-sea-build.md). Previous slice: [POC-1b](POC-01-Result.md).
 
 This page describes the final state of the branch. The first version of this slice used esbuild and the Nx project `sea-build`. Both were removed. See [Replaced design](#replaced-design).
 
@@ -76,7 +76,7 @@ Observed in the final QC run (fresh clone, `pnpm install --frozen-lockfile` exit
 | SIGTERM to the supervisor | No process left (`pgrep` empty). Port 3000 free |
 | Root `pnpm build`, `pnpm test`, `pnpm package` | Each exit 0 |
 
-The root `package` script still prints `package: not defined for this package` after a successful run. That echo comes from the root script (see [POC-1b](POC-01b-Result.md)). Not fixed here.
+The root `package` script still prints `package: not defined for this package` after a successful run. That echo comes from the root script (see [POC-1b](POC-01-Result.md)). Not fixed here.
 
 Separate build check (rspack slice, same branch): `apps/api-gateway/dist/main.js` 3144787 bytes and `apps/sea-runtime/dist/main.js` 1709241 bytes, each with a `main.js.map`. Each `main.js` ran alone with `node` from an empty `mktemp -d`. The api-gateway copy answered `/health` with 200. The sea-runtime copy printed the standalone start lines and exited 0.
 
@@ -171,7 +171,7 @@ So `<name>-<target-triple>` follows that page. The Tauri consumer side (copying 
 
 Not verified beyond `api-gateway`. Only one service is registered.
 
-1. Create the Nest app with the Nest CLI, as in [POC-1b](POC-01b-Result.md): `pnpm dlx @nestjs/cli@12.0.11 new <name> --directory=apps/<name> -p pnpm -g -s -t --no-observe`.
+1. Create the Nest app with the Nest CLI, as in [POC-1b](POC-01-Result.md): `pnpm dlx @nestjs/cli@12.0.11 new <name> --directory=apps/<name> -p pnpm -g -s -t --no-observe`.
 2. Set the rspack builder in `apps/<name>/nest-cli.json`. No CLI writes this. Use the same block as `apps/api-gateway/nest-cli.json`: `compilerOptions.builder` with `type: "rspack"` and `configPath: "../../tools/rspack/nest.config.ts"`.
 3. Delete the generated spec and test config files (REQ-TEST-01). Keep no unit or integration suites.
 4. Make `src/main.ts` start the service when the module loads. The supervisor path imports `dist/main.js` and does not call a function. Confirmed for `api-gateway` only.
