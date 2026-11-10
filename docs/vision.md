@@ -14,13 +14,16 @@ updated: 2026-11-10
 
 [Home](../README.md) | [Requirements](requirements/README.md) | [Architecture](architecture/overview.md) | [Roadmap](roadmap/PROPOSAL.md)
 
-This page is the root every other doc hangs from. The central idea comes from the human, quoted verbatim. Status is `proposed` until the human confirms it.
+This page is the root every other doc hangs from. The central idea comes from the human, restated here in English. Status is `proposed` until the human confirms it.
 
 ## Central idea
 
-> "proponer una solucion fullstack (nest/Angular) en una solucion LAN via - desktop app (via tauri) - mobile apps via PWA (por eso lo de los certificados https)(y trucos de angular como codesplit y module federation entregar la app que requira cada device) - backend (apigateway nestjs)"
+Propose one fullstack solution (NestJS and Angular) on a LAN, reaching each kind of device in its own way:
 
-In short: one fullstack solution (NestJS and Angular) that runs on a LAN and reaches each kind of device in its own way.
+- A desktop app, via Tauri.
+- Mobile apps, via PWA. This is why the HTTPS certificates matter.
+- Angular techniques such as code splitting and Module Federation, to deliver to each device the app it needs.
+- A backend: a NestJS API gateway.
 
 ## Core parts
 
@@ -33,7 +36,7 @@ In short: one fullstack solution (NestJS and Angular) that runs on a LAN and rea
 
 These two decisions come from the human. They support the core parts and are not parts themselves.
 
-- **sea-runtime.** One SEA per platform: the same file runs the supervisor and each service ([ADR-002](architecture/adr/ADR-002-single-sea-portability.md)). Human reason: "orquestando child processes para no tener que embeber mas de 1 binario de nodejs por microservicio y lograr bundlear un all-in-one sidecar". Links: [ADR-002](architecture/adr/ADR-002-single-sea-portability.md), [ADR-012](architecture/adr/ADR-012-sea-runtime-child-registry.md), [10 Node SEA distribution](requirements/10-node-sea-distribution.md).
+- **sea-runtime.** One SEA per platform: the same file runs the supervisor and each service ([ADR-002](architecture/adr/ADR-002-single-sea-portability.md)). Human reason: orchestrate child processes so that no more than one Node binary is embedded per microservice, and so that an all-in-one sidecar can be bundled. Links: [ADR-002](architecture/adr/ADR-002-single-sea-portability.md), [ADR-012](architecture/adr/ADR-012-sea-runtime-child-registry.md), [10 Node SEA distribution](requirements/10-node-sea-distribution.md).
 - **sea-build.** The `compile-sea` build bundles the Nest entrypoints into that single SEA ([REQ-SEA-01](requirements/10-node-sea-distribution.md)). Delivered in POC-1c. Links: [POC-1c SEA build](backlog/poc-1c-sea-build.md), [10 Node SEA distribution](requirements/10-node-sea-distribution.md).
 
 ## Test for any doc
