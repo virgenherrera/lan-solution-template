@@ -4,7 +4,7 @@ doc: docs/backlog/poc-3-config-sqlite-vector.md
 title: "POC-3 Config and SQLite vector persistence inside the SEA"
 type: backlog
 summary: "Backlog item for config and SQLite vector persistence inside the SEA."
-related[4]: docs/backlog/README.md,docs/backlog/persistence-system.md,docs/backlog/poc-2-single-sea-runtime-supervisor.md,docs/backlog/poc-4-https-gateway-angular-pwa.md
+related[4]: docs/backlog/README.md,docs/backlog/persistence-system.md,docs/backlog/poc-2-single-sea-runtime-supervisor.md,docs/results/POC-04-Result.md
 status: current
 updated: 2026-11-03
 -->
@@ -13,7 +13,7 @@ updated: 2026-11-03
 
 [Home](../../README.md) | [Requirements](../requirements/README.md) | [Architecture](../architecture/overview.md) | [Standards](../standards/README.md) | [Roadmap](../roadmap/PROPOSAL.md) | [Traceability](../requirements/traceability.md) | [Backlog](README.md)
 
-[Previous](poc-2h-result-and-adr.md) | [Up](README.md) | [Next](poc-4-https-gateway-angular-pwa.md)
+[Previous](poc-2h-result-and-adr.md) | [Up](README.md) | [Next](poc-5-tauri-sidecar-desktop-shell.md)
 
 ## Navigation
 

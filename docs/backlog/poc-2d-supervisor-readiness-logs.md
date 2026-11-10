@@ -4,7 +4,7 @@ doc: docs/backlog/poc-2d-supervisor-readiness-logs.md
 title: "POC-2d Supervisor readiness, logs and aggregate state"
 type: backlog
 summary: "Backlog slice 2d of POC-2: IPC control channel, readiness timeout, per-service logs, aggregate state and gateway health."
-related[4]: docs/backlog/poc-2-single-sea-runtime-supervisor.md,docs/backlog/poc-2c-assembler-registry-build.md,docs/backlog/poc-2e-bounded-restart.md,docs/results/POC-01f-web-from-memory.md
+related[4]: docs/backlog/poc-2-single-sea-runtime-supervisor.md,docs/backlog/poc-2c-assembler-registry-build.md,docs/backlog/poc-2e-bounded-restart.md,docs/architecture/stages.md
 status: current
 updated: 2026-11-03
 -->

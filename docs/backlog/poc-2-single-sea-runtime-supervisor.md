@@ -180,7 +180,7 @@ Already built in POC-1b: [REQ-RUNTIME-02](../requirements/09-desktop-tauri.md).
 
 [Back to navigation](#navigation)
 
-Source: [POC-1 result, open items](../results/POC-01-Result.md#open-items-and-not-verified), [POC-1f result](../results/POC-01f-web-from-memory.md#risks) and [Tauri hardening result](../results/CHORE-tauri-hardening-Result.md). Every item has one owner below. "Outside" means no POC-2 slice owns it.
+Source: [POC-1 result, open items](../results/POC-01-Result.md#open-items-and-not-verified), [stages](../architecture/stages.md) and [Tauri hardening result](../results/CHORE-tauri-hardening-Result.md). Every item has one owner below. "Outside" means no POC-2 slice owns it.
 
 | Inherited item | Owner |
 |---|---|

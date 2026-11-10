@@ -1,4 +1,4 @@
-docs[105]:
+docs[103]:
   - doc: docs/architecture/adr/ADR-001-version-substitutions.md
     title: ADR-001 Version substitutions in POC-1
     type: architecture
@@ -67,7 +67,7 @@ docs[105]:
     type: architecture
     summary: "Local CA and leaf built with Node built-ins, created only by pnpm dev:certs and validated read-only by the gateway."
     ids: []
-    related[10]: docs/architecture/device-trust-guide.md,docs/results/POC-04-Result.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/backlog/poc-4-https-gateway-angular-pwa.md,docs/requirements/06-web-gateway-https-pwa.md,docs/roadmap/PROPOSAL.md,docs/architecture/overview.md,docs/results/RESEARCH-pwa-https-trust.md,docs/results/SPIKE-pwa-https-trust-Result.md
+    related[9]: docs/architecture/device-trust-guide.md,docs/results/POC-04-Result.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/requirements/06-web-gateway-https-pwa.md,docs/roadmap/PROPOSAL.md,docs/architecture/overview.md,docs/results/RESEARCH-pwa-https-trust.md,docs/results/SPIKE-pwa-https-trust-Result.md
     status: current
     updated: 2026-11-10
     refs[13]: AC-14,REQ-DEV-02,REQ-DEV-03,REQ-DEV-04,REQ-NET-05,REQ-NET-06,REQ-NET-07,REQ-NET-08,REQ-TEST-01,REQ-TLS-01,REQ-TLS-02,REQ-TLS-03,REQ-TLS-04
@@ -364,7 +364,7 @@ docs[105]:
     type: backlog
     summary: "Backlog slice 2d of POC-2: IPC control channel, readiness timeout, per-service logs, aggregate state and gateway health."
     ids: []
-    related[4]: docs/backlog/poc-2-single-sea-runtime-supervisor.md,docs/backlog/poc-2c-assembler-registry-build.md,docs/backlog/poc-2e-bounded-restart.md,docs/results/POC-01f-web-from-memory.md
+    related[4]: docs/backlog/poc-2-single-sea-runtime-supervisor.md,docs/backlog/poc-2c-assembler-registry-build.md,docs/backlog/poc-2e-bounded-restart.md,docs/architecture/stages.md
     status: current
     updated: 2026-11-03
     refs[10]: AC-28,REQ-NET-01,REQ-NET-04,REQ-NET-06,REQ-RUNTIME-02,REQ-RUNTIME-03,REQ-RUNTIME-05,REQ-RUNTIME-06,REQ-RUNTIME-07,REQ-TEST-01
@@ -409,25 +409,16 @@ docs[105]:
     type: backlog
     summary: Backlog item for config and SQLite vector persistence inside the SEA.
     ids: []
-    related[4]: docs/backlog/README.md,docs/backlog/persistence-system.md,docs/backlog/poc-2-single-sea-runtime-supervisor.md,docs/backlog/poc-4-https-gateway-angular-pwa.md
+    related[4]: docs/backlog/README.md,docs/backlog/persistence-system.md,docs/backlog/poc-2-single-sea-runtime-supervisor.md,docs/results/POC-04-Result.md
     status: current
     updated: 2026-11-03
     refs[23]: AC-07,AC-08,AC-10,REQ-CFG-01,REQ-CFG-02,REQ-CFG-03,REQ-CFG-04,REQ-CFG-05,REQ-CFG-06,REQ-DB-01,REQ-DB-02,REQ-DB-03,REQ-DB-04,REQ-DB-05,REQ-DB-06,REQ-DB-07,REQ-DB-08,REQ-DB-09,REQ-SEA-05,REQ-SEC-06,REQ-STACK-07,REQ-STACK-09,REQ-TEST-06
-  - doc: docs/backlog/poc-4-https-gateway-angular-pwa.md
-    title: POC-4 HTTPS gateway serving the Angular PWA
-    type: backlog
-    summary: "Backlog item for the HTTPS gateway with a built-in TLS identity, the Angular PWA and the dev loop."
-    ids: []
-    related[7]: docs/backlog/README.md,docs/backlog/poc-3-config-sqlite-vector.md,docs/backlog/poc-5-tauri-sidecar-desktop-shell.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/roadmap/PROPOSAL.md,docs/results/POC-04-Result.md,docs/architecture/device-trust-guide.md
-    status: current
-    updated: 2026-11-10
-    refs[31]: AC-04,AC-05,AC-12,AC-14,AC-15,AC-16,AC-17,REQ-DEV-01,REQ-DEV-02,REQ-DEV-03,REQ-DEV-04,REQ-DEV-05,REQ-NET-01,REQ-NET-02,REQ-NET-03,REQ-NET-04,REQ-NET-05,REQ-NET-06,REQ-NET-07,REQ-NET-08,REQ-PWA-01,REQ-PWA-02,REQ-PWA-03,REQ-SEA-04,REQ-TEST-01,REQ-TEST-05,REQ-TLS-01,REQ-TLS-02,REQ-TLS-03,REQ-TLS-04,REQ-WEB-01
   - doc: docs/backlog/poc-5-tauri-sidecar-desktop-shell.md
     title: POC-5 Tauri desktop shell with SEA sidecar
     type: backlog
     summary: Backlog item for the Tauri desktop shell with SEA sidecar.
     ids: []
-    related[10]: docs/results/POC-05-Result.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/architecture/adr/ADR-010-first-run-admin-setup.md,docs/backlog/log-service-otel-grpc.md,docs/backlog/README.md,docs/backlog/poc-4-https-gateway-angular-pwa.md,docs/backlog/poc-6-postgresql-adapter-parity.md,docs/backlog/service-status-indicator.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-008-tls-trust-model.md
+    related[10]: docs/results/POC-05-Result.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/architecture/adr/ADR-010-first-run-admin-setup.md,docs/backlog/log-service-otel-grpc.md,docs/backlog/README.md,docs/results/POC-04-Result.md,docs/backlog/poc-6-postgresql-adapter-parity.md,docs/backlog/service-status-indicator.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-008-tls-trust-model.md
     status: current
     updated: 2026-11-09
     refs[16]: AC-03,AC-18,AC-20,AC-30,REQ-DESK-01,REQ-DESK-02,REQ-DESK-03,REQ-DESK-04,REQ-DESK-05,REQ-DESK-06,REQ-ECO-01,REQ-ECO-06,REQ-SEC-05,REQ-TEST-08,REQ-TEST-09,REQ-TLS-02
@@ -728,15 +719,6 @@ docs[105]:
     status: current
     updated: 2026-10-31
     refs[4]: REQ-BUILD-05,REQ-NET-01,REQ-STACK-05,REQ-TEST
-  - doc: docs/results/POC-01f-web-from-memory.md
-    title: POC-1f Web from memory
-    type: backlog
-    summary: "Result: the SEA serves the Angular web from memory over IPC, with no extraction to the temp directory."
-    ids: []
-    related[4]: docs/results/SPIKE-spa-serving.md,docs/standards/README.md,docs/backlog/poc-3-config-sqlite-vector.md,docs/backlog/poc-4-https-gateway-angular-pwa.md
-    status: current
-    updated: 2026-11-10
-    refs: []
   - doc: docs/results/POC-02-Result.md
     title: POC-2 Result
     type: backlog
@@ -760,7 +742,7 @@ docs[105]:
     type: backlog
     summary: "Result of slice 2b: Zod dispatcher and closed service registry in libs/service-registry, unknown roles rejected, auth-ms registry dry run."
     ids: []
-    related[3]: docs/backlog/poc-2b-dispatcher-service-registry.md,docs/backlog/poc-2-single-sea-runtime-supervisor.md,docs/results/POC-01f-web-from-memory.md
+    related[3]: docs/backlog/poc-2b-dispatcher-service-registry.md,docs/backlog/poc-2-single-sea-runtime-supervisor.md,docs/architecture/stages.md
     status: current
     updated: 2026-10-31
     refs[1]: AC-31
@@ -823,7 +805,7 @@ docs[105]:
     type: backlog
     summary: "Result of POC-4: built-in TLS identity, HTTPS gateway with safe redirect, installable PWA, dev loop and sidecar simulation."
     ids: []
-    related[7]: docs/backlog/poc-4-https-gateway-angular-pwa.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/device-trust-guide.md,docs/results/POC-03-Result.md,docs/roadmap/PROPOSAL.md,docs/results/RESEARCH-pwa-https-trust.md,docs/results/SPIKE-pwa-https-trust-Result.md
+    related[6]: docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/device-trust-guide.md,docs/results/POC-03-Result.md,docs/roadmap/PROPOSAL.md,docs/results/RESEARCH-pwa-https-trust.md,docs/results/SPIKE-pwa-https-trust-Result.md
     status: current
     updated: 2026-11-10
     refs[2]: REQ-NET-06,REQ-TLS-02

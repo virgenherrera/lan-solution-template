@@ -40,7 +40,7 @@ This page covers the development proxy, SEA serving, LAN TLS and PWA caching. Ne
 | HTTP | Port `8080` redirects to HTTPS with `308` | [6.2](#62-production-a-single-sea-serves-both-compiled-artifacts) |
 | LAN TLS | Local CA and gateway certificate; clients install CA trust | [6.3](#63-local-lan-tls-no-cost-and-no-internet-dependency) |
 | PWA | Installable; `index.html` and service worker revalidate; hashed files are immutable | [6.4](#64-pwa-and-caching-strategy) |
-| Today | The gateway listens on HTTPS and redirects HTTP with `308` ([POC-4](../backlog/poc-4-https-gateway-angular-pwa.md)). The ports come from `net.httpsPort` and `net.httpPort` (`8443` and `8080` in `config.example.json`) | [6.2](#62-production-a-single-sea-serves-both-compiled-artifacts) |
+| Today | The gateway listens on HTTPS and redirects HTTP with `308` ([POC-4](../results/POC-04-Result.md)). The ports come from `net.httpsPort` and `net.httpPort` (`8443` and `8080` in `config.example.json`) | [6.2](#62-production-a-single-sea-serves-both-compiled-artifacts) |
 
 ---
 
@@ -98,7 +98,7 @@ sequenceDiagram
 
 - **REQ-NET-01.** NestJS **MUST** use `NodeAdapter` from `@nestjs/platform-node`, without Express or Fastify. The API and the SPA **MUST** share process and HTTPS origin in production. *(The former `ServeStaticModule` premise is replaced by POC-1f.)*
 - **REQ-NET-02.** The `api-gateway` **MUST** serve the web bundle from memory **only when started with `--web ipc`**. `--web` takes `none` (default) or `ipc`, is parsed with `node:util` and validated with Zod. It **MUST NOT** check `node:sea.isSea()`, read `process.env`, or use `@nestjs/serve-static`. Without `--web ipc`, as in a development run, no static serving is mounted.
-  *Replaces the `ServeStaticModule` + `--web-root` design of human decision 17. Source: [POC-1f result](../results/POC-01f-web-from-memory.md). Not verified against the SRS owner.*
+  *Replaces the `ServeStaticModule` + `--web-root` design of human decision 17. Source: [stages](../architecture/stages.md). Not verified against the SRS owner.*
 - **REQ-NET-03.** Before the gateway starts, the **`sea-runtime` supervisor** **MUST** read the packaged Angular files from the SEA assets with `getRawAsset`, verify each sha256 against the manifest, and send all files to `api-gateway` in one IPC message. Nothing is written to disk.
   *Replaces the extraction to a directory of human decision 17.*
 - **REQ-NET-04.** The gateway **MUST** validate the IPC message (`Uint8Array` bytes, relative path, no `..`, no leading `/`). A missing channel, an invalid message, a closed channel or a 10 s timeout **MUST** stop the process before the port opens. It **MUST** serve GET and HEAD only, from an immutable map: exact file first, then `index.html` for any other path outside `/api`. `/api/**` and other methods **MUST NOT** receive `index.html`.

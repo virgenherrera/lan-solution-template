@@ -4,7 +4,7 @@ doc: docs/backlog/poc-5-tauri-sidecar-desktop-shell.md
 title: "POC-5 Tauri desktop shell with SEA sidecar"
 type: backlog
 summary: "Backlog item for the Tauri desktop shell with SEA sidecar."
-related[10]: docs/results/POC-05-Result.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/architecture/adr/ADR-010-first-run-admin-setup.md,docs/backlog/log-service-otel-grpc.md,docs/backlog/README.md,docs/backlog/poc-4-https-gateway-angular-pwa.md,docs/backlog/poc-6-postgresql-adapter-parity.md,docs/backlog/service-status-indicator.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-008-tls-trust-model.md
+related[10]: docs/results/POC-05-Result.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/architecture/adr/ADR-010-first-run-admin-setup.md,docs/backlog/log-service-otel-grpc.md,docs/backlog/README.md,docs/results/POC-04-Result.md,docs/backlog/poc-6-postgresql-adapter-parity.md,docs/backlog/service-status-indicator.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-008-tls-trust-model.md
 status: current
 updated: 2026-11-09
 -->
@@ -13,7 +13,7 @@ updated: 2026-11-09
 
 [Home](../../README.md) | [Requirements](../requirements/README.md) | [Architecture](../architecture/overview.md) | [Standards](../standards/README.md) | [Roadmap](../roadmap/PROPOSAL.md) | [Traceability](../requirements/traceability.md) | [Backlog](README.md)
 
-[Previous](poc-4-https-gateway-angular-pwa.md) | [Up](README.md) | [Next](poc-6-postgresql-adapter-parity.md)
+[Previous](poc-3-config-sqlite-vector.md) | [Up](README.md) | [Next](poc-6-postgresql-adapter-parity.md)
 
 ## Navigation
 

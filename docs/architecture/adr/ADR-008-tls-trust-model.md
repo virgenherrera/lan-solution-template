@@ -5,14 +5,14 @@ title: "ADR-008 TLS trust model"
 type: architecture
 summary: "Local CA and leaf built with Node built-ins, created only by pnpm dev:certs and validated read-only by the gateway."
 ids[0]:
-related[10]: docs/architecture/device-trust-guide.md,docs/results/POC-04-Result.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/backlog/poc-4-https-gateway-angular-pwa.md,docs/requirements/06-web-gateway-https-pwa.md,docs/roadmap/PROPOSAL.md,docs/architecture/overview.md,docs/results/RESEARCH-pwa-https-trust.md,docs/results/SPIKE-pwa-https-trust-Result.md
+related[9]: docs/architecture/device-trust-guide.md,docs/results/POC-04-Result.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/requirements/06-web-gateway-https-pwa.md,docs/roadmap/PROPOSAL.md,docs/architecture/overview.md,docs/results/RESEARCH-pwa-https-trust.md,docs/results/SPIKE-pwa-https-trust-Result.md
 status: current
 updated: 2026-11-10
 -->
 
 # ADR-008: TLS trust model
 
-[Overview](../overview.md) | [Roadmap](../../roadmap/PROPOSAL.md) | [ADR-006](ADR-006-sidecar-status-contract.md) | [ADR-007](ADR-007-persistence-system.md) | [POC-4 backlog](../../backlog/poc-4-https-gateway-angular-pwa.md) | [Web gateway requirements](../../requirements/06-web-gateway-https-pwa.md)
+[Overview](../overview.md) | [Roadmap](../../roadmap/PROPOSAL.md) | [ADR-006](ADR-006-sidecar-status-contract.md) | [ADR-007](ADR-007-persistence-system.md) | [POC-4 result](../../results/POC-04-Result.md) | [Web gateway requirements](../../requirements/06-web-gateway-https-pwa.md)
 
 ## Navigation
 
@@ -29,7 +29,7 @@ updated: 2026-11-10
 
 ## Status
 
-Accepted, 2026-11-03. Implemented on `minor/poc-04-https-gateway`. Evidence: the [POC-4 result](../../results/POC-04-Result.md). The human delegated the choice ([OQ8](../../roadmap/PROPOSAL.md#open-questions)) with this instruction: "try to do auto-gen only with Node built-ins, and make it work in all environments (dev, sea, tauri sidecar)" (translated from Spanish; src: [OQ8](../../roadmap/PROPOSAL.md#open-questions) for the first sentence; the second sentence is not verified). The details below are agent decisions. The tasks are on the [backlog page](../../backlog/poc-4-https-gateway-angular-pwa.md).
+Accepted, 2026-11-03. Implemented on `minor/poc-04-https-gateway`. Evidence: the [POC-4 result](../../results/POC-04-Result.md). The human delegated the choice ([OQ8](../../roadmap/PROPOSAL.md#open-questions)) with this instruction: "try to do auto-gen only with Node built-ins, and make it work in all environments (dev, sea, tauri sidecar)" (translated from Spanish; src: [OQ8](../../roadmap/PROPOSAL.md#open-questions) for the first sentence; the second sentence is not verified). The details below are agent decisions. The tasks are in the [POC-4 result](../../results/POC-04-Result.md#slices).
 
 Amended 2026-11-03 on `minor/strict-tls-identity` after this human instruction: "If it is missing or invalid it blows up and says clearly why (the certs are missing or invalid for whatever reason) (you know, use zod)" and "it should be like the db validation" (translated from Spanish; src: not verified, both quotes). The gateway no longer creates certificates: see [The gateway never creates certificates](#the-gateway-never-creates-certificates).
 

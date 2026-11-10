@@ -5,14 +5,14 @@ title: "POC-04 Result"
 type: backlog
 summary: "Result of POC-4: built-in TLS identity, HTTPS gateway with safe redirect, installable PWA, dev loop and sidecar simulation."
 ids[0]:
-related[7]: docs/backlog/poc-4-https-gateway-angular-pwa.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/device-trust-guide.md,docs/results/POC-03-Result.md,docs/roadmap/PROPOSAL.md,docs/results/RESEARCH-pwa-https-trust.md,docs/results/SPIKE-pwa-https-trust-Result.md
+related[6]: docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/device-trust-guide.md,docs/results/POC-03-Result.md,docs/roadmap/PROPOSAL.md,docs/results/RESEARCH-pwa-https-trust.md,docs/results/SPIKE-pwa-https-trust-Result.md
 status: current
 updated: 2026-11-10
 -->
 
 # POC-04 Result
 
-Branch: `minor/poc-04-https-gateway`. Epic: [POC-4](../backlog/poc-4-https-gateway-angular-pwa.md). Decision: [ADR-008](../architecture/adr/ADR-008-tls-trust-model.md). Device trust: [device-trust guide](../architecture/device-trust-guide.md).
+Branch: `minor/poc-04-https-gateway`. Decision: [ADR-008](../architecture/adr/ADR-008-tls-trust-model.md). Device trust: [device-trust guide](../architecture/device-trust-guide.md).
 
 ## Summary
 

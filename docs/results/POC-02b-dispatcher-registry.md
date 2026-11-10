@@ -5,7 +5,7 @@ title: "POC-2b Dispatcher and service registry"
 type: backlog
 summary: "Result of slice 2b: Zod dispatcher and closed service registry in libs/service-registry, unknown roles rejected, auth-ms registry dry run."
 ids[0]:
-related[3]: docs/backlog/poc-2b-dispatcher-service-registry.md,docs/backlog/poc-2-single-sea-runtime-supervisor.md,docs/results/POC-01f-web-from-memory.md
+related[3]: docs/backlog/poc-2b-dispatcher-service-registry.md,docs/backlog/poc-2-single-sea-runtime-supervisor.md,docs/architecture/stages.md
 status: current
 updated: 2026-10-31
 -->
