@@ -3,10 +3,10 @@ fmt: TOON
 doc: docs/backlog/nest-standalone-refactor.md
 title: "Epic: Nest standalone refactor"
 type: backlog
-summary: "Pure-refactor epic in five slices. Merged in PRs #24 and #25. Human acceptance of the Proposed decisions is pending."
+summary: "Pure-refactor epic in five slices. Merged to main in PR #25. Human acceptance of the Proposed decisions is pending."
 ids[0]:
 related[6]: docs/backlog/README.md,docs/backlog/nest-standalone-cleanup-inventory.md,docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/declared-services.md,docs/architecture/nest-standalone-boot.md,docs/backlog/td-compile-sea-standalone.md
-status: proposed
+status: current
 updated: 2026-11-10
 -->
 
@@ -41,7 +41,7 @@ This epic is a pure refactor in five ordered slices. Behavior, output bytes and 
 
 | Item | Value |
 |---|---|
-| Status | Done and merged in PR #25 (squash `cfec959`). Human acceptance of the Proposed decisions is pending. See [Result](#result). |
+| Status | Done and merged to `main` in PR #25 (squash `cfec959`). Human acceptance of the Proposed decisions is pending. See [Result](#result). |
 | Requirements | None. No REQ or AC id exists for this epic. |
 | Design | [ADR-013](../architecture/adr/ADR-013-nest-standalone-architecture.md), [DeclaredServices](../architecture/declared-services.md), [Nest standalone boot](../architecture/nest-standalone-boot.md) |
 | Related | [Cleanup inventory](nest-standalone-cleanup-inventory.md), [Technical debt: Nest DI by class](td-nest-di-by-class.md) |
@@ -154,7 +154,7 @@ Contract after slice 3:
 | Goal | One model replaces `ServiceRoute` and the `ServiceDefinition` family: `export const SERVICES: DeclaredServices = [...]`. See the diagram above. |
 | Design | Plain typed array, no helper. A zod schema with `superRefine` validates at run time, as `routesSchema` does today. Name is `path.parse(path).base`. Migrations stay a supervisor step. |
 | Files | In `libs/service-registry/src/`: service-routes, service-definition, startup-order, dispatcher. In `apps/sea-runtime/src/`: services, supervisor files, sea-entry. Also `compile-sea.ts`. |
-| Gate | Remove the `ServiceDefinition` family only after its [inventory](nest-standalone-cleanup-inventory.md) rows reach QC status `confirmed`. Status: implemented in slice 3; the rows are `deleted`/`confirmed`. |
+| Gate | Remove the `ServiceDefinition` family only after its [inventory](nest-standalone-cleanup-inventory.md) rows reach QC status `confirmed`. Status: implemented in slice 3 (`SERVICES` at `apps/sea-runtime/src/services.ts:4`); the rows are `deleted`/`confirmed`. |
 | Accept | Tests and `smoke-sea` pass, no test edit. The `services.json` asset from `compile-sea.ts` is byte-identical. No declared `id` input remains in `apps` and `libs`. |
 | Risk | item 3. Runtime consumes the `services.json` asset and the dispatcher arguments. |
 | Size | under 350 changed lines |
@@ -232,7 +232,7 @@ Ideas outside the five slices. They have no slice and no date.
 
 [Back to navigation](#navigation)
 
-The five slices are built on stacked branches. The tip of `chore/nest-standalone-s5-folders` contains slices 1 to 5. Each slice was checked by an independent QC step. The logging design was revised after the slices: the logger is created with `provideLogger({ prefix })` and passed to the factory with the `logger` option, or used as an instance where no Nest app exists, so the repository no longer calls `Logger.overrideLogger` ([ADR-013 D4](../architecture/adr/ADR-013-nest-standalone-architecture.md)). A later revision replaced the `ConsoleLogger` subclass. `AppLogger` now implements `LoggerService`, builds an OpenTelemetry `LogRecord` per call and emits it to an RxJS `Subject`. The console sink formats the record, and the `colors` field left the schema.
+The five slices were built on stacked branches. The tip of `chore/nest-standalone-s5-folders` contained slices 1 to 5. PR #25 merged them to `main` as one squash commit, `cfec959`. Each slice was checked by an independent QC step. The logging design was revised after the slices: the logger is created with `provideLogger({ prefix })` and passed to the factory with the `logger` option, or used as an instance where no Nest app exists, so the repository no longer calls `Logger.overrideLogger` ([ADR-013 D4](../architecture/adr/ADR-013-nest-standalone-architecture.md)). A later revision replaced the `ConsoleLogger` subclass. `AppLogger` now implements `LoggerService`, builds an OpenTelemetry `LogRecord` per call and emits it to an RxJS `Subject`. The console sink formats the record, and the `colors` field left the schema.
 
 | Slice | Branch | Commits | What it did | QC | Observable result |
 |---|---|---|---|---|---|
@@ -266,7 +266,7 @@ Open items:
 | A folder for helpers | Decision open. |
 | Deprecated web flag and the follow-up "Service-owned web build" | Not done. See [Follow-ups](#follow-ups). |
 | Acceptance of the Proposed decisions | Pending, by the human. |
-| Pull requests | Documentation pull request #25 is a draft. No pull request exists for the code branches. |
+| Pull requests | The code merged to `main` as PR #25 (squash `cfec959`). The stacked slice branches have no pull requests of their own. |
 
 ---
 

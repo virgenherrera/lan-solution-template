@@ -114,7 +114,7 @@ docs[103]:
     ids: []
     related[9]: docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/architecture/declared-services.md,docs/architecture/nest-standalone-boot.md,docs/backlog/nest-standalone-refactor.md,docs/backlog/nest-standalone-cleanup-inventory.md,docs/backlog/log-service-otel-grpc.md
     status: proposed
-    updated: 2026-11-09
+    updated: 2026-11-10
     refs: []
   - doc: docs/architecture/current-state.md
     title: Current state and direction
@@ -150,7 +150,7 @@ docs[103]:
     ids: []
     related[7]: docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/declared-services.md,docs/backlog/nest-standalone-refactor.md,docs/backlog/nest-standalone-cleanup-inventory.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/architecture/overview.md
     status: proposed
-    updated: 2026-11-06
+    updated: 2026-11-10
     refs: []
   - doc: docs/architecture/overview.md
     title: Architecture overview
@@ -254,19 +254,19 @@ docs[103]:
   - doc: docs/backlog/nest-standalone-cleanup-inventory.md
     title: Nest standalone cleanup inventory
     type: backlog
-    summary: "Evidence table of dead code candidates for the Nest standalone refactor; two symbols confirmed by mapping, the rest to verify."
+    summary: "Evidence table of dead code candidates for the Nest standalone refactor; deleted in slices 3 and 4, one row left to verify."
     ids: []
     related[6]: docs/backlog/nest-standalone-refactor.md,docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/declared-services.md,docs/architecture/nest-standalone-boot.md,docs/backlog/README.md,docs/results/POC-02c-assembler-registry.md
-    status: proposed
-    updated: 2026-11-06
+    status: historical
+    updated: 2026-11-10
     refs: []
   - doc: docs/backlog/nest-standalone-refactor.md
     title: "Epic: Nest standalone refactor"
     type: backlog
-    summary: Pure-refactor epic in five slices. Merged in PRs #24 and #25. Human acceptance of the Proposed decisions is pending.
+    summary: Pure-refactor epic in five slices. Merged to main in PR #25. Human acceptance of the Proposed decisions is pending.
     ids: []
     related[6]: docs/backlog/README.md,docs/backlog/nest-standalone-cleanup-inventory.md,docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/declared-services.md,docs/architecture/nest-standalone-boot.md,docs/backlog/td-compile-sea-standalone.md
-    status: proposed
+    status: current
     updated: 2026-11-10
     refs[1]: REQ-NET-02
   - doc: docs/backlog/persistence-system.md

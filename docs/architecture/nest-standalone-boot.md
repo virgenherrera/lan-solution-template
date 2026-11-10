@@ -7,7 +7,7 @@ summary: Diagrams of the standalone Nest boot order, module graph, stdout and st
 ids[0]:
 related[7]: docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/declared-services.md,docs/backlog/nest-standalone-refactor.md,docs/backlog/nest-standalone-cleanup-inventory.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/architecture/overview.md
 status: proposed
-updated: 2026-11-06
+updated: 2026-11-10
 -->
 
 # Nest standalone boot and channels
@@ -33,9 +33,9 @@ See also: [ADR-013](adr/ADR-013-nest-standalone-architecture.md) | [Declared ser
 
 [Back to navigation](#navigation)
 
-This page supports the refactor proposed in [ADR-013](adr/ADR-013-nest-standalone-architecture.md). The refactor is a pure structure change. The stdout contract of [ADR-006](adr/ADR-006-sidecar-status-contract.md), the exit code numbers and the boot order do not change. The service model is in [declared services](declared-services.md).
+This page supports the refactor of [ADR-013](adr/ADR-013-nest-standalone-architecture.md), merged to `main` in PR #25 (`cfec959`). The refactor is a pure structure change. The stdout contract of [ADR-006](adr/ADR-006-sidecar-status-contract.md), the exit code numbers and the boot order do not change. The service model is in [declared services](declared-services.md).
 
-Every file and line cited below comes from mapping reports of the current code. [Not verified](#not-verified) lists what a QC check must confirm before the code phase relies on it.
+Every file and line cited below comes from mapping reports. Two sections are superseded by the merged code: [Target module graph](#target-module-graph) and [Exit codes](#exit-codes). [Not verified](#not-verified) lists what a QC check must confirm before the code phase relies on it.
 
 | Topic | What you find | Section |
 | --- | --- | --- |
@@ -152,7 +152,7 @@ flowchart TD
     end
 ```
 
-The diagram is the target dependency graph. The module names are a proposal, not current code.
+Superseded. The diagram is the target graph proposed before the refactor. The merged code does not match it: `ServicesModule`, `GatewayModule` and `LoggerModule` do not exist. `RuntimeModule` imports `PersistenceModule`, `WebBundleModule`, `SidecarModule` and `SupervisorModule` (`apps/sea-runtime/src/modules/runtime.module.ts:8`). `SERVICES` is a constant, not a module (`apps/sea-runtime/src/services.ts:4`). The gateway modules are `core.module.ts` and `health.module.ts` (`apps/api-gateway/src/modules/`).
 
 - Every module reads configuration from the validated config singleton.
 - Every logger goes through the Nest `Logger`.
@@ -236,7 +236,7 @@ Line format in the `sidecar` target:
 
 The refactor replaces each magic number with a named `EXIT_CODE` constant (created in slice 1 at `libs/service-registry/src/exit-code.ts`, moved in slice 5 to `libs/service-registry/src/constants/exit-code.ts`). The numeric values do not change.
 
-The table lists 26 `process.exit` calls and one `process.exitCode` assignment, as found by mapping. Observable means that a smoke test or a contract comment asserts the value.
+Superseded in part. The table lists 26 `process.exit` calls and one `process.exitCode` assignment, as mapping found them before the refactor. Not verified against the current code. The `tools/scripts/` rows are obsolete: that folder now holds only `release-version-actions.ts`, and the commands moved to `apps/tools-cli`. Observable means that a smoke test or a contract comment asserts the value.
 
 | File | Line | Value | Observable |
 | --- | --- | --- | --- |

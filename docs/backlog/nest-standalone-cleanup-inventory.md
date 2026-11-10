@@ -3,11 +3,11 @@ fmt: TOON
 doc: docs/backlog/nest-standalone-cleanup-inventory.md
 title: "Nest standalone cleanup inventory"
 type: backlog
-summary: "Evidence table of dead code candidates for the Nest standalone refactor; two symbols confirmed by mapping, the rest to verify."
+summary: "Evidence table of dead code candidates for the Nest standalone refactor; deleted in slices 3 and 4, one row left to verify."
 ids[0]:
 related[6]: docs/backlog/nest-standalone-refactor.md,docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/declared-services.md,docs/architecture/nest-standalone-boot.md,docs/backlog/README.md,docs/results/POC-02c-assembler-registry.md
-status: proposed
-updated: 2026-11-06
+status: historical
+updated: 2026-11-10
 -->
 
 # Nest standalone cleanup inventory
@@ -34,7 +34,7 @@ See also: [ADR-013](../architecture/adr/ADR-013-nest-standalone-architecture.md)
 
 | Item | Value |
 |---|---|
-| Status | Proposed. Nothing is deleted. |
+| Status | Done in slices 3 and 4, merged in PR #25 (`cfec959`). Eight rows are `deleted`; `controlMessageSchema` stays `verify`. |
 | Used by | Slice 4 of [Epic: Nest standalone refactor](nest-standalone-refactor.md) |
 | Requirements | none. No REQ or AC id is invented here. |
 | Rule | Delete only what has zero references in source, tests, tools, scripts and non-TypeScript files. No test or smoke is edited by the refactor. If a deletion needs a test edit, the symbol is not dead. |
@@ -64,9 +64,9 @@ Evidence columns read as: references in source, tests, tools, and non-TypeScript
 | `ServiceDefinition` | `libs/service-registry/src/service-definition.ts` | not recorded | Deleted in slice 3. Its only use, the `Pick` in `startup-order.ts`, now picks from `ServiceEntry`. Evidence: `rg -w ServiceDefinition apps libs tools` returns 0 and the build passes. | deleted | confirmed |
 | field `entry` | `libs/service-registry/src/service-definition.ts` | 9 | Deleted in slice 3 with `ServiceDefinition`. No reader existed; the build passes. | deleted | confirmed |
 
-Slice 4 deleted `ControlMessage`, `StatusSnapshot`, `sharedCoreName` and `SPAWNED_PATTERN`. The `ServiceDefinition` family (`serviceDefinitionSchema`, `serviceRegistrySchema`, `ServiceRegistry`, `ServiceDefinition`) and the `entry` field are reported with zero code readers, and the QC step must verify that before any delete. Slice 3 of the [epic](nest-standalone-refactor.md) deleted the family and replaced the `Pick` use in `startup-order.ts`. Their rows are `deleted`/`confirmed` with the evidence in the row.
+Slice 4 deleted `ControlMessage`, `StatusSnapshot`, `sharedCoreName` and `SPAWNED_PATTERN`. Slice 3 of the [epic](nest-standalone-refactor.md) deleted the `ServiceDefinition` family (`serviceDefinitionSchema`, `serviceRegistrySchema`, `ServiceRegistry`, `ServiceDefinition`) and the `entry` field, and replaced the `Pick` use in `startup-order.ts`. Their rows are `deleted`/`confirmed` with the evidence in the row.
 
-QC status values: `pending` (not checked), `confirmed` (QC re-ran the search and found zero references), `rejected` (QC found a reference; the row becomes `keep`). Every row starts as `pending`.
+QC status values: `pending` (not checked), `confirmed` (QC re-ran the search and found zero references), `rejected` (QC found a reference; the row becomes `keep`). Every row started as `pending`.
 
 ---
 

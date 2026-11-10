@@ -7,7 +7,7 @@ summary: "Target architecture of the Nest standalone refactor: one Nest Logger, 
 ids[0]:
 related[9]: docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/architecture/adr/ADR-008-tls-trust-model.md,docs/architecture/adr/ADR-012-sea-runtime-child-registry.md,docs/architecture/declared-services.md,docs/architecture/nest-standalone-boot.md,docs/backlog/nest-standalone-refactor.md,docs/backlog/nest-standalone-cleanup-inventory.md,docs/backlog/log-service-otel-grpc.md
 status: proposed
-updated: 2026-11-09
+updated: 2026-11-10
 -->
 
 # ADR-013: Nest standalone architecture
@@ -27,7 +27,7 @@ updated: 2026-11-09
 
 ## Status
 
-Proposed, 2026-11-06. The human has not yet accepted the Proposed decisions. The code slices are built on the branches `chore/nest-standalone-s1-exit-codes` (slices 1 and 2), `chore/nest-standalone-s3-declared-services`, `chore/nest-standalone-s4-dead-code` and `chore/nest-standalone-s5-folders`. See the [epic result](../../backlog/nest-standalone-refactor.md#result).
+Proposed, 2026-11-06. The human has not yet accepted the Proposed decisions. The code is merged: PR #25 (squash `cfec959`, "task: refactor the runtime into a Nest standalone app") is on `main`. The decisions keep their status; merged code is not acceptance. The slices were built on the branches `chore/nest-standalone-s1-exit-codes` (slices 1 and 2), `chore/nest-standalone-s3-declared-services`, `chore/nest-standalone-s4-dead-code` and `chore/nest-standalone-s5-folders`. See the [epic result](../../backlog/nest-standalone-refactor.md#result).
 
 This ADR governs the refactor. Four pages detail it:
 
