@@ -77,9 +77,9 @@ Nothing here adds or changes a requirement.
 | [REQ-STACK-04](02-technology-baseline.md) | AC-01, AC-02, AC-13, AC-19, AC-22, AC-23, AC-24, AC-32, AC-33, AC-34 | [POC-1][p-poc-1] / [brief][b-README-epics] |
 | [REQ-STACK-05](02-technology-baseline.md) | AC-01, AC-02, AC-13, AC-19, AC-22, AC-23, AC-24, AC-32, AC-33, AC-34 | [POC-1][p-poc-1] / [brief][b-README-epics] |
 | [REQ-STACK-06](02-technology-baseline.md) | AC-01, AC-02, AC-13, AC-19, AC-22, AC-23, AC-24, AC-32, AC-33, AC-34 | [POC-1][p-poc-1] / [brief][b-README-epics] |
-| [REQ-STACK-07](02-technology-baseline.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] ; [DBM][b-dbm-drizzle-migrations] / [brief][b-dbm-drizzle-migrations] |
+| [REQ-STACK-07](02-technology-baseline.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3] ; [DBM][b-dbm-migrations] / [brief][b-dbm-migrations] |
 | [REQ-STACK-08](02-technology-baseline.md) | AC-01, AC-02, AC-13, AC-19, AC-22, AC-23, AC-24, AC-32, AC-33, AC-34 | [POC-1][p-poc-1] / [brief][b-README-epics] |
-| [REQ-STACK-09](02-technology-baseline.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] |
+| [REQ-STACK-09](02-technology-baseline.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3] |
 | [REQ-STACK-10](02-technology-baseline.md) | AC-09 | [POC-6 (built on branch)][p-poc-6] / [brief][b-poc-6-postgresql-adapter-parity] |
 | [REQ-SUPPLY-01](02-technology-baseline.md) | AC-01, AC-02, AC-13, AC-19, AC-22, AC-23, AC-24, AC-32, AC-33, AC-34 | [POC-1][p-poc-1] / [brief][b-README-epics] |
 | [REQ-SUPPLY-02](02-technology-baseline.md) | AC-01, AC-02, AC-13, AC-19, AC-22, AC-23, AC-24, AC-32, AC-33, AC-34 | [POC-1][p-poc-1] / [brief][b-README-epics] |
@@ -88,28 +88,28 @@ Nothing here adds or changes a requirement.
 | [REQ-REP-03](03-file-structure.md) | AC-01, AC-02, AC-13, AC-19, AC-22, AC-23, AC-24, AC-32, AC-33, AC-34 | [POC-1][p-poc-1] / [brief][b-README-epics] |
 | [REQ-REP-04](03-file-structure.md) | AC-01, AC-02, AC-13, AC-19, AC-22, AC-23, AC-24, AC-32, AC-33, AC-34 | [POC-1][p-poc-1] / [brief][b-README-epics] |
 | [REQ-REP-05](03-file-structure.md) | AC-01, AC-02, AC-13, AC-19, AC-22, AC-23, AC-24, AC-32, AC-33, AC-34 | [POC-1][p-poc-1] / [brief][b-README-epics] |
-| [REQ-CFG-01](04-configuration.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] |
-| [REQ-CFG-02](04-configuration.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] |
-| [REQ-CFG-03](04-configuration.md) | AC-06, AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] ; [POC-7][p-poc-7] / [brief][b-poc-7-auth-roles] |
-| [REQ-CFG-04](04-configuration.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] |
-| [REQ-CFG-05](04-configuration.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] |
-| [REQ-CFG-06](04-configuration.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] |
-| [REQ-DB-01](05-persistence.md) | AC-07, AC-08, AC-09, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] ; [POC-6 (built on branch)][p-poc-6] / [brief][b-poc-6-postgresql-adapter-parity] |
-| [REQ-DB-02](05-persistence.md) | AC-07, AC-08, AC-09, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] ; [POC-6 (built on branch)][p-poc-6] / [brief][b-poc-6-postgresql-adapter-parity] |
-| [REQ-DB-03](05-persistence.md) | AC-07, AC-08, AC-09, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] ; [POC-6 (built on branch)][p-poc-6] / [brief][b-poc-6-postgresql-adapter-parity] |
-| [REQ-DB-04](05-persistence.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] ; [DBM][b-dbm-drizzle-migrations] / [brief][b-dbm-drizzle-migrations] |
-| [REQ-DB-05](05-persistence.md) | AC-07, AC-08, AC-09, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] ; [POC-6 (built on branch)][p-poc-6] / [brief][b-poc-6-postgresql-adapter-parity] ; [DBM][b-dbm-drizzle-migrations] / [brief][b-dbm-drizzle-migrations] |
-| [REQ-DB-06](05-persistence.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] ; [DBM schema gate][b-dbm-schema-gate] / [brief][b-dbm-schema-gate], slices DBM-j to DBM-m, [ADR-005][b-ADR-005-live-schema-validation] |
-| [REQ-DB-07](05-persistence.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] |
-| [REQ-DB-08](05-persistence.md) | AC-07, AC-08, AC-09, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] ; [POC-6 (built on branch)][p-poc-6] / [brief][b-poc-6-postgresql-adapter-parity] |
-| [REQ-DB-09](05-persistence.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] |
-| [REQ-DB-10](05-persistence.md) (approved 2026-11-02) | AC-07, AC-08, AC-10 | [DBM schema gate][b-dbm-schema-gate] / [brief][b-dbm-schema-gate], slices DBM-j to DBM-m, [ADR-005][b-ADR-005-live-schema-validation] |
+| [REQ-CFG-01](04-configuration.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3] |
+| [REQ-CFG-02](04-configuration.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3] |
+| [REQ-CFG-03](04-configuration.md) | AC-06, AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3] ; [POC-7][p-poc-7] / [brief][b-poc-7-auth-roles] |
+| [REQ-CFG-04](04-configuration.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3] |
+| [REQ-CFG-05](04-configuration.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3] |
+| [REQ-CFG-06](04-configuration.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3] |
+| [REQ-DB-01](05-persistence.md) | AC-07, AC-08, AC-09, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3] ; [POC-6 (built on branch)][p-poc-6] / [brief][b-poc-6-postgresql-adapter-parity] |
+| [REQ-DB-02](05-persistence.md) | AC-07, AC-08, AC-09, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3] ; [POC-6 (built on branch)][p-poc-6] / [brief][b-poc-6-postgresql-adapter-parity] |
+| [REQ-DB-03](05-persistence.md) | AC-07, AC-08, AC-09, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3] ; [POC-6 (built on branch)][p-poc-6] / [brief][b-poc-6-postgresql-adapter-parity] |
+| [REQ-DB-04](05-persistence.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3] ; [DBM][b-dbm-migrations] / [brief][b-dbm-migrations] |
+| [REQ-DB-05](05-persistence.md) | AC-07, AC-08, AC-09, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3] ; [POC-6 (built on branch)][p-poc-6] / [brief][b-poc-6-postgresql-adapter-parity] ; [DBM][b-dbm-migrations] / [brief][b-dbm-migrations] |
+| [REQ-DB-06](05-persistence.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3] ; [DBM schema gate][b-dbm-gate] / [brief][b-dbm-gate], slices DBM-j to DBM-m, [ADR-005][b-ADR-005-live-schema-validation] |
+| [REQ-DB-07](05-persistence.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3] |
+| [REQ-DB-08](05-persistence.md) | AC-07, AC-08, AC-09, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3] ; [POC-6 (built on branch)][p-poc-6] / [brief][b-poc-6-postgresql-adapter-parity] |
+| [REQ-DB-09](05-persistence.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3] |
+| [REQ-DB-10](05-persistence.md) (approved 2026-11-02) | AC-07, AC-08, AC-10 | [DBM schema gate][b-dbm-gate] / [brief][b-dbm-gate], slices DBM-j to DBM-m, [ADR-005][b-ADR-005-live-schema-validation] |
 | [REQ-DEV-01](06-web-gateway-https-pwa.md) | AC-04, AC-05, AC-12, AC-14, AC-15, AC-16, AC-17 | [POC-4][p-poc-4] / [brief][b-poc-4-result] |
 | [REQ-DEV-02](06-web-gateway-https-pwa.md) | AC-04, AC-05, AC-12, AC-14, AC-15, AC-16, AC-17 | [POC-4][p-poc-4] / [brief][b-poc-4-result] |
 | [REQ-DEV-03](06-web-gateway-https-pwa.md) | AC-04, AC-05, AC-12, AC-14, AC-15, AC-16, AC-17 | [POC-4][p-poc-4] / [brief][b-poc-4-result] |
 | [REQ-DEV-04](06-web-gateway-https-pwa.md) | AC-04, AC-05, AC-12, AC-14, AC-15, AC-16, AC-17 | [POC-4][p-poc-4] / [brief][b-poc-4-result] |
 | [REQ-DEV-05](06-web-gateway-https-pwa.md) | AC-04, AC-05, AC-12, AC-14, AC-15, AC-16, AC-17 | [POC-4][p-poc-4] / [brief][b-poc-4-result] |
-| [REQ-NET-01](06-web-gateway-https-pwa.md) | AC-04, AC-05, AC-11, AC-12, AC-14, AC-15, AC-16, AC-17, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2-single-sea-runtime-supervisor] ; [POC-4][p-poc-4] / [brief][b-poc-4-result] |
+| [REQ-NET-01](06-web-gateway-https-pwa.md) | AC-04, AC-05, AC-11, AC-12, AC-14, AC-15, AC-16, AC-17, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2] ; [POC-4][p-poc-4] / [brief][b-poc-4-result] |
 | [REQ-NET-02](06-web-gateway-https-pwa.md) | AC-04, AC-05, AC-12, AC-14, AC-15, AC-16, AC-17 | [POC-4][p-poc-4] / [brief][b-poc-4-result] |
 | [REQ-NET-03](06-web-gateway-https-pwa.md) | AC-04, AC-05, AC-12, AC-14, AC-15, AC-16, AC-17 | [POC-4][p-poc-4] / [brief][b-poc-4-result] |
 | [REQ-NET-04](06-web-gateway-https-pwa.md) | AC-04, AC-05, AC-12, AC-14, AC-15, AC-16, AC-17 | [POC-4][p-poc-4] / [brief][b-poc-4-result] |
@@ -129,7 +129,7 @@ Nothing here adds or changes a requirement.
 | [REQ-SEC-03](07-security.md) | AC-06 | [POC-7][p-poc-7] / [brief][b-poc-7-auth-roles] |
 | [REQ-SEC-04](07-security.md) | AC-06 | [POC-7][p-poc-7] / [brief][b-poc-7-auth-roles] |
 | [REQ-SEC-05](07-security.md) | AC-03, AC-18, AC-20, AC-30 | [POC-5][p-poc-5] / [brief][b-poc-5-tauri-sidecar-desktop-shell] |
-| [REQ-SEC-06](07-security.md) | AC-06, AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] ; [POC-7][p-poc-7] / [brief][b-poc-7-auth-roles] |
+| [REQ-SEC-06](07-security.md) | AC-06, AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3] ; [POC-7][p-poc-7] / [brief][b-poc-7-auth-roles] |
 | [REQ-WEB-01](08-web-angular.md) | AC-04, AC-05, AC-12, AC-14, AC-15, AC-16, AC-17 | [POC-4][p-poc-4] / [brief][b-poc-4-result] |
 | [REQ-WEB-02](08-web-angular.md) | AC-06 | [POC-7][p-poc-7] / [brief][b-poc-7-auth-roles] |
 | [REQ-WEB-03](08-web-angular.md) | AC-06 | [POC-7][p-poc-7] / [brief][b-poc-7-auth-roles] |
@@ -140,19 +140,19 @@ Nothing here adds or changes a requirement.
 | [REQ-DESK-04](09-desktop-tauri.md) | AC-03, AC-18, AC-20, AC-30 | [POC-5][p-poc-5] / [brief][b-poc-5-tauri-sidecar-desktop-shell] |
 | [REQ-DESK-05](09-desktop-tauri.md) | AC-03, AC-18, AC-20, AC-30 | [POC-5][p-poc-5] / [brief][b-poc-5-tauri-sidecar-desktop-shell] |
 | [REQ-DESK-06](09-desktop-tauri.md) | AC-03, AC-18, AC-20, AC-30 | [POC-5][p-poc-5] / [brief][b-poc-5-tauri-sidecar-desktop-shell] |
-| [REQ-RUNTIME-01](09-desktop-tauri.md) | AC-11, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2-single-sea-runtime-supervisor] |
-| [REQ-RUNTIME-02](09-desktop-tauri.md) | AC-11, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2-single-sea-runtime-supervisor] |
-| [REQ-RUNTIME-03](09-desktop-tauri.md) | AC-11, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2-single-sea-runtime-supervisor] |
-| [REQ-RUNTIME-04](09-desktop-tauri.md) | AC-11, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2-single-sea-runtime-supervisor] |
-| [REQ-RUNTIME-05](09-desktop-tauri.md) | AC-11, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2-single-sea-runtime-supervisor] |
-| [REQ-RUNTIME-06](09-desktop-tauri.md) | AC-11, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2-single-sea-runtime-supervisor] |
-| [REQ-RUNTIME-07](09-desktop-tauri.md) | AC-07, AC-08, AC-10, AC-11, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2-single-sea-runtime-supervisor] ; [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] |
-| [REQ-RUNTIME-08](09-desktop-tauri.md) | AC-11, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2-single-sea-runtime-supervisor] |
-| [REQ-SEA-01](10-node-sea-distribution.md) | AC-04, AC-05, AC-11, AC-12, AC-14, AC-15, AC-16, AC-17, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2-single-sea-runtime-supervisor] ; [POC-4][p-poc-4] / [brief][b-poc-4-result] |
-| [REQ-SEA-02](10-node-sea-distribution.md) | AC-04, AC-05, AC-11, AC-12, AC-14, AC-15, AC-16, AC-17, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2-single-sea-runtime-supervisor] ; [POC-4][p-poc-4] / [brief][b-poc-4-result] |
-| [REQ-SEA-03](10-node-sea-distribution.md) | AC-04, AC-05, AC-11, AC-12, AC-14, AC-15, AC-16, AC-17, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2-single-sea-runtime-supervisor] ; [POC-4][p-poc-4] / [brief][b-poc-4-result] |
-| [REQ-SEA-04](10-node-sea-distribution.md) | AC-04, AC-05, AC-11, AC-12, AC-14, AC-15, AC-16, AC-17, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2-single-sea-runtime-supervisor] ; [POC-4][p-poc-4] / [brief][b-poc-4-result] |
-| [REQ-SEA-05](10-node-sea-distribution.md) | AC-04, AC-05, AC-07, AC-08, AC-10, AC-11, AC-12, AC-14, AC-15, AC-16, AC-17, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2-single-sea-runtime-supervisor] ; [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] ; [POC-4][p-poc-4] / [brief][b-poc-4-result] |
+| [REQ-RUNTIME-01](09-desktop-tauri.md) | AC-11, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2] |
+| [REQ-RUNTIME-02](09-desktop-tauri.md) | AC-11, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2] |
+| [REQ-RUNTIME-03](09-desktop-tauri.md) | AC-11, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2] |
+| [REQ-RUNTIME-04](09-desktop-tauri.md) | AC-11, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2] |
+| [REQ-RUNTIME-05](09-desktop-tauri.md) | AC-11, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2] |
+| [REQ-RUNTIME-06](09-desktop-tauri.md) | AC-11, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2] |
+| [REQ-RUNTIME-07](09-desktop-tauri.md) | AC-07, AC-08, AC-10, AC-11, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2] ; [POC-3][p-poc-3] / [brief][b-poc-3] |
+| [REQ-RUNTIME-08](09-desktop-tauri.md) | AC-11, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2] |
+| [REQ-SEA-01](10-node-sea-distribution.md) | AC-04, AC-05, AC-11, AC-12, AC-14, AC-15, AC-16, AC-17, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2] ; [POC-4][p-poc-4] / [brief][b-poc-4-result] |
+| [REQ-SEA-02](10-node-sea-distribution.md) | AC-04, AC-05, AC-11, AC-12, AC-14, AC-15, AC-16, AC-17, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2] ; [POC-4][p-poc-4] / [brief][b-poc-4-result] |
+| [REQ-SEA-03](10-node-sea-distribution.md) | AC-04, AC-05, AC-11, AC-12, AC-14, AC-15, AC-16, AC-17, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2] ; [POC-4][p-poc-4] / [brief][b-poc-4-result] |
+| [REQ-SEA-04](10-node-sea-distribution.md) | AC-04, AC-05, AC-11, AC-12, AC-14, AC-15, AC-16, AC-17, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2] ; [POC-4][p-poc-4] / [brief][b-poc-4-result] |
+| [REQ-SEA-05](10-node-sea-distribution.md) | AC-04, AC-05, AC-07, AC-08, AC-10, AC-11, AC-12, AC-14, AC-15, AC-16, AC-17, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2] ; [POC-3][p-poc-3] / [brief][b-poc-3] ; [POC-4][p-poc-4] / [brief][b-poc-4-result] |
 | [REQ-SEA-06](10-node-sea-distribution.md) | AC-21, AC-25, AC-33 | [POC-8][p-poc-8] / [brief][b-poc-8-msi-matrix-versioning] |
 | [REQ-SEC-CI-01](11-nx-quality-testing.md) | AC-01, AC-02, AC-13, AC-19, AC-22, AC-23, AC-24, AC-26, AC-27, AC-32, AC-33, AC-34, AC-35, AC-36 | [POC-1][p-poc-1] / [brief][b-README-epics] ; [POC-9][p-poc-9] / [brief][b-poc-9-ci-cd-releases] |
 | [REQ-SEC-CI-02](11-nx-quality-testing.md) | AC-01, AC-02, AC-13, AC-19, AC-22, AC-23, AC-24, AC-26, AC-27, AC-32, AC-33, AC-34, AC-35, AC-36 | [POC-1][p-poc-1] / [brief][b-README-epics] ; [POC-9][p-poc-9] / [brief][b-poc-9-ci-cd-releases] |
@@ -166,10 +166,10 @@ Nothing here adds or changes a requirement.
 | [REQ-TEST-01](11-nx-quality-testing.md) | AC-19 | [All POCs (test policy)][p-method] / [backlog index][b-README] |
 | [REQ-TEST-02](11-nx-quality-testing.md) | AC-01, AC-02, AC-13, AC-19, AC-22, AC-23, AC-24, AC-32, AC-33, AC-34 | [POC-1][p-poc-1] / [brief][b-README-epics] |
 | [REQ-TEST-03](11-nx-quality-testing.md) | AC-01, AC-02, AC-13, AC-19, AC-22, AC-23, AC-24, AC-32, AC-33, AC-34 | [POC-1][p-poc-1] / [brief][b-README-epics] |
-| [REQ-TEST-04](11-nx-quality-testing.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] |
+| [REQ-TEST-04](11-nx-quality-testing.md) | AC-07, AC-08, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3] |
 | [REQ-TEST-05](11-nx-quality-testing.md) | AC-04, AC-05, AC-06, AC-12, AC-14, AC-15, AC-16, AC-17 | [POC-4][p-poc-4] / [brief][b-poc-4-result] ; [POC-7][p-poc-7] / [brief][b-poc-7-auth-roles] |
-| [REQ-TEST-06](11-nx-quality-testing.md) | AC-07, AC-08, AC-09, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] ; [POC-6 (built on branch)][p-poc-6] / [brief][b-poc-6-postgresql-adapter-parity] |
-| [REQ-TEST-07](11-nx-quality-testing.md) | AC-11, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2-single-sea-runtime-supervisor] |
+| [REQ-TEST-06](11-nx-quality-testing.md) | AC-07, AC-08, AC-09, AC-10 | [POC-3][p-poc-3] / [brief][b-poc-3] ; [POC-6 (built on branch)][p-poc-6] / [brief][b-poc-6-postgresql-adapter-parity] |
+| [REQ-TEST-07](11-nx-quality-testing.md) | AC-11, AC-28, AC-29, AC-30, AC-31 | [POC-2][p-poc-2] / [brief][b-poc-2] |
 | [REQ-TEST-08](11-nx-quality-testing.md) | AC-03, AC-18, AC-20, AC-30 | [POC-5][p-poc-5] / [brief][b-poc-5-tauri-sidecar-desktop-shell] |
 | [REQ-TEST-09](11-nx-quality-testing.md) | AC-03, AC-18, AC-20, AC-21, AC-25, AC-30, AC-33 | [POC-5][p-poc-5] / [brief][b-poc-5-tauri-sidecar-desktop-shell] ; [POC-8][p-poc-8] / [brief][b-poc-8-msi-matrix-versioning] |
 | [REQ-TEST-10](11-nx-quality-testing.md) | AC-21, AC-25, AC-33 | [POC-8][p-poc-8] / [brief][b-poc-8-msi-matrix-versioning] |
@@ -211,11 +211,11 @@ Nothing here adds or changes a requirement.
 | [AC-04](11-nx-quality-testing.md) | REQ-DEV-01, REQ-DEV-02, REQ-DEV-03, REQ-DEV-04, REQ-DEV-05, REQ-NET-01, REQ-NET-02, REQ-NET-03, REQ-NET-04, REQ-NET-05, REQ-NET-06, REQ-NET-07, REQ-NET-08, REQ-TLS-01, REQ-TLS-02, REQ-TLS-03, REQ-TLS-04, REQ-PWA-01, REQ-PWA-02, REQ-PWA-03, REQ-WEB-01, REQ-WEB-04, REQ-SEA-01, REQ-SEA-02, REQ-SEA-03, REQ-SEA-04, REQ-SEA-05, REQ-TEST-05 | [POC-4][p-poc-4] / [brief][b-poc-4-result] |
 | [AC-05](11-nx-quality-testing.md) | REQ-DEV-01, REQ-DEV-02, REQ-DEV-03, REQ-DEV-04, REQ-DEV-05, REQ-NET-01, REQ-NET-02, REQ-NET-03, REQ-NET-04, REQ-NET-05, REQ-NET-06, REQ-NET-07, REQ-NET-08, REQ-TLS-01, REQ-TLS-02, REQ-TLS-03, REQ-TLS-04, REQ-PWA-01, REQ-PWA-02, REQ-PWA-03, REQ-WEB-01, REQ-WEB-04, REQ-SEA-01, REQ-SEA-02, REQ-SEA-03, REQ-SEA-04, REQ-SEA-05, REQ-TEST-05 | [POC-4][p-poc-4] / [brief][b-poc-4-result] |
 | [AC-06](11-nx-quality-testing.md) | REQ-CFG-03, REQ-SEC-01, REQ-SEC-02, REQ-SEC-03, REQ-SEC-04, REQ-SEC-06, REQ-WEB-02, REQ-WEB-03, REQ-WEB-04, REQ-TEST-05 | [POC-7][p-poc-7] / [brief][b-poc-7-auth-roles] |
-| [AC-07](11-nx-quality-testing.md) | REQ-STACK-07, REQ-STACK-09, REQ-CFG-01, REQ-CFG-02, REQ-CFG-03, REQ-CFG-04, REQ-CFG-05, REQ-CFG-06, REQ-DB-01, REQ-DB-02, REQ-DB-03, REQ-DB-04, REQ-DB-05, REQ-DB-06, REQ-DB-07, REQ-DB-08, REQ-DB-09, REQ-SEC-06, REQ-RUNTIME-07, REQ-SEA-05, REQ-TEST-04, REQ-TEST-06 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] |
-| [AC-08](11-nx-quality-testing.md) | REQ-STACK-07, REQ-STACK-09, REQ-CFG-01, REQ-CFG-02, REQ-CFG-03, REQ-CFG-04, REQ-CFG-05, REQ-CFG-06, REQ-DB-01, REQ-DB-02, REQ-DB-03, REQ-DB-04, REQ-DB-05, REQ-DB-06, REQ-DB-07, REQ-DB-08, REQ-DB-09, REQ-SEC-06, REQ-RUNTIME-07, REQ-SEA-05, REQ-TEST-04, REQ-TEST-06 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] |
+| [AC-07](11-nx-quality-testing.md) | REQ-STACK-07, REQ-STACK-09, REQ-CFG-01, REQ-CFG-02, REQ-CFG-03, REQ-CFG-04, REQ-CFG-05, REQ-CFG-06, REQ-DB-01, REQ-DB-02, REQ-DB-03, REQ-DB-04, REQ-DB-05, REQ-DB-06, REQ-DB-07, REQ-DB-08, REQ-DB-09, REQ-SEC-06, REQ-RUNTIME-07, REQ-SEA-05, REQ-TEST-04, REQ-TEST-06 | [POC-3][p-poc-3] / [brief][b-poc-3] |
+| [AC-08](11-nx-quality-testing.md) | REQ-STACK-07, REQ-STACK-09, REQ-CFG-01, REQ-CFG-02, REQ-CFG-03, REQ-CFG-04, REQ-CFG-05, REQ-CFG-06, REQ-DB-01, REQ-DB-02, REQ-DB-03, REQ-DB-04, REQ-DB-05, REQ-DB-06, REQ-DB-07, REQ-DB-08, REQ-DB-09, REQ-SEC-06, REQ-RUNTIME-07, REQ-SEA-05, REQ-TEST-04, REQ-TEST-06 | [POC-3][p-poc-3] / [brief][b-poc-3] |
 | [AC-09](11-nx-quality-testing.md) | REQ-STACK-10, REQ-DB-01, REQ-DB-02, REQ-DB-03, REQ-DB-05, REQ-DB-08, REQ-TEST-06 | [POC-6 (built on branch)][p-poc-6] / [brief][b-poc-6-postgresql-adapter-parity] |
-| [AC-10](11-nx-quality-testing.md) | REQ-STACK-07, REQ-STACK-09, REQ-CFG-01, REQ-CFG-02, REQ-CFG-03, REQ-CFG-04, REQ-CFG-05, REQ-CFG-06, REQ-DB-01, REQ-DB-02, REQ-DB-03, REQ-DB-04, REQ-DB-05, REQ-DB-06, REQ-DB-07, REQ-DB-08, REQ-DB-09, REQ-SEC-06, REQ-RUNTIME-07, REQ-SEA-05, REQ-TEST-04, REQ-TEST-06 | [POC-3][p-poc-3] / [brief][b-poc-3-config-sqlite-vector] |
-| [AC-11](11-nx-quality-testing.md) | REQ-NET-01, REQ-RUNTIME-01, REQ-RUNTIME-02, REQ-RUNTIME-03, REQ-RUNTIME-04, REQ-RUNTIME-05, REQ-RUNTIME-06, REQ-RUNTIME-07, REQ-RUNTIME-08, REQ-SEA-01, REQ-SEA-02, REQ-SEA-03, REQ-SEA-04, REQ-SEA-05, REQ-TEST-07 | [POC-2][p-poc-2] / [brief][b-poc-2-single-sea-runtime-supervisor] |
+| [AC-10](11-nx-quality-testing.md) | REQ-STACK-07, REQ-STACK-09, REQ-CFG-01, REQ-CFG-02, REQ-CFG-03, REQ-CFG-04, REQ-CFG-05, REQ-CFG-06, REQ-DB-01, REQ-DB-02, REQ-DB-03, REQ-DB-04, REQ-DB-05, REQ-DB-06, REQ-DB-07, REQ-DB-08, REQ-DB-09, REQ-SEC-06, REQ-RUNTIME-07, REQ-SEA-05, REQ-TEST-04, REQ-TEST-06 | [POC-3][p-poc-3] / [brief][b-poc-3] |
+| [AC-11](11-nx-quality-testing.md) | REQ-NET-01, REQ-RUNTIME-01, REQ-RUNTIME-02, REQ-RUNTIME-03, REQ-RUNTIME-04, REQ-RUNTIME-05, REQ-RUNTIME-06, REQ-RUNTIME-07, REQ-RUNTIME-08, REQ-SEA-01, REQ-SEA-02, REQ-SEA-03, REQ-SEA-04, REQ-SEA-05, REQ-TEST-07 | [POC-2][p-poc-2] / [brief][b-poc-2] |
 | [AC-12](11-nx-quality-testing.md) | REQ-DEV-01, REQ-DEV-02, REQ-DEV-03, REQ-DEV-04, REQ-DEV-05, REQ-NET-01, REQ-NET-02, REQ-NET-03, REQ-NET-04, REQ-NET-05, REQ-NET-06, REQ-NET-07, REQ-NET-08, REQ-TLS-01, REQ-TLS-02, REQ-TLS-03, REQ-TLS-04, REQ-PWA-01, REQ-PWA-02, REQ-PWA-03, REQ-WEB-01, REQ-WEB-04, REQ-SEA-01, REQ-SEA-02, REQ-SEA-03, REQ-SEA-04, REQ-SEA-05, REQ-TEST-05 | [POC-4][p-poc-4] / [brief][b-poc-4-result] |
 | [AC-13](11-nx-quality-testing.md) | REQ-STACK-01, REQ-STACK-02, REQ-STACK-03, REQ-STACK-04, REQ-STACK-05, REQ-STACK-06, REQ-STACK-08, REQ-SUPPLY-01, REQ-SUPPLY-02, REQ-REP-01, REQ-REP-02, REQ-REP-03, REQ-REP-04, REQ-REP-05, REQ-SEC-CI-01, REQ-SEC-CI-02, REQ-SEC-CI-03, REQ-SEC-CI-04, REQ-BUILD-01, REQ-BUILD-02, REQ-BUILD-03, REQ-BUILD-04, REQ-BUILD-05, REQ-TEST-02, REQ-TEST-03, REQ-ECO-01, REQ-ECO-02, REQ-ECO-03, REQ-ECO-04, REQ-ECO-05, REQ-ECO-06, REQ-ECO-07, REQ-REF-01, REQ-DEPS-01, REQ-DEPS-02 | [POC-1][p-poc-1] / [brief][b-README-epics] |
 | [AC-14](11-nx-quality-testing.md) | REQ-DEV-01, REQ-DEV-02, REQ-DEV-03, REQ-DEV-04, REQ-DEV-05, REQ-NET-01, REQ-NET-02, REQ-NET-03, REQ-NET-04, REQ-NET-05, REQ-NET-06, REQ-NET-07, REQ-NET-08, REQ-TLS-01, REQ-TLS-02, REQ-TLS-03, REQ-TLS-04, REQ-PWA-01, REQ-PWA-02, REQ-PWA-03, REQ-WEB-01, REQ-WEB-04, REQ-SEA-01, REQ-SEA-02, REQ-SEA-03, REQ-SEA-04, REQ-SEA-05, REQ-TEST-05 | [POC-4][p-poc-4] / [brief][b-poc-4-result] |
@@ -232,10 +232,10 @@ Nothing here adds or changes a requirement.
 | [AC-25](11-nx-quality-testing.md) | REQ-SEA-06, REQ-TEST-09, REQ-TEST-10, REQ-VERSION-01, REQ-VERSION-02, REQ-VERSION-03 | [POC-8][p-poc-8] / [brief][b-poc-8-msi-matrix-versioning] |
 | [AC-26](11-nx-quality-testing.md) | REQ-SEC-CI-01, REQ-SEC-CI-02, REQ-SEC-CI-03, REQ-SEC-CI-04, REQ-ECO-07, REQ-DEPS-02, REQ-CI-01, REQ-CI-02, REQ-CI-03, REQ-CI-04, REQ-CI-05, REQ-CI-06, REQ-CI-07, REQ-CI-08, REQ-CI-09, REQ-CI-10 | [POC-9][p-poc-9] / [brief][b-poc-9-ci-cd-releases] |
 | [AC-27](11-nx-quality-testing.md) | REQ-SEC-CI-01, REQ-SEC-CI-02, REQ-SEC-CI-03, REQ-SEC-CI-04, REQ-ECO-07, REQ-DEPS-02, REQ-CI-01, REQ-CI-02, REQ-CI-03, REQ-CI-04, REQ-CI-05, REQ-CI-06, REQ-CI-07, REQ-CI-08, REQ-CI-09, REQ-CI-10 | [POC-9][p-poc-9] / [brief][b-poc-9-ci-cd-releases] |
-| [AC-28](11-nx-quality-testing.md) | REQ-NET-01, REQ-RUNTIME-01, REQ-RUNTIME-02, REQ-RUNTIME-03, REQ-RUNTIME-04, REQ-RUNTIME-05, REQ-RUNTIME-06, REQ-RUNTIME-07, REQ-RUNTIME-08, REQ-SEA-01, REQ-SEA-02, REQ-SEA-03, REQ-SEA-04, REQ-SEA-05, REQ-TEST-07 | [POC-2][p-poc-2] / [brief][b-poc-2-single-sea-runtime-supervisor] |
-| [AC-29](11-nx-quality-testing.md) | REQ-NET-01, REQ-RUNTIME-01, REQ-RUNTIME-02, REQ-RUNTIME-03, REQ-RUNTIME-04, REQ-RUNTIME-05, REQ-RUNTIME-06, REQ-RUNTIME-07, REQ-RUNTIME-08, REQ-SEA-01, REQ-SEA-02, REQ-SEA-03, REQ-SEA-04, REQ-SEA-05, REQ-TEST-07 | [POC-2][p-poc-2] / [brief][b-poc-2-single-sea-runtime-supervisor] |
-| [AC-30](11-nx-quality-testing.md) | REQ-NET-01, REQ-TLS-02, REQ-SEC-05, REQ-DESK-01, REQ-DESK-02, REQ-DESK-03, REQ-DESK-04, REQ-DESK-05, REQ-DESK-06, REQ-RUNTIME-01, REQ-RUNTIME-02, REQ-RUNTIME-03, REQ-RUNTIME-04, REQ-RUNTIME-05, REQ-RUNTIME-06, REQ-RUNTIME-07, REQ-RUNTIME-08, REQ-SEA-01, REQ-SEA-02, REQ-SEA-03, REQ-SEA-04, REQ-SEA-05, REQ-TEST-07, REQ-TEST-08, REQ-TEST-09, REQ-ECO-06 | [POC-2][p-poc-2] / [brief][b-poc-2-single-sea-runtime-supervisor] ; [POC-5][p-poc-5] / [brief][b-poc-5-tauri-sidecar-desktop-shell] |
-| [AC-31](11-nx-quality-testing.md) | REQ-NET-01, REQ-RUNTIME-01, REQ-RUNTIME-02, REQ-RUNTIME-03, REQ-RUNTIME-04, REQ-RUNTIME-05, REQ-RUNTIME-06, REQ-RUNTIME-07, REQ-RUNTIME-08, REQ-SEA-01, REQ-SEA-02, REQ-SEA-03, REQ-SEA-04, REQ-SEA-05, REQ-TEST-07 | [POC-2][p-poc-2] / [brief][b-poc-2-single-sea-runtime-supervisor] |
+| [AC-28](11-nx-quality-testing.md) | REQ-NET-01, REQ-RUNTIME-01, REQ-RUNTIME-02, REQ-RUNTIME-03, REQ-RUNTIME-04, REQ-RUNTIME-05, REQ-RUNTIME-06, REQ-RUNTIME-07, REQ-RUNTIME-08, REQ-SEA-01, REQ-SEA-02, REQ-SEA-03, REQ-SEA-04, REQ-SEA-05, REQ-TEST-07 | [POC-2][p-poc-2] / [brief][b-poc-2] |
+| [AC-29](11-nx-quality-testing.md) | REQ-NET-01, REQ-RUNTIME-01, REQ-RUNTIME-02, REQ-RUNTIME-03, REQ-RUNTIME-04, REQ-RUNTIME-05, REQ-RUNTIME-06, REQ-RUNTIME-07, REQ-RUNTIME-08, REQ-SEA-01, REQ-SEA-02, REQ-SEA-03, REQ-SEA-04, REQ-SEA-05, REQ-TEST-07 | [POC-2][p-poc-2] / [brief][b-poc-2] |
+| [AC-30](11-nx-quality-testing.md) | REQ-NET-01, REQ-TLS-02, REQ-SEC-05, REQ-DESK-01, REQ-DESK-02, REQ-DESK-03, REQ-DESK-04, REQ-DESK-05, REQ-DESK-06, REQ-RUNTIME-01, REQ-RUNTIME-02, REQ-RUNTIME-03, REQ-RUNTIME-04, REQ-RUNTIME-05, REQ-RUNTIME-06, REQ-RUNTIME-07, REQ-RUNTIME-08, REQ-SEA-01, REQ-SEA-02, REQ-SEA-03, REQ-SEA-04, REQ-SEA-05, REQ-TEST-07, REQ-TEST-08, REQ-TEST-09, REQ-ECO-06 | [POC-2][p-poc-2] / [brief][b-poc-2] ; [POC-5][p-poc-5] / [brief][b-poc-5-tauri-sidecar-desktop-shell] |
+| [AC-31](11-nx-quality-testing.md) | REQ-NET-01, REQ-RUNTIME-01, REQ-RUNTIME-02, REQ-RUNTIME-03, REQ-RUNTIME-04, REQ-RUNTIME-05, REQ-RUNTIME-06, REQ-RUNTIME-07, REQ-RUNTIME-08, REQ-SEA-01, REQ-SEA-02, REQ-SEA-03, REQ-SEA-04, REQ-SEA-05, REQ-TEST-07 | [POC-2][p-poc-2] / [brief][b-poc-2] |
 | [AC-32](11-nx-quality-testing.md) | REQ-STACK-01, REQ-STACK-02, REQ-STACK-03, REQ-STACK-04, REQ-STACK-05, REQ-STACK-06, REQ-STACK-08, REQ-SUPPLY-01, REQ-SUPPLY-02, REQ-REP-01, REQ-REP-02, REQ-REP-03, REQ-REP-04, REQ-REP-05, REQ-SEC-CI-01, REQ-SEC-CI-02, REQ-SEC-CI-03, REQ-SEC-CI-04, REQ-BUILD-01, REQ-BUILD-02, REQ-BUILD-03, REQ-BUILD-04, REQ-BUILD-05, REQ-TEST-02, REQ-TEST-03, REQ-ECO-01, REQ-ECO-02, REQ-ECO-03, REQ-ECO-04, REQ-ECO-05, REQ-ECO-06, REQ-ECO-07, REQ-REF-01, REQ-DEPS-01, REQ-DEPS-02, REQ-CI-01, REQ-CI-02, REQ-CI-03, REQ-CI-04, REQ-CI-05, REQ-CI-06, REQ-CI-07, REQ-CI-08, REQ-CI-09, REQ-CI-10 | [POC-1][p-poc-1] / [brief][b-README-epics] ; [POC-9][p-poc-9] / [brief][b-poc-9-ci-cd-releases] |
 | [AC-33](11-nx-quality-testing.md) | REQ-STACK-01, REQ-STACK-02, REQ-STACK-03, REQ-STACK-04, REQ-STACK-05, REQ-STACK-06, REQ-STACK-08, REQ-SUPPLY-01, REQ-SUPPLY-02, REQ-REP-01, REQ-REP-02, REQ-REP-03, REQ-REP-04, REQ-REP-05, REQ-SEA-06, REQ-SEC-CI-01, REQ-SEC-CI-02, REQ-SEC-CI-03, REQ-SEC-CI-04, REQ-BUILD-01, REQ-BUILD-02, REQ-BUILD-03, REQ-BUILD-04, REQ-BUILD-05, REQ-TEST-02, REQ-TEST-03, REQ-TEST-09, REQ-TEST-10, REQ-ECO-01, REQ-ECO-02, REQ-ECO-03, REQ-ECO-04, REQ-ECO-05, REQ-ECO-06, REQ-ECO-07, REQ-REF-01, REQ-DEPS-01, REQ-DEPS-02, REQ-VERSION-01, REQ-VERSION-02, REQ-VERSION-03 | [POC-1][p-poc-1] / [brief][b-README-epics] ; [POC-8][p-poc-8] / [brief][b-poc-8-msi-matrix-versioning] |
 | [AC-34](11-nx-quality-testing.md) | REQ-STACK-01, REQ-STACK-02, REQ-STACK-03, REQ-STACK-04, REQ-STACK-05, REQ-STACK-06, REQ-STACK-08, REQ-SUPPLY-01, REQ-SUPPLY-02, REQ-REP-01, REQ-REP-02, REQ-REP-03, REQ-REP-04, REQ-REP-05, REQ-SEC-CI-01, REQ-SEC-CI-02, REQ-SEC-CI-03, REQ-SEC-CI-04, REQ-BUILD-01, REQ-BUILD-02, REQ-BUILD-03, REQ-BUILD-04, REQ-BUILD-05, REQ-TEST-02, REQ-TEST-03, REQ-ECO-01, REQ-ECO-02, REQ-ECO-03, REQ-ECO-04, REQ-ECO-05, REQ-ECO-06, REQ-ECO-07, REQ-REF-01, REQ-DEPS-01, REQ-DEPS-02 | [POC-1][p-poc-1] / [brief][b-README-epics] |
@@ -271,18 +271,18 @@ None.
 [p-poc-1]: ../roadmap/PROPOSAL.md#poc-1-toolchain-viability-and-workspace-skeleton
 [b-README-epics]: ../backlog/README.md#epics
 [p-poc-3]: ../roadmap/PROPOSAL.md#poc-3-config-and-sqlite-vector-persistence-inside-the-sea
-[b-poc-3-config-sqlite-vector]: ../backlog/poc-3-config-sqlite-vector.md
-[b-dbm-drizzle-migrations]: ../backlog/dbm-drizzle-migrations.md
+[b-poc-3]: ../results/POC-03-Result.md
+[b-dbm-migrations]: ../results/DBM-Result.md
 [p-poc-6]: ../roadmap/PROPOSAL.md#poc-6-postgresql-adapter-parity-built-on-branch
 [b-poc-6-postgresql-adapter-parity]: ../backlog/poc-6-postgresql-adapter-parity.md
 [p-poc-7]: ../roadmap/PROPOSAL.md#poc-7-auth-and-roles
 [b-poc-7-auth-roles]: ../backlog/poc-7-auth-roles.md
-[b-dbm-schema-gate]: ../backlog/dbm-schema-gate.md
+[b-dbm-gate]: ../results/DBM-Schema-Gate-Result.md
 [b-ADR-005-live-schema-validation]: ../architecture/adr/ADR-005-live-schema-validation.md
 [p-poc-4]: ../roadmap/PROPOSAL.md#poc-4-https-gateway-serving-the-angular-pwa
 [b-poc-4-result]: ../results/POC-04-Result.md
 [p-poc-2]: ../roadmap/PROPOSAL.md#poc-2-single-sea-and-runtime-supervisor
-[b-poc-2-single-sea-runtime-supervisor]: ../backlog/poc-2-single-sea-runtime-supervisor.md
+[b-poc-2]: ../results/POC-02-Result.md
 [p-poc-5]: ../roadmap/PROPOSAL.md#poc-5-tauri-desktop-shell-with-sea-sidecar
 [b-poc-5-tauri-sidecar-desktop-shell]: ../backlog/poc-5-tauri-sidecar-desktop-shell.md
 [p-poc-8]: ../roadmap/PROPOSAL.md#poc-8-msi-credential-dialog-platform-matrix-and-lockstep-versioning

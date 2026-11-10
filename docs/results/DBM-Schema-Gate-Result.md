@@ -5,14 +5,14 @@ title: "DBM Schema Gate Result"
 type: backlog
 summary: "Result of the schema gate: the runtime reads the live schema once after the migrations and exits 1 before any service starts if the structure is not what the build expects."
 ids[0]:
-related[4]: docs/backlog/dbm-schema-gate.md,docs/architecture/adr/ADR-005-live-schema-validation.md,docs/results/DBM-Result.md,docs/requirements/amendments-2026-11-02.md
+related[3]: docs/architecture/adr/ADR-005-live-schema-validation.md,docs/results/DBM-Result.md,docs/requirements/amendments-2026-11-02.md
 status: current
-updated: 2026-11-03
+updated: 2026-11-10
 -->
 
 # DBM Schema Gate Result
 
-Branch: `minor/dbm-schema-gate`, off `minor/dbm-drizzle-migrations`. Epic: [DBM schema gate](../backlog/dbm-schema-gate.md). Decisions: [ADR-005](../architecture/adr/ADR-005-live-schema-validation.md).
+Branch: `minor/dbm-schema-gate`, off `minor/dbm-drizzle-migrations`. Decisions: [ADR-005](../architecture/adr/ADR-005-live-schema-validation.md).
 
 ## Summary
 

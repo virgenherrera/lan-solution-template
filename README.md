@@ -70,7 +70,7 @@ The full production diagram is in [Architecture overview](docs/architecture/over
 
 [Back to navigation](#navigation)
 
-Needs Node `>=26.13.0 <27` and pnpm. The commands run from the repository root. In dev the base directory is the current directory ([ADR-007](docs/architecture/adr/ADR-007-persistence-system.md)): `config/`, `data/`, `logs/` and `certs/` are created or read there and are ignored by git.
+Needs Node `>=26.13.0 <27` and pnpm. The commands run from the repository root. In dev the base directory is the current directory ([ADR-007](docs/architecture/adr/ADR-007-persistence-system.md)): `config/`, `data/`, `logs/` and `certs/` are created or read there and are ignored by git. An app started with another cwd, such as `pnpm --filter`, has its own base directory there.
 
 1. `pnpm install`
 2. `mkdir -p config && cp libs/shared-core/config.example.json config/config.json`. The gateway never creates the config: a missing or invalid file stops the start.
@@ -119,7 +119,7 @@ flowchart LR
 - [Roadmap](docs/roadmap/PROPOSAL.md): proposal of POCs and open questions.
 - [Backlog](docs/backlog/README.md): draft epics derived from the roadmap.
 - [Third-party licenses](docs/backlog/third-party-licenses.md): backlog item for license notices, with the [spike](docs/results/SPIKE-third-party-licenses.md).
-- [Persistence system](docs/backlog/persistence-system.md): strict config and lazy engine loading, with [ADR-007](docs/architecture/adr/ADR-007-persistence-system.md). Dev setup (`pnpm dev:gateway`, `pnpm dev:web`): [How to run in dev](docs/backlog/persistence-system.md#how-to-run-in-dev).
+- [Persistence system](docs/architecture/adr/ADR-007-persistence-system.md): strict config and lazy engine loading. Dev setup: [Set up the dev environment](#set-up-the-dev-environment).
 - [HTTPS gateway](docs/results/POC-04-Result.md): local CA built with Node built-ins, with [ADR-008](docs/architecture/adr/ADR-008-tls-trust-model.md) and the [device trust guide](docs/architecture/device-trust-guide.md).
 - [Page metadata](docs/meta.toon): generated from the toon-meta blocks. Never edit it by hand. Regeneration: [Metadata block v1](docs/standards/README.md#metadata-block-v1).
 

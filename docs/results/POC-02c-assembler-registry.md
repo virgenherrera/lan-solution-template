@@ -5,14 +5,14 @@ title: "POC-2c Assembler driven by the registry"
 type: backlog
 summary: "Result of slice 2c: assembler validates services against the registry, SEA flags come from Zod defaults, invalidation proved by hash."
 ids[0]:
-related[3]: docs/backlog/poc-2c-assembler-registry-build.md,docs/backlog/poc-2-single-sea-runtime-supervisor.md,docs/results/POC-02b-dispatcher-registry.md
+related[2]: docs/results/POC-02-Result.md,docs/results/POC-02b-dispatcher-registry.md
 status: current
-updated: 2026-10-31
+updated: 2026-11-10
 -->
 
 # POC-2c Assembler driven by the registry
 
-Branch: `minor/poc-02-supervisor`. Epic: [POC-2c](../backlog/poc-2c-assembler-registry-build.md). Question: can the assembler build the one executable from the registered services, fail early on a bad registry, and rebuild when a service changes?
+Branch: `minor/poc-02-supervisor`. Epic: [POC-2c](POC-02-Result.md). Question: can the assembler build the one executable from the registered services, fail early on a bad registry, and rebuild when a service changes?
 
 ## Summary
 

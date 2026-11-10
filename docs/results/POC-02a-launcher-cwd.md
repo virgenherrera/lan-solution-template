@@ -5,9 +5,9 @@ title: "POC-2a Launcher cwd"
 type: backlog
 summary: "Result: under launchd and systemd the packaged binary starts in / without WorkingDirectory; the gateway child inherits it."
 ids[0]:
-related[3]: docs/backlog/poc-2a-launcher-cwd-spike.md,docs/backlog/poc-3-config-sqlite-vector.md,docs/backlog/poc-2-single-sea-runtime-supervisor.md
+related[2]: docs/results/POC-03-Result.md,docs/results/POC-02-Result.md
 status: current
-updated: 2026-10-31
+updated: 2026-11-10
 -->
 
 # POC-2a Launcher cwd
@@ -21,7 +21,7 @@ Branch: `minor/poc-02-supervisor`. Question: what is the initial cwd of the supe
 - Without `WorkingDirectory`, launchd (macOS) and systemd (Linux system unit) start the supervisor with cwd `/`. Verified.
 - With `WorkingDirectory`, the supervisor gets that directory. Verified.
 - The `api-gateway` child has the same cwd as the supervisor in all four cases. `spawn` is called without a `cwd` option (`apps/sea-runtime/src/supervisor/supervisor.service.ts`), so the child inherits it.
-- Consequence: the cwd is `/` or an operator-chosen directory, so it cannot anchor the root. The paths library of [POC-3](../backlog/poc-3-config-sqlite-vector.md) must resolve the root from the OS location of decision 11 (and `--root` / `APP_HOME` / marker next to the executable), never from the cwd.
+- Consequence: the cwd is `/` or an operator-chosen directory, so it cannot anchor the root. The paths library of [POC-3](POC-03-Result.md) must resolve the root from the OS location of decision 11 (and `--root` / `APP_HOME` / marker next to the executable), never from the cwd.
 - Not verified: systemd user unit, Windows services, a real Linux host.
 
 ## Environment

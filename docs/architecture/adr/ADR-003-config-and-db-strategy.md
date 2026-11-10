@@ -4,9 +4,9 @@ doc: docs/architecture/adr/ADR-003-config-and-db-strategy.md
 title: "ADR-003 Config singleton and database strategy"
 type: architecture
 summary: "Records POC-3: config singleton, DbAdapter strategy port, sqlite-vector SEA asset, custom migrator. Root and defaults rules superseded by ADR-007."
-related[5]: docs/results/POC-03-Result.md,docs/backlog/poc-3-config-sqlite-vector.md,docs/architecture/adr/ADR-002-single-sea-portability.md,docs/architecture/adr/ADR-004-drizzle-build-time-migrations.md,docs/architecture/adr/ADR-007-persistence-system.md
+related[4]: docs/results/POC-03-Result.md,docs/architecture/adr/ADR-002-single-sea-portability.md,docs/architecture/adr/ADR-004-drizzle-build-time-migrations.md,docs/architecture/adr/ADR-007-persistence-system.md
 status: current
-updated: 2026-11-09
+updated: 2026-11-10
 -->
 
 # ADR-003: Config singleton and database strategy

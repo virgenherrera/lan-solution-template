@@ -5,9 +5,9 @@ title: "Amendments 2026-11-02"
 type: requirement
 summary: Records agent-applied amendments for build-time Drizzle migrations, following a human request of 2026-11-02.
 ids[0]:
-related[6]: docs/requirements/README.md,docs/requirements/amendments-2026-10-30.md,docs/requirements/traceability.md,docs/architecture/adr/ADR-004-drizzle-build-time-migrations.md,docs/architecture/adr/ADR-005-live-schema-validation.md,docs/backlog/dbm-schema-gate.md
+related[6]: docs/requirements/README.md,docs/requirements/amendments-2026-10-30.md,docs/requirements/traceability.md,docs/architecture/adr/ADR-004-drizzle-build-time-migrations.md,docs/architecture/adr/ADR-005-live-schema-validation.md,docs/results/DBM-Schema-Gate-Result.md
 status: current
-updated: 2026-11-03
+updated: 2026-11-10
 -->
 
 # Amendments 2026-11-02

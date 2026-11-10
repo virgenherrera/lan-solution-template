@@ -44,7 +44,7 @@ This epic is a pure refactor in five ordered slices. Behavior, output bytes and 
 | Status | Done and merged to `main` in PR #25 (squash `cfec959`). Human acceptance of the Proposed decisions is pending. See [Result](#result). |
 | Requirements | None. No REQ or AC id exists for this epic. |
 | Design | [ADR-013](../architecture/adr/ADR-013-nest-standalone-architecture.md), [DeclaredServices](../architecture/declared-services.md), [Nest standalone boot](../architecture/nest-standalone-boot.md) |
-| Related | [Cleanup inventory](nest-standalone-cleanup-inventory.md), [Technical debt: Nest DI by class](td-nest-di-by-class.md) |
+| Related | [Cleanup inventory](nest-standalone-cleanup-inventory.md) |
 | Appetite | None decided. Each slice stays near 400 changed lines or less. |
 
 Rules for every slice:

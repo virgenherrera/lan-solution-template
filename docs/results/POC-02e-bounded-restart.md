@@ -5,14 +5,14 @@ title: "POC-2e Bounded restart"
 type: backlog
 summary: "Result of slice 2e: per-service lifecycle with backoff, jitter, restart window and counter reset, with delays measured on the packaged binary."
 ids[0]:
-related[3]: docs/backlog/poc-2e-bounded-restart.md,docs/backlog/poc-2-single-sea-runtime-supervisor.md,docs/results/POC-02d-readiness-logs.md
+related[2]: docs/results/POC-02-Result.md,docs/results/POC-02d-readiness-logs.md
 status: current
-updated: 2026-10-31
+updated: 2026-11-10
 -->
 
 # POC-2e Bounded restart
 
-Branch: `minor/poc-02-supervisor`. Epic: [POC-2e](../backlog/poc-2e-bounded-restart.md). Question: does the supervisor respawn a crashed service with `process.execPath`, with bounded backoff, and stop with `error` when the budget is gone?
+Branch: `minor/poc-02-supervisor`. Epic: [POC-2e](POC-02-Result.md). Question: does the supervisor respawn a crashed service with `process.execPath`, with bounded backoff, and stop with `error` when the budget is gone?
 
 ## Summary
 

@@ -184,7 +184,7 @@ Not verified beyond `api-gateway`. Only one service is registered.
 - esbuild bundler (`esbuild@0.28.2`) and `postject`: removed. The final bundler is `@rspack/core` 2.3.0, pinned in the catalog. `esbuild` remains in the lockfile as an optional peer of `vite` and `vitest` (see [Decisions to take](#decisions-to-take)).
 - Nx project `sea-build` (`tools/package.json`) and the `sea` field in service `package.json` files: removed. Nx cannot select services by a field. Services now come from the workspace dependencies of `sea-runtime`.
 - `dist/sea/sea-app` and the `sea-app` name: replaced by `artifacts/sea-runtime/sea-runtime-<triple>`.
-- Argv-only role selection: still the entry shape, now inside the supervisor model. Respawn, readiness and dispatcher validation remain for [POC-2](../backlog/poc-2-single-sea-runtime-supervisor.md).
+- Argv-only role selection: still the entry shape, now inside the supervisor model. Respawn, readiness and dispatcher validation remain for [POC-2](POC-02-Result.md).
 
 ## Manual edits (no CLI generated them)
 
@@ -218,7 +218,7 @@ Generated spec `apps/sea-runtime/src/supervisor/supervisor.service.spec.ts` was 
 - Linux binaries built on Debian bookworm only. Other distributions, and glibc older than bookworm, are not verified.
 - The linux amd64 binary without `libatomic1` installed. Not tested.
 - SIGINT on macOS. Exercised on Linux only, see [Linux in Docker](#linux-in-docker).
-- Supervisor restart, readiness, backoff, and child exit cascade. Out of scope for this slice ([POC-2](../backlog/poc-2-single-sea-runtime-supervisor.md)).
+- Supervisor restart, readiness, backoff, and child exit cascade. Out of scope for this slice ([POC-2](POC-02-Result.md)).
 - The REQ-BUILD-04 invalidation clause: a build is invalidated when a registered service is added or changed. Not implemented. Moved to POC-2.
 - A second registered service. Recipe steps above are not run.
 - Tauri consumer side (`src-tauri` sidecar). Only the naming in the doc was read.

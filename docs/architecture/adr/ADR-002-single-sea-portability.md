@@ -15,7 +15,7 @@ updated: 2026-11-09
 
 ## Status
 
-Accepted as the record of what POC-2 built and measured. Recorded 2026-10-31 at the close of POC-2. The human decisions D1 to D5 it relies on are in the [umbrella](../../backlog/poc-2-single-sea-runtime-supervisor.md#decisions-for-the-human). It does not claim Windows support ([REQ-TEST-09](../../requirements/11-nx-quality-testing.md)). The SRS owner has not reviewed it: not verified.
+Accepted as the record of what POC-2 built and measured. Recorded 2026-10-31 at the close of POC-2. The human decisions D1 to D5 it relies on are in the [POC-02 result](../../results/POC-02-Result.md#human-decisions-d1-to-d5). It does not claim Windows support ([REQ-TEST-09](../../requirements/11-nx-quality-testing.md)). The SRS owner has not reviewed it: not verified.
 
 Update 2026-11-03: PR #15 rebuilt `sea-runtime` as Nest modules, removed any HTTP status listener and added the typed service array. The host contract is [ADR-006](ADR-006-sidecar-status-contract.md). The states, restart numbers and shutdown sequence below still hold.
 

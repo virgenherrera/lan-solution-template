@@ -13,7 +13,7 @@ updated: 2026-11-09
 
 [Home](../../README.md) | [Requirements](../requirements/README.md) | [Architecture](../architecture/overview.md) | [Standards](../standards/README.md) | [Roadmap](../roadmap/PROPOSAL.md) | [Traceability](../requirements/traceability.md) | [Backlog](README.md)
 
-[Previous](poc-3-config-sqlite-vector.md) | [Up](README.md) | [Next](poc-6-postgresql-adapter-parity.md)
+[Previous](../results/POC-03-Result.md) | [Up](README.md) | [Next](poc-6-postgresql-adapter-parity.md)
 
 ## Navigation
 

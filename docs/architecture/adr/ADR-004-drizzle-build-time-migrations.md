@@ -4,14 +4,14 @@ doc: docs/architecture/adr/ADR-004-drizzle-build-time-migrations.md
 title: "ADR-004 Drizzle build-time migrations"
 type: architecture
 summary: "Records Drizzle as a build-time tool only: drizzle-kit generates SQL, the SEA carries the SQL, the in-house migrator applies it."
-related[6]: docs/architecture/adr/ADR-003-config-and-db-strategy.md,docs/backlog/dbm-drizzle-migrations.md,docs/requirements/amendments-2026-11-02.md,docs/requirements/05-persistence.md,docs/requirements/02-technology-baseline.md,docs/architecture/adr/ADR-005-live-schema-validation.md
+related[6]: docs/architecture/adr/ADR-003-config-and-db-strategy.md,docs/results/DBM-Result.md,docs/requirements/amendments-2026-11-02.md,docs/requirements/05-persistence.md,docs/requirements/02-technology-baseline.md,docs/architecture/adr/ADR-005-live-schema-validation.md
 status: current
-updated: 2026-11-09
+updated: 2026-11-10
 -->
 
 # ADR-004: Drizzle build-time migrations
 
-[Overview](../overview.md) | [Roadmap](../../roadmap/PROPOSAL.md) | [ADR-003](ADR-003-config-and-db-strategy.md) | [DBM backlog](../../backlog/dbm-drizzle-migrations.md) | [ADR-005](ADR-005-live-schema-validation.md) | [Amendments 2026-11-02](../../requirements/amendments-2026-11-02.md)
+[Overview](../overview.md) | [Roadmap](../../roadmap/PROPOSAL.md) | [ADR-003](ADR-003-config-and-db-strategy.md) | [DBM result](../../results/DBM-Result.md) | [ADR-005](ADR-005-live-schema-validation.md) | [Amendments 2026-11-02](../../requirements/amendments-2026-11-02.md)
 
 ## Status
 

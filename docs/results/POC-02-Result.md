@@ -4,20 +4,21 @@ doc: docs/results/POC-02-Result.md
 title: "POC-2 Result"
 type: backlog
 summary: "Consolidated result of POC-2 slices 2a to 2h: commits, measurements, OS matrix, deviations and inherited and new pending items."
-related[10]: docs/backlog/poc-2-single-sea-runtime-supervisor.md,docs/backlog/poc-2h-result-and-adr.md,docs/results/POC-02a-launcher-cwd.md,docs/results/POC-02b-dispatcher-registry.md,docs/results/POC-02c-assembler-registry.md,docs/results/POC-02d-readiness-logs.md,docs/results/POC-02e-bounded-restart.md,docs/results/POC-02f-coordinated-shutdown.md,docs/results/POC-02g-real-binary-smoke.md,docs/architecture/adr/ADR-002-single-sea-portability.md
+related[8]: docs/results/POC-02a-launcher-cwd.md,docs/results/POC-02b-dispatcher-registry.md,docs/results/POC-02c-assembler-registry.md,docs/results/POC-02d-readiness-logs.md,docs/results/POC-02e-bounded-restart.md,docs/results/POC-02f-coordinated-shutdown.md,docs/results/POC-02g-real-binary-smoke.md,docs/architecture/adr/ADR-002-single-sea-portability.md
 status: current
-updated: 2026-10-31
+updated: 2026-11-10
 -->
 
 # POC-2 Result
 
 Superseded 2026-11-03 for item 10 only: the root precedence recommended for POC-3 is not built. See [ADR-007](../architecture/adr/ADR-007-persistence-system.md).
 
-Consolidated result of POC-2, slices 2a to 2g, closed by slice 2h. Backlog: [POC-2 umbrella](../backlog/poc-2-single-sea-runtime-supervisor.md), [POC-2h](../backlog/poc-2h-result-and-adr.md) and [backlog index](../backlog/README.md). Slice pages: [2a](POC-02a-launcher-cwd.md), [2b](POC-02b-dispatcher-registry.md), [2c](POC-02c-assembler-registry.md), [2d](POC-02d-readiness-logs.md), [2e](POC-02e-bounded-restart.md), [2f](POC-02f-coordinated-shutdown.md), [2g](POC-02g-real-binary-smoke.md). Decision record: [ADR-002](../architecture/adr/ADR-002-single-sea-portability.md). Pattern: [POC-1 result](POC-01-Result.md).
+Consolidated result of POC-2, slices 2a to 2g, closed by slice 2h. Backlog index: [backlog](../backlog/README.md). Slice pages: [2a](POC-02a-launcher-cwd.md), [2b](POC-02b-dispatcher-registry.md), [2c](POC-02c-assembler-registry.md), [2d](POC-02d-readiness-logs.md), [2e](POC-02e-bounded-restart.md), [2f](POC-02f-coordinated-shutdown.md), [2g](POC-02g-real-binary-smoke.md). Decision record: [ADR-002](../architecture/adr/ADR-002-single-sea-portability.md). Pattern: [POC-1 result](POC-01-Result.md).
 
 ## Navigation
 
 - [Summary](#summary)
+- [Human decisions D1 to D5](#human-decisions-d1-to-d5)
 - [Slices and commits](#slices-and-commits)
 - [Measured values (OQ11, decision D2)](#measured-values-oq11-decision-d2)
 - [OS and architecture matrix](#os-and-architecture-matrix)
@@ -38,12 +39,28 @@ Consolidated result of POC-2, slices 2a to 2g, closed by slice 2h. Backlog: [POC
 - Windows is not verified (decision D3, [REQ-TEST-09](../requirements/11-nx-quality-testing.md)). This page makes no claim of Windows support.
 - Every number below comes from a slice page or a QC report named next to it. A QC report is a TOON file in the session scratch area (not in the repository). "not verified" means no page or report shows it.
 
+## Human decisions D1 to D5
+
+[Back to navigation](#navigation)
+
+Decided by the human. Each row is binding. The plan page that first held them was removed after POC-2 closed.
+
+| Id | Decision (human decision) |
+|---|---|
+| D1 | One branch `minor/poc-02-supervisor` for all of POC-2, one commit or commit group per slice, and one PR against `main` (#11). Supersedes the one-PR-per-slice plan. |
+| D2 | The [OQ11](../roadmap/PROPOSAL.md#open-questions) values are accepted as constants that live in one Zod schema with `DEFAULTS`, not as loose values. Measure them in 2e and 2f, and report real numbers here. Configuration moves to the POC-3 singleton. |
+| D3 | Windows is halted, marked `blocked-by-environment` (process tree, `taskkill /T`, SEA run), until the human tests it on his Windows computer. Code for the Windows branch of shutdown stays labelled not verified. [REQ-TEST-09](../requirements/11-nx-quality-testing.md) forbids claiming Windows support. |
+| D4 | Systemd and Linux evidence comes from Docker (a privileged systemd container, best effort, labelled "container, not a real host"). The human tries a VM (VMware) on the Windows computer later. AGENTS.md still forbids `brew` and `apt` on the host. |
+| D5 | The smoke test is a post-step of `package`, with the `@app` tag. The root order stays. [REQ-TEST-08](../requirements/11-nx-quality-testing.md) already says `package` validates the artifacts. |
+
+---
+
 ## Slices and commits
 
 | Slice | Commit | Subject | Page | Independent QC report |
 |---|---|---|---|---|
-| plan | `7dd959f` | docs: plan poc-2 as slices 2a to 2h (#10) | [umbrella](../backlog/poc-2-single-sea-runtime-supervisor.md) | none |
-| decisions | `f659070` | docs: record poc-2 human decisions D1 to D5 | [umbrella](../backlog/poc-2-single-sea-runtime-supervisor.md#decisions-for-the-human) | none |
+| plan | `7dd959f` | docs: plan poc-2 as slices 2a to 2h (#10) | none | none |
+| decisions | `f659070` | docs: record poc-2 human decisions D1 to D5 | [decisions](#human-decisions-d1-to-d5) | none |
 | 2a | `a606db3` | docs: record poc-2a launcher cwd under launchd and systemd | [2a](POC-02a-launcher-cwd.md) | none found |
 | 2b | `48987d4` | feat: add zod dispatcher and closed service registry (POC-2b) | [2b](POC-02b-dispatcher-registry.md) | `qc-2b-rerun.toon` (commit `ec90de9`, 6 selector cases PASS) |
 | 2b fix | `ec90de9` | fix: revert unrequested zod lockfile bump and record 2b selector evidence | [2b](POC-02b-dispatcher-registry.md) | `qc-2b-rerun.toon` |
@@ -100,7 +117,7 @@ Decision D2 accepted the [OQ11](../roadmap/PROPOSAL.md#open-questions) values as
 
 ## Inherited items from POC-1
 
-Final status of each item of the [umbrella table](../backlog/poc-2-single-sea-runtime-supervisor.md#inherited-from-poc-1).
+Final status of each inherited item. The plan page that listed them was removed.
 
 | Inherited item | Final status | Evidence or next owner |
 |---|---|---|
@@ -117,7 +134,7 @@ Final status of each item of the [umbrella table](../backlog/poc-2-single-sea-ru
 | Phone width, keyboard and focus, Lighthouse | open; POC-4 | none |
 | Test filter has no consumer | open; POC-4. The smoke runs in `package`, so `pnpm test -- --filter @app` selects nothing | [2g](POC-02g-real-binary-smoke.md) |
 | `test:static` does no lint or format | open; POC-4 or a chore branch | none |
-| `tsc --noEmit` gap of the rspack build | closed in 1e for `sea-runtime`; the build itself does no type check | umbrella table |
+| `tsc --noEmit` gap of the rspack build | closed in 1e for `sea-runtime`; the build itself does no type check | plan page, removed |
 | `package` never cached; binary not reproducible | recorded: two packages of one tree gave the same bundle hash and different binary hashes (`1c930d19f8c14f7a`, `9c5967bb56a8561e`); reproducibility is POC-9 | [2c](POC-02c-assembler-registry.md#sea-size-and-reproducibility) |
 | `nx run-many -t package` alone skips `securityCheck` | open; POC-9 | none |
 | Node 26 compatibility of Nest, Angular, Tauri, Zod | not verified as a claim; each slice ran on Node 26.13.0 without a reported incompatibility | slice pages |
@@ -180,7 +197,7 @@ No slice added a `*.spec.ts` file ([REQ-TEST-01](../requirements/11-nx-quality-t
 
 ## Deviations
 
-- **V1. One branch and one draft PR for POC-2.** Decision D1 supersedes the one-PR-per-slice plan. Source: [umbrella](../backlog/poc-2-single-sea-runtime-supervisor.md#decisions-for-the-human).
+- **V1. One branch and one draft PR for POC-2.** Decision D1 supersedes the one-PR-per-slice plan. Source: [decisions](#human-decisions-d1-to-d5).
 - **V2. Smoke in `package`, not `test`.** Decision D5. `pnpm test -- --filter @app` selects nothing until POC-4. Source: [2g](POC-02g-real-binary-smoke.md).
 - **V3. Windows halted.** Decision D3. Code for the Windows branch of shutdown (`taskkill /pid <pid> /T /F`, no `detached`) is written and not verified.
 - **V4. Systemd evidence from a container.** Decision D4. Labelled "container, not a real host".
@@ -192,7 +209,7 @@ No slice added a `*.spec.ts` file ([REQ-TEST-01](../requirements/11-nx-quality-t
 
 ## Requirement text review
 
-Task of [POC-2h](../backlog/poc-2h-result-and-adr.md): record each place that still names `ServeStaticModule`, `--web-root` or the temp extraction. No requirement file was edited. The SRS owner decides.
+Task of slice 2h: record each place that still names `ServeStaticModule`, `--web-root` or the temp extraction. No requirement file was edited. The SRS owner decides.
 
 | Place | Text | State |
 |---|---|---|

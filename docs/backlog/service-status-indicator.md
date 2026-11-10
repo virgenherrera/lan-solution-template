@@ -34,7 +34,7 @@ updated: 2026-11-03
 |---|---|
 | Status | Supervisor side done: the `status` event on the sidecar stdout ([ADR-006](../architecture/adr/ADR-006-sidecar-status-contract.md)). Tray and web UI consumers are open. No POC id |
 | Origin | Human request: "un estado (estilo xampp) mostrando que el servicio esta iniciando o reiniciando" |
-| Depends on | [POC-2d](poc-2d-supervisor-readiness-logs.md) and [POC-2e](poc-2e-bounded-restart.md), both done |
+| Depends on | [POC-2](../results/POC-02-Result.md) slices 2d and 2e, both done |
 | Natural consumer | [POC-5](poc-5-tauri-sidecar-desktop-shell.md) tray |
 | Requirements | None cite this item. No REQ or AC id |
 
@@ -74,7 +74,7 @@ The aggregate state alone hides a restart: a pending restart collapses into `deg
 
 [Back to navigation](#navigation)
 
-- No change to the restart policy of [POC-2e](poc-2e-bounded-restart.md).
+- No change to the restart policy of POC-2e ([POC-2 result](../results/POC-02-Result.md)).
 - No log viewer. Logs stay on the supervisor stderr.
 - No start, stop or restart buttons. This item shows state only.
 - No new requirement or acceptance criterion.

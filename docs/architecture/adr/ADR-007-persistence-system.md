@@ -5,14 +5,14 @@ title: "ADR-007 Persistence system"
 type: architecture
 summary: "Strict engine-keyed config, one base directory (cwd in dev, executable directory in prod), lazy engine loading, engine-keyed migrations."
 ids[0]:
-related[7]: docs/architecture/adr/ADR-003-config-and-db-strategy.md,docs/architecture/adr/ADR-004-drizzle-build-time-migrations.md,docs/architecture/adr/ADR-005-live-schema-validation.md,docs/backlog/persistence-system.md,docs/requirements/04-configuration.md,docs/requirements/05-persistence.md,docs/requirements/amendments-2026-10-30.md
+related[6]: docs/architecture/adr/ADR-003-config-and-db-strategy.md,docs/architecture/adr/ADR-004-drizzle-build-time-migrations.md,docs/architecture/adr/ADR-005-live-schema-validation.md,docs/requirements/04-configuration.md,docs/requirements/05-persistence.md,docs/requirements/amendments-2026-10-30.md
 status: current
-updated: 2026-11-09
+updated: 2026-11-10
 -->
 
 # ADR-007: Persistence system
 
-[Overview](../overview.md) | [Roadmap](../../roadmap/PROPOSAL.md) | [ADR-004](ADR-004-drizzle-build-time-migrations.md) | [ADR-005](ADR-005-live-schema-validation.md) | [Persistence system backlog](../../backlog/persistence-system.md) | [Amendments 2026-10-30](../../requirements/amendments-2026-10-30.md)
+[Overview](../overview.md) | [Roadmap](../../roadmap/PROPOSAL.md) | [ADR-004](ADR-004-drizzle-build-time-migrations.md) | [ADR-005](ADR-005-live-schema-validation.md) | [Amendments 2026-10-30](../../requirements/amendments-2026-10-30.md)
 
 ## Navigation
 
@@ -26,7 +26,7 @@ updated: 2026-11-09
 
 ## Status
 
-Accepted for the design, 2026-11-03. The human asked for the direction and decided the base directory rule. The other details below are agent proposals. The code is implemented in PR #17 (merged). The slices are on the [backlog page](../../backlog/persistence-system.md).
+Accepted for the design, 2026-11-03. The human asked for the direction and decided the base directory rule. The other details below are agent proposals. The code is implemented in PR #17 (merged). The dev setup is in the [README](../../../README.md#set-up-the-dev-environment).
 
 Update 2026-11-03: the lazy loading is `createDbAdapter` in `libs/shared-core/src/db/factory.ts`: an async function with a literal `import()`. In `sea-runtime`, `PersistenceService` calls it in `onModuleInit` with the injected `DbConfig` namespace and `AppPathsService`; no consumer reads the whole config. In `api-gateway`, `DatabaseService` does the same in `onModuleInit` and closes in `onApplicationShutdown`; `main` calls `app.init()` before `listen`, so a database failure is not reported as a listen failure. Providers are classes injected by class, with no Symbol tokens.
 

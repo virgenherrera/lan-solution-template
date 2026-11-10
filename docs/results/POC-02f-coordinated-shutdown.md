@@ -5,14 +5,14 @@ title: "POC-2f Coordinated shutdown"
 type: backlog
 summary: "Result of slice 2f: IPC shutdown, graceful timeout, process-tree kill and orphan checks, measured on the packaged macOS binary."
 ids[0]:
-related[3]: docs/backlog/poc-2f-coordinated-shutdown.md,docs/backlog/poc-2-single-sea-runtime-supervisor.md,docs/results/POC-02e-bounded-restart.md
+related[2]: docs/results/POC-02-Result.md,docs/results/POC-02e-bounded-restart.md
 status: current
-updated: 2026-10-31
+updated: 2026-11-10
 -->
 
 # POC-2f Coordinated shutdown
 
-Branch: `minor/poc-02-supervisor`. Epic: [POC-2f](../backlog/poc-2f-coordinated-shutdown.md). Question: does the supervisor stop its services over the IPC channel, force-kill after a timeout, and leave no orphan, also when the supervisor itself dies?
+Branch: `minor/poc-02-supervisor`. Epic: [POC-2f](POC-02-Result.md). Question: does the supervisor stop its services over the IPC channel, force-kill after a timeout, and leave no orphan, also when the supervisor itself dies?
 
 ## Summary
 

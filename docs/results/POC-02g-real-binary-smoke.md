@@ -5,14 +5,14 @@ title: "POC-2g Real-binary smoke and Linux run"
 type: backlog
 summary: "Result of slice 2g: @app smoke of the packaged binary as a post-step of package, run on macOS arm64 and in Debian bookworm arm64 and amd64 containers."
 ids[0]:
-related[3]: docs/backlog/poc-2g-real-binary-smoke.md,docs/backlog/poc-2-single-sea-runtime-supervisor.md,docs/results/POC-02f-coordinated-shutdown.md
+related[2]: docs/results/POC-02-Result.md,docs/results/POC-02f-coordinated-shutdown.md
 status: current
-updated: 2026-10-31
+updated: 2026-11-10
 -->
 
 # POC-2g Real-binary smoke and Linux run
 
-Branch: `minor/poc-02-supervisor`. Epic: [POC-2g](../backlog/poc-2g-real-binary-smoke.md). Question: does one scripted check prove the supervisor story on the packaged binary, on macOS and on Linux?
+Branch: `minor/poc-02-supervisor`. Epic: [POC-2g](POC-02-Result.md). Question: does one scripted check prove the supervisor story on the packaged binary, on macOS and on Linux?
 
 ## Summary
 

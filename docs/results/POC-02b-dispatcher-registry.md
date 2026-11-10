@@ -5,14 +5,14 @@ title: "POC-2b Dispatcher and service registry"
 type: backlog
 summary: "Result of slice 2b: Zod dispatcher and closed service registry in libs/service-registry, unknown roles rejected, auth-ms registry dry run."
 ids[0]:
-related[3]: docs/backlog/poc-2b-dispatcher-service-registry.md,docs/backlog/poc-2-single-sea-runtime-supervisor.md,docs/architecture/stages.md
+related[2]: docs/results/POC-02-Result.md,docs/architecture/stages.md
 status: current
-updated: 2026-10-31
+updated: 2026-11-10
 -->
 
 # POC-2b Dispatcher and service registry
 
-Branch: `minor/poc-02-supervisor`. Epic: [POC-2b](../backlog/poc-2b-dispatcher-service-registry.md). Question: can the role selector move from a template string in `compile-sea.ts` to reviewed TypeScript that Zod validates?
+Branch: `minor/poc-02-supervisor`. Epic: [POC-2b](POC-02-Result.md). Question: can the role selector move from a template string in `compile-sea.ts` to reviewed TypeScript that Zod validates?
 
 ## Summary
 

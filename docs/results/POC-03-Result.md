@@ -5,16 +5,16 @@ title: "POC-03 Result"
 type: backlog
 summary: "Result of POC-3: paths library, Zod config singleton, DbAdapter strategy port, SQLite with sqlite-vector as a SEA asset, custom migrator and startup order."
 ids[0]:
-related[3]: docs/backlog/poc-3-config-sqlite-vector.md,docs/architecture/adr/ADR-003-config-and-db-strategy.md,docs/results/POC-02-Result.md
+related[2]: docs/architecture/adr/ADR-003-config-and-db-strategy.md,docs/results/POC-02-Result.md
 status: current
-updated: 2026-11-02
+updated: 2026-11-10
 -->
 
 # POC-03 Result
 
-Superseded 2026-11-03: the paths precedence (`--root`, `APP_HOME`, marker, dev anchor, OS default) and the first-start creation of `config.json` are replaced by one base directory and a strict config. See [ADR-007](../architecture/adr/ADR-007-persistence-system.md) and [Persistence system](../backlog/persistence-system.md).
+Superseded 2026-11-03: the paths precedence (`--root`, `APP_HOME`, marker, dev anchor, OS default) and the first-start creation of `config.json` are replaced by one base directory and a strict config. See [ADR-007](../architecture/adr/ADR-007-persistence-system.md).
 
-Branch: `minor/poc-03-sqlite-vector`. Epic: [POC-3](../backlog/poc-3-config-sqlite-vector.md). Decisions: [ADR-003](../architecture/adr/ADR-003-config-and-db-strategy.md).
+Branch: `minor/poc-03-sqlite-vector`. Decisions: [ADR-003](../architecture/adr/ADR-003-config-and-db-strategy.md).
 
 ## Summary
 

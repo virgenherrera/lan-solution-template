@@ -5,9 +5,9 @@ title: "Amendments 2026-10-30"
 type: requirement
 summary: Records agent-applied and human-approved amendments to SRS v1.6 and the open questions that gate them.
 ids[0]:
-related[7]: docs/requirements/README.md,docs/requirements/12-agent-delivery.md,docs/requirements/traceability.md,docs/requirements/04-configuration.md,docs/requirements/10-node-sea-distribution.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/backlog/persistence-system.md
+related[6]: docs/requirements/README.md,docs/requirements/12-agent-delivery.md,docs/requirements/traceability.md,docs/requirements/04-configuration.md,docs/requirements/10-node-sea-distribution.md,docs/architecture/adr/ADR-007-persistence-system.md
 status: current
-updated: 2026-11-03
+updated: 2026-11-10
 -->
 
 # Amendments 2026-10-30
@@ -79,7 +79,7 @@ Human words, verbatim: "SIEMPRE TRUENA si esta invalida o falta", "lo unico que 
 - Dev base. Decision S11 ([OQ23](../roadmap/PROPOSAL.md#open-questions)) uses `process.cwd()` as the dev base directory. The old cwd ban is gone for dev.
 - Unchanged. The permission sentences (`0700`, `0600`, owner-only ACL, secrets) and the [OQ16](../roadmap/PROPOSAL.md#open-questions) sentence.
 - Same fix elsewhere. [REQ-SEA-05](10-node-sea-distribution.md) repeated the removed sentences and is corrected. Other normative pages repeating them: none in `docs/requirements/` (checked 2026-11-03).
-- Slices. See the [persistence system backlog](../backlog/persistence-system.md).
+- Slices. See [ADR-007](../architecture/adr/ADR-007-persistence-system.md).
 
 ## Editorial corrections 2026-11-03
 

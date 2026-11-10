@@ -5,14 +5,14 @@ title: "POC-2d Supervisor readiness, logs and aggregate state"
 type: backlog
 summary: "Result of slice 2d: IPC control channel, readiness timeout, prefixed logs, aggregate state and gateway health, observed on the packaged binary."
 ids[0]:
-related[3]: docs/backlog/poc-2d-supervisor-readiness-logs.md,docs/backlog/poc-2-single-sea-runtime-supervisor.md,docs/results/POC-02c-assembler-registry.md
+related[2]: docs/results/POC-02-Result.md,docs/results/POC-02c-assembler-registry.md
 status: current
-updated: 2026-10-31
+updated: 2026-11-10
 -->
 
 # POC-2d Supervisor readiness, logs and aggregate state
 
-Branch: `minor/poc-02-supervisor`. Epic: [POC-2d](../backlog/poc-2d-supervisor-readiness-logs.md). Question: can the supervisor know when a service is ready, show one aggregate state, prefix every log line, and let `/api/health` report that state?
+Branch: `minor/poc-02-supervisor`. Epic: [POC-2d](POC-02-Result.md). Question: can the supervisor know when a service is ready, show one aggregate state, prefix every log line, and let `/api/health` report that state?
 
 ## Summary
 

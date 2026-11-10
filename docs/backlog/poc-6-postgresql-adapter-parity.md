@@ -4,9 +4,9 @@ doc: docs/backlog/poc-6-postgresql-adapter-parity.md
 title: "POC-6 PostgreSQL adapter parity (built on branch)"
 type: backlog
 summary: "PostgreSQL adapter parity with pgvector. Merged in PR #23 (squash c510d54)."
-related[5]: docs/results/POC-06-Result.md,docs/backlog/README.md,docs/backlog/poc-5-tauri-sidecar-desktop-shell.md,docs/backlog/poc-7-auth-roles.md,docs/backlog/persistence-system.md
+related[5]: docs/results/POC-06-Result.md,docs/backlog/README.md,docs/backlog/poc-5-tauri-sidecar-desktop-shell.md,docs/backlog/poc-7-auth-roles.md,docs/architecture/adr/ADR-007-persistence-system.md
 status: current
-updated: 2026-11-09
+updated: 2026-11-10
 -->
 
 # POC-6: PostgreSQL adapter parity (built on branch)

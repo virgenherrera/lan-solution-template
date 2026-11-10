@@ -4,16 +4,16 @@ doc: docs/backlog/poc-1e-hardening-desktop-skeleton.md
 title: "POC-1e Hardening and desktop skeleton"
 type: backlog
 summary: "Backlog slice 1e of POC-1: Tauri desktop skeleton, security gate, test filter, OS matrix and consolidated result page."
-related[3]: docs/backlog/README.md,docs/backlog/poc-1d-angular-link.md,docs/backlog/poc-2-single-sea-runtime-supervisor.md
+related[3]: docs/backlog/README.md,docs/backlog/poc-1d-angular-link.md,docs/results/POC-02-Result.md
 status: current
-updated: 2026-11-03
+updated: 2026-11-10
 -->
 
 # POC-1e: Hardening and desktop skeleton
 
 [Home](../../README.md) | [Requirements](../requirements/README.md) | [Architecture](../architecture/overview.md) | [Standards](../standards/README.md) | [Roadmap](../roadmap/PROPOSAL.md) | [Traceability](../requirements/traceability.md) | [Backlog](README.md)
 
-[Previous](poc-1d-angular-link.md) | [Up](README.md) | [Next](poc-2-single-sea-runtime-supervisor.md)
+[Previous](poc-1d-angular-link.md) | [Up](README.md) | [Next](../results/POC-02-Result.md)
 
 ## Navigation
 

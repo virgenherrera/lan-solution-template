@@ -318,7 +318,7 @@ Backlog epics: [1a](../backlog/poc-1a-monorepo-init.md), [1b](../backlog/poc-1b-
 
 #### POC-2 Slices
 
-POC-2 stays the umbrella id and one bet of 2 weeks. Slice sizes are authored changed lines and ASSUMPTION; the betting table may change them. Plan, order, inherited POC-1 items and decisions for the human: [POC-2 umbrella](../backlog/poc-2-single-sea-runtime-supervisor.md).
+POC-2 stays the umbrella id and one bet of 2 weeks. Slice sizes are authored changed lines and ASSUMPTION; the betting table may change them. Plan, order, inherited POC-1 items and decisions for the human: [POC-02 result](../results/POC-02-Result.md).
 
 | Slice | Scope | Branch (decided, D1) | Size (ASSUMPTION) | Depends on | Status |
 |---|---|---|---|---|---|
@@ -331,7 +331,7 @@ POC-2 stays the umbrella id and one bet of 2 weeks. Slice sizes are authored cha
 | 2g | Real-binary smoke test, macOS and Linux Docker, `libatomic` | `minor/poc-02-supervisor` | ~300 | 2e, 2f | Done, commit `d5e8b04` |
 | 2h | `POC-02-Result`, `ADR-002`, inherited items closed | `minor/poc-02-supervisor` | ~200 lines, docs | 2a to 2g | Done, see [POC-02-Result](../results/POC-02-Result.md) |
 
-Backlog epics: [2a](../backlog/poc-2a-launcher-cwd-spike.md), [2b](../backlog/poc-2b-dispatcher-service-registry.md), [2c](../backlog/poc-2c-assembler-registry-build.md), [2d](../backlog/poc-2d-supervisor-readiness-logs.md), [2e](../backlog/poc-2e-bounded-restart.md), [2f](../backlog/poc-2f-coordinated-shutdown.md), [2g](../backlog/poc-2g-real-binary-smoke.md), [2h](../backlog/poc-2h-result-and-adr.md).
+Slice results: [POC-02 result](../results/POC-02-Result.md) and [2a](../results/POC-02a-launcher-cwd.md).
 
 ### POC-3: Config and SQLite vector persistence inside the SEA
 
