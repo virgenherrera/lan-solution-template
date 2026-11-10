@@ -44,7 +44,7 @@ updated: 2026-11-04
 
 [Back to navigation](#navigation)
 
-The human cut POC-8 to macOS on 2026-11-04. Quote, verbatim, in Spanish: "lo demas queda como TD o otro feat (cuando ya yengamos manera de correr en dichos os". The code is still written for the three platforms; only macOS runs locally.
+The human cut POC-8 to macOS on 2026-11-04. Quote, translated from the user's Spanish message: "the rest stays as TD or another feat (when we already have a way to run on those OS". The code is still written for the three platforms; only macOS runs locally.
 
 ---
 

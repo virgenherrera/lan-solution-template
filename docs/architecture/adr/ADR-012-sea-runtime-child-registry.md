@@ -34,7 +34,7 @@ QC done (independent re-run, `poc-qc.toon`). All three POCs pass probes a, b and
 
 ## Context
 
-The supervisor in `apps/sea-runtime` keeps child state in several places, and some of it bypasses Nest DI. The human asked three proposals to be built as POCs and compared on these criteria, quoted from the work log: "cual sobrevivio, escala, es mantenible, testeable, implementable y todo eso". The rule they must obey: "cada servicio es un singleton injectable".
+The supervisor in `apps/sea-runtime` keeps child state in several places, and some of it bypasses Nest DI. The human asked three proposals to be built as POCs and compared on these criteria, quoted from the work log: "which one survived, scales, is maintainable, testable, implementable and all that". The rule they must obey: "each service is an injectable singleton" (both quotes translated from the user's Spanish message).
 
 The status contract is [ADR-006](ADR-006-sidecar-status-contract.md). The requirements in play:
 
@@ -105,7 +105,7 @@ Stage 1 is done. Stage 2 is proposed and the human decides. The evidence support
 
 1. Take P3 first. It passes the same three probes with the smallest diff (+46/-3 in 6 files) and the lowest risk. It gives the real binary a checkable pid and restart count, which every other option needs as its observable surface.
 2. Then choose between P1 and P2 as the next stage, on one question the POCs did not settle: how many services will exist and how much they differ. With one service (`api-gateway`), P2 adds structure without removing a failure mode (P2 proposal, Scale). It is the only option that makes each service a singleton injectable, so it answers the stated rule best. P1 is the smaller step if the rule can be met at registry level.
-3. If the human holds "cada servicio es un singleton injectable" as a hard rule for services themselves, P2 is the only option that meets it today, and P3 would be a stepping stone toward it, not an end state.
+3. If the human holds "each service is an injectable singleton" (translated from the user's Spanish message) as a hard rule for services themselves, P2 is the only option that meets it today, and P3 would be a stepping stone toward it, not an end state.
 
 This staging is a recommendation. It is not verified that P3's registry survives the later move to P2 without rework; see the next step below.
 

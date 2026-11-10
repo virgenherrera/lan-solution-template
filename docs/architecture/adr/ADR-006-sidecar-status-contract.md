@@ -26,7 +26,7 @@ updated: 2026-11-10
 
 ## Status
 
-Accepted, 2026-11-03 (merged in PR #15). The human asked for this direction in the `sea-runtime-nest` request: "no veo porque esta app deba ser http, en serio" and "el status que sea-runtime debe pasar a tauri DEBE SER lo que tauri espera de su sidecar y este es totalmente independiente del /api/health que entrega el api gateway". The details below are agent proposals. The contract is implemented in `libs/service-registry/src` and `apps/sea-runtime`, merged in PR #15.
+Accepted, 2026-11-03 (merged in PR #15). The human asked for this direction in the `sea-runtime-nest` request: "I do not see why this app must be http, seriously" and "the status that sea-runtime must pass to tauri MUST BE what tauri expects from its sidecar and this is totally independent of the /api/health that the api gateway delivers" (both quotes translated from the user's Spanish message). The details below are agent proposals. The contract is implemented in `libs/service-registry/src` and `apps/sea-runtime`, merged in PR #15.
 
 This ADR reverses one decision of PR #13. That PR added a supervisor-owned HTTP `GET /status` endpoint. The agent took that decision without a human answer (see the [indicator page](../../backlog/service-status-indicator.md#open-questions)). The human now rejects it.
 

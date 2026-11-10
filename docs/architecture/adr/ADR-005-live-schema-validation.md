@@ -32,7 +32,7 @@ Accepted, 2026-11-02, as the record of what DBM-j to DBM-m built. A packaged run
 
 [ADR-004](ADR-004-drizzle-build-time-migrations.md) runs the migrations in the supervisor. It checks the migration history. It does not check the shape of the tables. A manual edit, a restored backup or a newer build can leave a different shape.
 
-The human said that such a case "deberia tronar". The human also said "no hablamos de versiones, sino de como esperamos que sea el schema". So the check is structural. It never compares versions.
+The human said that such a case "should blow up". The human also said "we are not talking about versions, but about how we expect the schema to be" (both quotes translated from the user's Spanish message). So the check is structural. It never compares versions.
 
 The runtime must read the live structure with the engine itself. SQLite has `PRAGMA table_info`. PostgreSQL has `information_schema`.
 

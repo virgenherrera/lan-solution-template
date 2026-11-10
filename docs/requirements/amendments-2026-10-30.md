@@ -71,7 +71,7 @@ Line numbers are those of the file before the amendments. They are written as `S
 
 Status: approved by the human on 2026-11-03 ([OQ25](../roadmap/PROPOSAL.md#open-questions), decided). The text of [REQ-CFG-05](04-configuration.md) and [REQ-SEA-05](10-node-sea-distribution.md) is edited.
 
-Human words, verbatim: "SIEMPRE TRUENA si esta invalida o falta", "lo unico que cambia entre dev y prod es el CWD en dev (es lo que diga pnpm) y en built/prod/deploy es el installPath que haya definido el asistente de instalacion" and "usa tu pendjo ownership".
+Human words, translated from the user's Spanish message: "ALWAYS BLOWS UP if it is invalid or missing", "the only thing that changes between dev and prod is the CWD in dev (whatever pnpm says) and in built/prod/deploy it is the installPath that the install wizard defined" and "use your damn ownership".
 
 - Removed text. "The install path holds only read-only defaults. The defaults contain no secrets." The shipped `config.default.json` copy path is gone.
 - Replaced text. The old root sentences ("The paths library resolves the root once", "the code uses paths relative to that root", "It MUST NOT use the current working directory as the anchor") now say this. The base directory is resolved once. It is the directory of the executable in a packaged run and the current working directory in a dev run. Every path (`config/`, `data/`, `logs/`, `certs/`) is relative to that base, with the same layout in both runs. The code MUST NOT use any other anchor.

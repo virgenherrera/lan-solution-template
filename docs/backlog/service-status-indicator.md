@@ -33,7 +33,7 @@ updated: 2026-11-10
 | Item | Value |
 |---|---|
 | Status | Supervisor side done: the `status` event on the sidecar stdout ([ADR-006](../architecture/adr/ADR-006-sidecar-status-contract.md)). Tray and web UI consumers are open. No POC id |
-| Origin | Human request: "un estado (estilo xampp) mostrando que el servicio esta iniciando o reiniciando" |
+| Origin | Human request: "a status (xampp style) showing that the service is starting or restarting" (translated from the user's Spanish message) |
 | Depends on | [POC-2](../results/POC-02-Result.md) slices 2d and 2e, both done |
 | Natural consumer | [POC-5](../results/POC-05-Result.md) tray |
 | Requirements | None cite this item. No REQ or AC id |
