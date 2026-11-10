@@ -7,7 +7,7 @@ import { EXIT_CODE } from 'service-registry';
 import { ExitError } from '../constants/exit-error.js';
 import { RepoRoot } from '../services/repo-root.service.js';
 
-// Docs drift lint (REQ-ECO-01: one named operation, run through the root `docs:lint` script like `release:check`).
+// Docs drift lint (REQ-ECO-01: the root `docs:lint` script delegates through Nx to the `docs:lint` target of this package).
 // Only objectively checkable rules; each finding prints as `path:line: message` and any finding exits 1.
 //   1. Relative markdown links in docs/ and README.md must point to an existing file or directory.
 //   2. A REQ id may appear in the `ids` list of one doc only in docs/meta.toon.
@@ -108,21 +108,42 @@ export class DocsLintCommand extends CommandRunner {
     }
     return [...definers]
       .filter(([, docs]) => docs.length > 1)
-      .map(
-        ([id, docs]) =>
-          `docs/meta.toon:1: ${id} defined in ${docs.length} docs: ${docs.join(', ')}`,
+      .flatMap(([id, docs]) =>
+        docs.map(
+          (doc) =>
+            `${doc}:${this.definitionLine(doc, id)}: ${id} defined in ${docs.length} docs: ${docs.join(', ')}`,
+        ),
       );
+  }
+
+  // meta.toon keeps no lines, so the definition is found in the doc: the bold heading `**ID`, else the first mention.
+  private definitionLine(doc: string, id: string): number {
+    const lines = readFileSync(join(this.root.path, doc), 'utf8').split('\n');
+    const bold = lines.findIndex((line) => line.includes(`**${id}`));
+    const any = lines.findIndex((line) => line.includes(id));
+    return (bold >= 0 ? bold : any) + 1 || 1;
   }
 
   // Rule 3. Reuse, not reimplement: the snippets in the Checks section are the checks.
   private documentedChecks(): string[] {
     const text = readFileSync(join(this.root.path, STANDARDS), 'utf8');
     const section = /^## Checks$([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(text);
-    const blocks = [
-      ...(section?.[1] ?? '').matchAll(/^```sh\n([\s\S]*?)^```/gm),
-    ];
+    const body = section?.[1] ?? '';
+    const lineAt = (offset: number): number =>
+      text
+        .slice(
+          0,
+          (section?.index ?? 0) +
+            (section?.[0].length ?? 0) -
+            body.length +
+            offset,
+        )
+        .split('\n').length;
+    const blocks = [...body.matchAll(/^```sh\n([\s\S]*?)^```/gm)];
     if (blocks.length === 0) {
-      return [`${STANDARDS}:1: no sh block found in the Checks section`];
+      return [
+        `${STANDARDS}:${lineAt(0)}: no sh block found in the Checks section`,
+      ];
     }
     const findings: string[] = [];
     blocks.forEach((block, index) => {
@@ -132,7 +153,7 @@ export class DocsLintCommand extends CommandRunner {
       });
       if (result.status !== 0) {
         findings.push(
-          `${STANDARDS}:1: Checks block ${index + 1} exit ${result.status}\n${result.stderr.trimEnd()}`,
+          `${STANDARDS}:${lineAt(block.index)}: Checks block ${index + 1} exit ${result.status}\n${result.stderr.trimEnd()}`,
         );
       }
     });

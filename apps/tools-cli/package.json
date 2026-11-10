@@ -11,6 +11,7 @@
     "clean": "rimraf dist",
     "format": "prettier --write \"src/**/*.ts\"",
     "start": "node dist/main",
+    "docs:lint": "node dist/main.js docs-lint",
     "lint": "oxlint --type-aware src/",
     "test": "pnpm run test:static && pnpm run test:dynamic",
     "test:static": "prettier --check \"src/**/*.ts\" && tsc --noEmit -p tsconfig.json",
@@ -42,6 +43,11 @@
       "build": {
         "dependsOn": [
           "^build"
+        ]
+      },
+      "docs:lint": {
+        "dependsOn": [
+          "build"
         ]
       }
     }
