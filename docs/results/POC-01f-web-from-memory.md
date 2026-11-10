@@ -7,7 +7,7 @@ summary: "Result: the SEA serves the Angular web from memory over IPC, with no e
 ids[0]:
 related[4]: docs/results/SPIKE-spa-serving.md,docs/standards/README.md,docs/backlog/poc-3-config-sqlite-vector.md,docs/backlog/poc-4-https-gateway-angular-pwa.md
 status: current
-updated: 2026-10-31
+updated: 2026-11-10
 -->
 
 # POC-1f Web from memory
@@ -27,7 +27,7 @@ Branch: `minor/web-from-memory`. Question: can the packaged binary serve the Ang
 | --- | --- |
 | Supervisor | `hasWebBundle()` checks the `web-manifest.json` asset. `loadWebBundle()` Zod-validates it, reads `web/<path>` with `getRawAsset` and verifies each hash. The api-gateway child is spawned with `stdio: ['inherit','inherit','inherit','ipc']`, `serialization: 'advanced'` and args `--service api-gateway --web ipc`. No bundle means no `--web` flag and no IPC channel. |
 | Gateway receive | With `--web ipc` it waits for exactly one `{ kind: 'web-bundle', files }` message, validated by Zod (`Uint8Array` bytes, relative path, no `..`, no leading `/`). It times out after 10 s, then calls `process.disconnect()`. A missing channel, an invalid message, a closed channel or a timeout stops the process before the port opens. |
-| Gateway serve | `app.use` middleware on the `NodeAdapter`. GET and HEAD only. Exact file match first, then `index.html` for any other path outside `/api`. Other methods and `/api` paths go to the next handler. |
+| Gateway serve | `app.use` middleware on the `NodeAdapter`. GET and HEAD only. Exact file match first, then `index.html` for any other extension-less path outside `/api`. A missing file with an extension is 404 (`apps/api-gateway/src/web-handler.ts:43-46`, added by POC-4). Other methods and `/api` paths go to the next handler. |
 | Headers | Hashed names (`-XXXXXXXX.ext`, 8 upper-case alphanumerics) get `public, max-age=31536000, immutable`. `index.html` and unhashed files get `no-cache`. Content type comes from an extension table with an `application/octet-stream` fallback. |
 
 ## Observed outputs
@@ -69,20 +69,18 @@ Packaged binary on `127.0.0.1:3000`, started with no arguments:
 ## Risks
 
 - Memory: the gateway holds a full copy of the bundle (the IPC serialization copies the bytes), and the supervisor holds views into the executable. Not measured for a large SPA.
-- Any unknown path outside `/api` returns the index with 200, including a missing `.js` or `.css`. A mistyped asset URL shows the app shell, not 404. POC-4 owns the 404 rule.
+- Resolved by POC-4: a missing `.js` or `.css` now returns 404, not the index (`apps/api-gateway/src/web-handler.ts:43-46`). The request table above was observed before that change.
 - The hash pattern assumes Angular's `-XXXXXXXX` naming. Another builder gets `no-cache`, which is safe but slower.
 - The 10 s receive timeout is a fixed constant. A slow start on weak hardware is not tested.
 - Requirement text in `docs/requirements/06-web-gateway-https-pwa.md` and `11-nx-quality-testing.md` still names `ServeStaticModule`, `--web-root` and the temp extraction. It is not updated here. Not verified against the SRS owner.
 - Only macOS arm64 was tested.
 
-## Integration plan
+## Integration
 
-1. Merge PR #7 (`chore/tech-debt-poc-1`) first. This branch starts from its head (`8624bcc`) and depends on two of its commits: `/api/health` under the `api` prefix (`8ce213a`) and `/api` paths kept out of the SPA fallback (`d5945c7`). The new middleware keeps that rule.
-2. After PR #7 merges, rebase `minor/web-from-memory` onto `main`. Only the two commits of this slice remain. Run `pnpm run build`, `pnpm run test` and the package command again, and repeat the request table above.
-3. Open the PR from `minor/web-from-memory` to `main` (human decision). Branch prefix `minor/` because the gateway CLI contract changes: `--web-root <dir>` is removed and `--web none|ipc` is added. Only the supervisor passed `--web-root`, so no other caller breaks.
-4. Update the backlog in the same PR or right after it. In `docs/backlog/poc-4-https-gateway-angular-pwa.md`, the items "Materialize the SPA into a per-version hashed cache" and "Mount `ServeStaticModule` only when `api-gateway` has `webRoot`" are superseded by in-memory serving. The 404 rule for unknown asset paths and the PWA cache headers stay with POC-4. `docs/requirements/06` and `11` need the same review (see Risks).
-5. POC-3 impact: the paths library resolves one runtime root for `config.json` and SQLite. The web bundle no longer needs any directory, so the root does not need a cache or temp subtree for the web. Nothing in POC-3 must change for this slice. If extraction ever returns, it goes under that root or the host app cache dir, keyed by manifest hash, with stale cleanup. Not verified: the cwd and root per launcher (POC-2 and POC-3 open items).
-6. POC-5 impact: the Tauri window loads the sidecar URL. No `frontendDist` copy of the SPA is needed (research note, not verified in this repo).
+Merged as PR #9 ([POC-2 backlog](../backlog/poc-2-single-sea-runtime-supervisor.md)). The 404 rule and the PWA cache headers landed with POC-4. Impact notes:
+
+- POC-3 impact: the paths library resolves one runtime root for `config.json` and SQLite. The web bundle no longer needs any directory, so the root does not need a cache or temp subtree for the web. Nothing in POC-3 must change for this slice. If extraction ever returns, it goes under that root or the host app cache dir, keyed by manifest hash, with stale cleanup. Not verified: the cwd and root per launcher (POC-2 and POC-3 open items).
+- POC-5 impact: the Tauri window loads the sidecar URL. No `frontendDist` copy of the SPA is needed (research note, not verified in this repo).
 
 ## Scratch
 

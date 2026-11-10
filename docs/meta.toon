@@ -69,8 +69,8 @@ docs[107]:
     ids: []
     related[10]: docs/architecture/device-trust-guide.md,docs/results/POC-04-Result.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/backlog/poc-4-https-gateway-angular-pwa.md,docs/requirements/06-web-gateway-https-pwa.md,docs/roadmap/PROPOSAL.md,docs/architecture/overview.md,docs/results/RESEARCH-pwa-https-trust.md,docs/results/SPIKE-pwa-https-trust-Result.md
     status: current
-    updated: 2026-11-09
-    refs[16]: AC-12,AC-14,AC-17,REQ-DEV-02,REQ-DEV-03,REQ-DEV-04,REQ-NET-05,REQ-NET-06,REQ-NET-07,REQ-NET-08,REQ-PWA-02,REQ-TEST-01,REQ-TLS-01,REQ-TLS-02,REQ-TLS-03,REQ-TLS-04
+    updated: 2026-11-10
+    refs[13]: AC-14,REQ-DEV-02,REQ-DEV-03,REQ-DEV-04,REQ-NET-05,REQ-NET-06,REQ-NET-07,REQ-NET-08,REQ-TEST-01,REQ-TLS-01,REQ-TLS-02,REQ-TLS-03,REQ-TLS-04
   - doc: docs/architecture/adr/ADR-009-desktop-process-model.md
     title: ADR-009 Desktop process model
     type: architecture
@@ -141,7 +141,7 @@ docs[107]:
     ids: []
     related[5]: docs/architecture/adr/ADR-008-tls-trust-model.md,docs/requirements/06-web-gateway-https-pwa.md,docs/results/POC-04-Result.md,docs/standards/README.md,docs/results/SPIKE-pwa-https-trust-Result.md
     status: current
-    updated: 2026-11-03
+    updated: 2026-11-10
     refs[2]: REQ-TLS-02,REQ-TLS-04
   - doc: docs/architecture/nest-standalone-boot.md
     title: Nest standalone boot and channels
@@ -753,7 +753,7 @@ docs[107]:
     ids: []
     related[4]: docs/results/SPIKE-spa-serving.md,docs/standards/README.md,docs/backlog/poc-3-config-sqlite-vector.md,docs/backlog/poc-4-https-gateway-angular-pwa.md
     status: current
-    updated: 2026-10-31
+    updated: 2026-11-10
     refs: []
   - doc: docs/results/POC-02-Result.md
     title: POC-2 Result

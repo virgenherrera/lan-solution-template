@@ -7,7 +7,7 @@ summary: "How an operator makes a device trust the local CA of the gateway on iO
 ids[0]:
 related[5]: docs/architecture/adr/ADR-008-tls-trust-model.md,docs/requirements/06-web-gateway-https-pwa.md,docs/results/POC-04-Result.md,docs/standards/README.md,docs/results/SPIKE-pwa-https-trust-Result.md
 status: current
-updated: 2026-11-03
+updated: 2026-11-10
 -->
 
 # Device trust guide
@@ -41,12 +41,12 @@ A device that trusts `ca.crt` accepts every certificate that this CA signs. The 
 
 - Trust only a CA file that you copied from your own host.
 - Remove the CA from a device when the gateway is retired.
-- The CA lasts 10 years. The leaf lasts 397 days and `pnpm dev:certs` renews it. A trusting device keeps trusting the new leaf.
-- If `certs/` is deleted, `pnpm dev:certs` creates a new CA. Devices keep the old CA in their stores: remove it and trust the new `ca.crt`.
+- The CA and leaf lifetimes, and why a trusting device keeps trusting a renewed leaf, are in [ADR-008](adr/ADR-008-tls-trust-model.md#certificate-profile).
+- A new CA after deleting `certs/` needs the new `ca.crt` trusted again, and the old CA removed ([ADR-008](adr/ADR-008-tls-trust-model.md#the-gateway-never-creates-certificates)).
 
 ## iOS and iPadOS
 
-Not verified on a device. Observed on an iOS 18.5 simulator ([spike result](../results/SPIKE-pwa-https-trust-Result.md)): without the CA, Safari shows "This Connection Is Not Private"; after the CA was installed, the HTTPS page loaded with a registered service worker. In the simulator the CA appeared in Certificate Trust Settings with full trust already on. A real iPhone may differ; not verified.
+Not verified on a device. The iOS 18.5 simulator observations are in the [spike result](../results/SPIKE-pwa-https-trust-Result.md#observed-results). A real iPhone may differ; not verified.
 
 Confirmed by Apple ([Apple Support 102390](https://support.apple.com/en-us/102390)):
 

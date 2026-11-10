@@ -7,7 +7,7 @@ summary: "Local CA and leaf built with Node built-ins, created only by pnpm dev:
 ids[0]:
 related[10]: docs/architecture/device-trust-guide.md,docs/results/POC-04-Result.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/adr/ADR-007-persistence-system.md,docs/backlog/poc-4-https-gateway-angular-pwa.md,docs/requirements/06-web-gateway-https-pwa.md,docs/roadmap/PROPOSAL.md,docs/architecture/overview.md,docs/results/RESEARCH-pwa-https-trust.md,docs/results/SPIKE-pwa-https-trust-Result.md
 status: current
-updated: 2026-11-09
+updated: 2026-11-10
 -->
 
 # ADR-008: TLS trust model
@@ -73,7 +73,7 @@ The leaf SAN is the union of:
 
 - `localhost`, `127.0.0.1`, `::1`.
 - The hostname of the machine.
-- The non-internal IPv4 and IPv6 addresses of `os.networkInterfaces()`, except link-local IPv6 (`fe80::/10`), which needs a zone id.
+- The non-internal IPv4 addresses of `os.networkInterfaces()`. Interface IPv6 addresses are left out on purpose: temporary (privacy) addresses rotate daily and would make the leaf look stale every day (`libs/shared-core/src/tls/san.ts:24-46`). A stable IPv6 goes in `tls.extraNames`.
 - `tls.extraNames` from the config.
 
 `pnpm dev:certs` compares the SAN of the stored leaf with this set. When the leaf is missing, expired, within 30 days of expiry, broken or has a different SAN set, it issues a new leaf under the same CA. The CA never changes, so a device that trusts it keeps trusting the new leaf.
@@ -125,12 +125,11 @@ Decision (agent, 2026-11-03, after the instruction in [Status](#status)). The ga
 - `config.example.json` and the smoke config writer carry both blocks.
 - All parsed input goes through zod. `JSON.parse` stays inside `json-text.ts`.
 
-### HTTPS, redirect and serving
+### HTTPS and redirect
 
 - HTTPS listens on `net.httpsPort` ([REQ-NET-06](../../requirements/06-web-gateway-https-pwa.md)).
-- A minimal listener on `net.httpPort` answers `308` to the HTTPS URL ([REQ-NET-08](../../requirements/06-web-gateway-https-pwa.md)). The target host is the configured host or a host that matches a SAN entry. The `Host` header is never reflected. Any other `Host` gets the configured host.
-- `/api/**` never receives `index.html`. A missing `.js` returns 404 ([REQ-NET-07](../../requirements/06-web-gateway-https-pwa.md), AC-17).
-- Hashed files are `immutable`. `index.html` and the service worker are `no-cache` ([REQ-NET-05](../../requirements/06-web-gateway-https-pwa.md), [REQ-PWA-02](../../requirements/06-web-gateway-https-pwa.md), AC-12).
+- A minimal listener on `net.httpPort` answers `308` to the HTTPS URL ([REQ-NET-08](../../requirements/06-web-gateway-https-pwa.md)) only when the `Host` matches a SAN entry of the leaf. The `Host` header is never reflected. Any other `Host` gets `400` and no `Location` (`apps/api-gateway/src/redirect-listener.ts:43-45`).
+- Serving the web files (SPA fallback, 404 rules, cache classes) is not a TLS decision. It follows the requirements ([REQ-NET-05 to REQ-NET-07](../../requirements/06-web-gateway-https-pwa.md)) and the [web-assets service proposal](../proposals/web-assets-service.md), which would replace the hand-written handler.
 
 ### Environments
 
@@ -139,6 +138,8 @@ Decision (agent, 2026-11-03, after the instruction in [Status](#status)). The ga
 | Dev (`nest start`) | the cwd | `NODE_EXTRA_CA_CERTS=<cwd>/certs/ca.crt` for the Angular proxy process |
 | SEA binary | `dirname(execPath)` | the client installs `ca.crt` by hand |
 | Tauri sidecar | `dirname(execPath)` of the sidecar | the WebView trust is not decided here |
+
+`pnpm dev:certs` and `pnpm dev:gateway` build through Nx targets, so a clean clone builds the workspace dependencies first (`package.json:11-12`). The `pnpm dev:all` health checks in a clean clone: not verified.
 
 The dev proxy has no `secure: false`. It uses relative `/api` URLs ([REQ-DEV-02](../../requirements/06-web-gateway-https-pwa.md), [REQ-DEV-03](../../requirements/06-web-gateway-https-pwa.md), [REQ-DEV-04](../../requirements/06-web-gateway-https-pwa.md), AC-14).
 
@@ -170,7 +171,7 @@ The only reason this template serves HTTPS is to deploy mobile LAN apps as a PWA
 Decision:
 
 - The built-in CA stays the default. Each phone installs `ca.crt` once, by hand ([device-trust guide](../device-trust-guide.md)). No MDM and no automatic trust are promised.
-- Observed on an Android 15 emulator and an iOS 18.5 simulator: without the CA the browser shows a certificate warning and the service worker does not register. With the CA installed the page loads and the service worker registers. Chrome on Android honors a CA installed as a user CA.
+- Observed on an Android 15 emulator and an iOS 18.5 simulator: the service worker registers only after the CA is installed, and Chrome on Android honors a user CA. The observations live in the [spike result](../../results/SPIKE-pwa-https-trust-Result.md#observed-results).
 - The leaf stays at 397 days. The 398-day cap applies to certificates from default-trusted roots, not to a root the user installed. No Android cap is known.
 - Name constraints on the CA stay deferred: client support is not verified.
 - `pnpm dev:trust` (`apps/tools-cli/src/commands/trust-ca.command.ts`) trusts the CA on the machine that runs the gateway, like `dotnet dev-certs https --trust`. macOS: `security add-trusted-cert -p basic -p ssl` on the login keychain. Windows: `certutil -user -addstore Root`. Linux: it prints the steps, because the store depends on the distribution. It takes one parameter, the base directory that holds `certs/ca.crt`, and refuses a file that is not a current CA certificate.
@@ -239,7 +240,7 @@ Same list as the [POC-4 result](../../results/POC-04-Result.md#not-verified).
 
 [Back to navigation](#navigation)
 
-Audit of 2026-11-09 against `main` at `cfec959`. The decision text above is kept as the record. This table says what the code does today.
+Audit of 2026-11-09 against `main` at `cfec959`, corrected 2026-11-10 for the SAN set and the redirect. Serving rows moved out with the serving text. The decision text above is kept as the record. This table says what the code does today.
 
 | Decision | Decision status | Implementation | Check | Evidence | Gap |
 |---|---|---|---|---|---|
@@ -247,7 +248,7 @@ Audit of 2026-11-09 against `main` at `cfec959`. The decision text above is kept
 | CA profile P-256, 10 years, CA:TRUE, keyCertSign | Accepted | Implemented | confirmed | `libs/shared-core/src/tls/generate.ts:10-12`, `libs/shared-core/src/tls/x509.ts:50,260-261` | none |
 | Leaf profile 397 days, serverAuth, SAN, CN lan-gateway | Accepted | Implemented | confirmed | `libs/shared-core/src/tls/generate.ts:11,13`, `libs/shared-core/src/tls/x509.ts:299-301` | none |
 | Serial 0x01 plus 15 random bytes | Accepted | Implemented | single source | `libs/shared-core/src/tls/x509.ts:54,172` | none |
-| SAN set: localhost, loopback, hostname, interface IPs, extraNames | Accepted | Partial | confirmed | `libs/shared-core/src/tls/san.ts:24-46` | ADR includes non-link-local IPv6 interface addresses. Code adds only IPv4 non-internal addresses and omits interface IPv6 on purpose (privacy address rotation, san.ts:25). |
+| SAN set: localhost, loopback, hostname, interface IPs, extraNames | Accepted | Implemented | confirmed | `libs/shared-core/src/tls/san.ts:24-46` | none |
 | dev:certs reissues leaf on missing, expiring or SAN change | Accepted | Implemented | confirmed | `libs/shared-core/src/tls/generate.ts:118-125`, `libs/shared-core/src/tls/x509.ts:334`, `package.json:14` | none |
 | Gateway logs SAN mismatch or near expiry and keeps starting | Accepted | Implemented | single source | `libs/shared-core/src/tls/identity.ts:158-165` | none |
 | certs/ layout, modes 0700/0600, atomic rename | Accepted | Implemented | confirmed | `libs/shared-core/src/tls/generate.ts:15-16,36-40,108-109` | none |
@@ -256,9 +257,7 @@ Audit of 2026-11-09 against `main` at `cfec959`. The decision text above is kept
 | Identity loaded before NestFactory.create | Accepted | Implemented | single source | `apps/api-gateway/src/app.bootstrap.ts:15-20` | none |
 | Strict net and tls config blocks; hostname removed | Accepted | Implemented | single source | `libs/shared-core/src/config.ts:42-60`, `libs/shared-core/config.example.json:11-18` | none |
 | HTTPS listens on net.httpsPort | Accepted | Implemented | confirmed | `apps/api-gateway/src/main.ts:53` | none |
-| HTTP listener 308 redirect, Host never reflected | Accepted | Outdated | adjudicated | `apps/api-gateway/src/redirect-listener.ts:27`, `apps/api-gateway/src/redirect-listener.ts:37`, `apps/api-gateway/src/redirect-listener.ts:48` | Unknown Host gets 400 (redirect-listener.ts:43-45), not a redirect to the configured host as the Decision text says; the Measured section of the ADR agrees with the code |
-| /api never gets index.html; missing .js is 404 | Accepted | Implemented | confirmed | `apps/api-gateway/src/web-handler.ts:22-44` | none |
-| Hashed files immutable; index.html and SW no-cache | Accepted | Implemented | confirmed | `apps/api-gateway/src/web-handler.ts:10-16` | none |
+| HTTP listener 308 redirect, Host never reflected | Accepted | Implemented | confirmed | `apps/api-gateway/src/redirect-listener.ts:27`, `apps/api-gateway/src/redirect-listener.ts:37`, `apps/api-gateway/src/redirect-listener.ts:48` | Unknown Host gets 400 (redirect-listener.ts:43-45); the Decision text now says so |
 | Environments: dev CA via NODE_EXTRA_CA_CERTS, no secure:false | Accepted | Implemented | single source | `package.json:12`, `apps/web-angular/proxy.conf.json:3-4` | none |
 | Sidecar simulation via packaged smoke | Accepted | Implemented | confirmed | `apps/tools-cli/src/commands/smoke-sea.command.ts:173-179` | none |
 | Built-in CA default; phones install ca.crt by hand | Accepted | Implemented | single source | `docs/architecture/device-trust-guide.md:33`, `docs/architecture/device-trust-guide.md:35` | none |
