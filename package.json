@@ -14,6 +14,7 @@
     "dev:all": "pnpm --filter lan-solution-template --parallel run \"/^dev:(gateway|web)$/\"",
     "dev:certs": "pnpm run tools generate-certs",
     "dev:trust": "pnpm run tools trust-ca",
+    "docs:lint": "pnpm run tools docs-lint",
     "release:version": "nx release version",
     "release:changelog": "nx release changelog",
     "release:check": "pnpm run tools version-check",

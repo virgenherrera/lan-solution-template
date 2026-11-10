@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { BranchNameCommand } from './commands/branch-name.command.js';
 import { CompileSeaCommand } from './commands/compile-sea.command.js';
 import { DbParityCommand } from './commands/db-parity.command.js';
+import { DocsLintCommand } from './commands/docs-lint.command.js';
 import { E2eDesktopCommand } from './commands/e2e-desktop.command.js';
 import { GenerateCertsCommand } from './commands/generate-certs.command.js';
 import { InstallerBuildCommand } from './commands/installer-build.command.js';
@@ -30,6 +31,7 @@ import { RepoRoot } from './services/repo-root.service.js';
     BranchNameCommand,
     CompileSeaCommand,
     DbParityCommand,
+    DocsLintCommand,
     E2eDesktopCommand,
     GenerateCertsCommand,
     InstallerBuildCommand,
