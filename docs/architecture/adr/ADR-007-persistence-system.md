@@ -32,9 +32,9 @@ Update 2026-11-03: the lazy loading is `createDbAdapter` in `libs/shared-core/sr
 
 ## Context
 
-The human asked for a tightly bounded persistence system. In the human's words, if something is not validated, "boom, truena". The config is validated with Zod, and the database answers a handshake.
+The human asked for a tightly bounded persistence system. In the human's words, if something is not validated, "boom, it blows up". The config is validated with Zod, and the database answers a handshake.
 
-The human also said the config "SIEMPRE TRUENA si esta invalida o falta". The cases are: a config that names sqlite and pg, a half config, or one engine and nothing else. That rule allows lazy loading of the selected engine, so both engines are not loaded in memory.
+The human also said the config "ALWAYS BLOWS UP if it is invalid or missing" (translated from Spanish; src: [amendments](../../requirements/amendments-2026-10-30.md)). The cases are: a config that names sqlite and pg, a half config, or one engine and nothing else. That rule allows lazy loading of the selected engine, so both engines are not loaded in memory.
 
 Facts found before this decision:
 
@@ -93,7 +93,7 @@ Migration assets move to `db-migrations/<engine>/...`. Only `sqlite` exists. No 
 
 ### One base directory
 
-Decided by the human (2026-11-03, [OQ23](../../roadmap/PROPOSAL.md#open-questions)). The human said: "lo unico que cambia entre dev y prod es el CWD en dev (es lo que diga pnpm) y en built/prod/deploy es el installPath que haya definido el asistente de instalacion".
+Decided by the human (2026-11-03, [OQ23](../../roadmap/PROPOSAL.md#open-questions)). The human said: "the only thing that changes between dev and prod is the CWD in dev (whatever pnpm says) and, in built/prod/deploy, the installPath that the install assistant defined" (translated from Spanish; src: [OQ23](../../roadmap/PROPOSAL.md#open-questions) and [amendments](../../requirements/amendments-2026-10-30.md)).
 
 One parameter changes between dev and prod: the base directory.
 
@@ -113,7 +113,7 @@ Rules:
 
 - There is no `--root` flag, no `APP_HOME`, no marker file, no OS default root, no `.local/` folder and no `dev:config` script.
 - `config/config.json` MUST exist. A missing file throws. Nothing creates it.
-- A `config.example.json` documents the file. A developer copies it to `<cwd>/config/config.json`. The human said: "bastaria un .example file (sin scripts, solo documentando que ese archivo TIENE que existir y dejar que truene sino)".
+- A `config.example.json` documents the file. A developer copies it to `<cwd>/config/config.json`. The human said: "an .example file would be enough (no scripts, only documenting that this file MUST exist and letting it blow up otherwise)" (translated from Spanish; src: not verified).
 - The packaged smoke writes a valid config into its scratch base directory before it starts the binary.
 
 Why:
@@ -135,7 +135,7 @@ REQ-CFG-05 used to forbid the current working directory as an anchor. This decis
 ## Options rejected
 
 - A flat object with optional `sqlite` and `pg` blocks and a `superRefine` to check that one is set: it allows an in-between state. The human asked for one or the other, never anything in the middle.
-- `.default()` or `.prefault()` on the engine or the block: a missing config would silently get a value. That is the opposite of "truena".
+- `.default()` or `.prefault()` on the engine or the block: a missing config would silently get a value. That is the opposite of "it blows up".
 - `z.object` instead of `z.strictObject`: it strips unknown keys without an error.
 - `LazyModuleLoader`: the logbook decision is not to use it. A plain async factory with `import()` gave the measured result.
 - `import()` of engine files at runtime from disk: Node SEA refuses it unless `useVfs` is on, and `useVfs` excludes `useCodeCache`.

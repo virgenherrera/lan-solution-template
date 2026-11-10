@@ -41,11 +41,11 @@ The desktop host is a Tauri v2 application. It ships the SEA binary as a sidecar
 
 ### D1. Focus on macOS, code for every OS (Human)
 
-The human decided on 2026-11-04: "foco en mac si, para pruebas pues estamos en una, no obstante usaras siempre patrones de dise;o y de ingenieria que nos permitan desplegar en windows/linux/mac con el mismo codigo". Code is written once. Only macOS was run.
+The human decided on 2026-11-04: "focus on mac yes, for testing since we are on one; still, always use design and engineering patterns that let us deploy on windows/linux/mac with the same code" (translated from Spanish; src: not verified). Code is written once. Only macOS was run.
 
 ### D2. Server mode first, client mode pending (Human)
 
-The human decided on 2026-11-04 (OQ17): "que tal si lo dejamos (pendiente de investigar/implementar) y por ahora vamos en FF por server mode?". The host starts the local sidecar and loads the local gateway. Loading the UI from a gateway on another machine is not built.
+The human decided on 2026-11-04 (OQ17): "what if we leave it (pending research/implementation) and for now we go with FF for server mode?" (translated from Spanish; src: [OQ17](../roadmap/PROPOSAL.md#open-questions) is listed as a human decision; the quote itself is not verified). The host starts the local sidecar and loads the local gateway. Loading the UI from a gateway on another machine is not built.
 
 ### D3. Sidecar by `externalBin`, one per target triple (Agent)
 

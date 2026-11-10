@@ -46,7 +46,7 @@ Two facts from the M0 spike shaped the layout. Writing a new file into a `.app` 
 
 ### D1. Scope is macOS; Windows and Linux are technical debt (Human)
 
-The human decided on 2026-11-04: "Poc ahora mismo solo podemos calodarlo all the way down en mac (solo eso haremos ahora mismo, lo demas queda como TD o otro feat (cuando ya yengamos manera de correr en dichos os". Also: "que te parece si desarrollamos pensando siempte en las 3 plataformas, y en local solo testeamos mac". The code stays portable; only macOS arm64 ran. Debt: [Windows and Linux distribution](../../backlog/td-windows-linux-distribution.md).
+The human decided on 2026-11-04: "POC right now we can only calodarlo [sic] all the way down on mac (that is all we will do right now, the rest stays as TD or another feat (when we already have a way to run on those OSes" (translated from Spanish; src: not verified). Also: "what do you think if we always develop with the 3 platforms in mind, and locally we only test mac" (translated from Spanish; src: not verified). The code stays portable; only macOS arm64 ran. Debt: [Windows and Linux distribution](../../backlog/td-windows-linux-distribution.md).
 
 ### D2. The installation assistant creates `config/config.json` (Human)
 
@@ -54,7 +54,7 @@ The human decided on 2026-11-04 ([OQ24](../../roadmap/PROPOSAL.md#open-questions
 
 ### D3. Uninstall deletes `config.json` and always keeps the SQLite database (Human)
 
-The human decided on 2026-11-04. Quotes: "no (pero si la db (en caso de ser sqlite))" and "los datos de la db le pertenecen al usuario". The uninstall script removes `config.json` and never opens, lists or removes `data/`.
+The human decided on 2026-11-04. Quotes: "no (but yes the db (in case it is sqlite))" and "the db data belongs to the user" (translated from Spanish; src: not verified). The uninstall script removes `config.json` and never opens, lists or removes `data/`.
 
 ### D4. Format: a `.pkg` with no `.app`, the base next to the executable (Agent, under delegation)
 

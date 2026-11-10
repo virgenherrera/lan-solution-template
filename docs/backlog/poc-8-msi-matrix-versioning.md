@@ -56,8 +56,8 @@ updated: 2026-11-09
 
 The human cut the scope on 2026-11-04. Quotes are verbatim, in Spanish.
 
-- Human: "Poc ahora mismo solo podemos calodarlo all the way down en mac (solo eso haremos ahora mismo, lo demas queda como TD o otro feat (cuando ya yengamos manera de correr en dichos os".
-- Human: "que te parece si desarrollamos pensando siempte en las 3 plataformas, y en local solo testeamos mac". The agent reads this as: write code and docs for the three platforms, and run and verify on macOS only.
+- Human: "POC right now we can only calodarlo [sic] all the way down on mac (that is all we will do right now, the rest stays as TD or another feat (when we already have a way to run on those OSes" (translated from Spanish; src: not verified).
+- Human: "what do you think if we always develop with the 3 platforms in mind, and locally we only test mac" (translated from Spanish; src: not verified). The agent reads this as: write code and docs for the three platforms, and run and verify on macOS only.
 
 | In scope | Decided by |
 |---|---|
@@ -67,7 +67,7 @@ The human cut the scope on 2026-11-04. Quotes are verbatim, in Spanish.
 | macOS installer as a `.pkg` with an installation assistant. | Agent (delegated). The human asked for an "asistente de instalacion". The format is to confirm by spike M0. |
 | The assistant creates `config/config.json` ([OQ24](../roadmap/PROPOSAL.md#open-questions)). | Human, 2026-11-04 |
 | The `postinstall` script installs `ca.crt` into the trust store, with the consent of the user ([ADR-009](../architecture/adr/ADR-009-desktop-process-model.md), [ADR-008](../architecture/adr/ADR-008-tls-trust-model.md)). | Agent (delegated), from ADR-009 D13 |
-| Uninstall script: removes `config.json` and ALWAYS keeps the SQLite database. The data belongs to the user. | Human, 2026-11-04. Quotes: "no (pero si la db (en caso de ser sqlite))" and "los datos de la db le pertenecen al usuario". |
+| Uninstall script: removes `config.json` and ALWAYS keeps the SQLite database. The data belongs to the user. | Human, 2026-11-04. Quotes: "no (but yes the db (in case it is sqlite))" and "the db data belongs to the user" (translated from Spanish; src: not verified). |
 | Server mode only. Client mode stays pending ([OQ17](../roadmap/PROPOSAL.md#open-questions)). | Human, 2026-11-04 |
 | Apple signing and notarization: technical debt, not verified. | Agent (delegated) |
 
@@ -297,8 +297,8 @@ What it removes and what it keeps, and who decided:
 
 | Object | Action | Decision |
 |---|---|---|
-| `data/` (the SQLite database and everything inside) | KEPT, never opened or listed | human ("los datos de la db le pertenecen al usuario") |
-| `config/config.json` | removed | human ("no (pero si la db)", S8) |
+| `data/` (the SQLite database and everything inside) | KEPT, never opened or listed | human ("the db data belongs to the user"; translated from Spanish; src: not verified) |
+| `config/config.json` | removed | human ("no (but yes the db)", S8; translated from Spanish; src: not verified) |
 | `config/config.example.json`, `app`, `sea-runtime` | removed | agent |
 | `logs/` | KEPT | agent: logs may be needed to diagnose a failed install |
 | `certs/{ca.crt, ca.key, leaf.crt, leaf.key}`, `.installer/ca.sha256` | removed only when the CA is no longer trusted by the System keychain | agent |

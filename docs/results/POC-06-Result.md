@@ -19,7 +19,7 @@ Branch: `minor/poc-06-postgresql-parity`. Epic: [POC-6](../backlog/poc-6-postgre
 - Question: can the same packaged app run on PostgreSQL with pgvector behind the same port, with its own migrations, and be tested from the real app context?
 - Answer: yes on one setup. The packaged SEA ran against `pgvector/pgvector:pg17` (pgvector 0.8.7) in Docker on macOS arm64. See [Not verified](#not-verified) for what that does not cover.
 - Drizzle, stable-first rule (decision 10): the stable pair `drizzle-orm` 0.45.4 and `drizzle-kit` 0.31.11 with `pg` 8.23.1 works. `1.0.0-rc.5` also works in the spike but is not adopted (reasons in the table below).
-- Human request, 2026-11-04: "poc6 (usa docker para pg)".
+- Human request, 2026-11-04: "poc6 (use docker for pg)" (translated from Spanish; src: not verified).
 
 ## Slices
 

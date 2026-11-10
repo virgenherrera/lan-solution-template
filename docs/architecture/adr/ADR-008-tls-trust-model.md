@@ -29,9 +29,9 @@ updated: 2026-11-09
 
 ## Status
 
-Accepted, 2026-11-03. Implemented on `minor/poc-04-https-gateway`. Evidence: the [POC-4 result](../../results/POC-04-Result.md). The human delegated the choice ([OQ8](../../roadmap/PROPOSAL.md#open-questions)) with this instruction: "trata de hacer auto-gen solo con built-ins de node. y que funcionee en todos los ambientes (dev, sea, sidecar tauri)". The details below are agent decisions. The tasks are on the [backlog page](../../backlog/poc-4-https-gateway-angular-pwa.md).
+Accepted, 2026-11-03. Implemented on `minor/poc-04-https-gateway`. Evidence: the [POC-4 result](../../results/POC-04-Result.md). The human delegated the choice ([OQ8](../../roadmap/PROPOSAL.md#open-questions)) with this instruction: "try to do auto-gen only with Node built-ins, and make it work in all environments (dev, sea, tauri sidecar)" (translated from Spanish; src: [OQ8](../../roadmap/PROPOSAL.md#open-questions) for the first sentence; the second sentence is not verified). The details below are agent decisions. The tasks are on the [backlog page](../../backlog/poc-4-https-gateway-angular-pwa.md).
 
-Amended 2026-11-03 on `minor/strict-tls-identity` after this human instruction: "Si no esta o es invalido truena y dice coaramente porque (faltan los certs o son invalidos por lo que sea) (ya sabes usa zod)" and "deberia ser como la validacion de db". The gateway no longer creates certificates: see [The gateway never creates certificates](#the-gateway-never-creates-certificates).
+Amended 2026-11-03 on `minor/strict-tls-identity` after this human instruction: "If it is missing or invalid it blows up and says clearly why (the certs are missing or invalid for whatever reason) (you know, use zod)" and "it should be like the db validation" (translated from Spanish; src: not verified, both quotes). The gateway no longer creates certificates: see [The gateway never creates certificates](#the-gateway-never-creates-certificates).
 
 ## Context
 
