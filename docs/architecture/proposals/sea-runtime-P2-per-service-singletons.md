@@ -164,7 +164,7 @@ Two new kinds in `SIDECAR_KIND`, both strict zod objects, additive to ADR-006:
 - The surface is the stdin/stdout pair of the supervisor. Only its parent (the Tauri host or a smoke) can write stdin or read stdout. That parent can already call `ps`, so pids are not new secrets to it.
 - New attack surface: a larger stdin parser. Mitigations: `z.strictObject`, one JSON object per line (existing rule in `sidecar-protocol.ts:5-6`), `requestId` length bounded, unknown kinds rejected and logged (existing invalid-line path, `sidecar-input.ts:21` per the sea-modules map; not re-read this turn).
 - Output: the snapshot contains pid, state, counters, timestamps. No paths, no config, no secrets. Do not add the executable path or arguments to it without a separate review.
-- Rejected variant: adding the same data to `GET /api/health`. It would put pids on a LAN route. Whether health is authenticated is "no verificado" (see [Not verified](#not-verified)).
+- Rejected variant: adding the same data to `GET /api/health`. It would put pids on a LAN route. Whether health is authenticated is "not verified" (see [Not verified](#not-verified)).
 - Host compatibility: the Rust host matches only `kind == "status"` (`sidecar.rs:153-155` per the arch plan, read in an earlier step). Read in `apps/desktop/src-tauri/src/sidecar.rs:154,168`: the host parses each line as `serde_json::Value`, handles `kind == "status"`, and logs a `warn` for any other kind (`sidecar stdout event with unknown kind`). A new stdout kind is not acted on, but it is not silent either: it produces a warning line per event.
 
 ## Smoke impact
@@ -258,7 +258,7 @@ Mutation list (each change must make at least one check fail; run by hand agains
 | `shutdown` no longer routed after the `kind` switch | 4 |
 | Invalid line crashes the input subscription | 6 |
 | Stop does not kill the process group | 7, 4 |
-| Do not stop services in reverse order | 4 (needs an ordering oracle; "no verificado" that one exists today) |
+| Do not stop services in reverse order | 4 (needs an ordering oracle; "not verified" that one exists today) |
 | Generated class shares one state object between ids | needs two routes; not testable with `SERVICES` of one entry |
 
 The last mutation shows a real gap: with one service, the one feature P2 adds (isolation between services) cannot be checked by any effect.

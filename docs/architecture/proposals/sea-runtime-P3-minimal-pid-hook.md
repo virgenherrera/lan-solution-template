@@ -51,7 +51,7 @@ Facts, all read from the current tree:
   - Free functions with `spawn taskkill`, `process.kill`, `Date.now` in `apps/sea-runtime/src/supervisor/process-tree.ts` (the `stopTree` and `treeSpawnOptions` exports are imported as functions at `supervisor.service.ts:10` and `child-spawner.ts:7`).
   - `isSea()` global at `supervisor.service.ts:2,32`, `apps/sea-runtime/src/supervisor/service-routes-source.ts:1,7`, `apps/sea-runtime/src/persistence/persistence.module.ts:2,26`.
   - `new AppPathsService()` at module scope, `persistence.module.ts:11`.
-  - `ServiceLifecycle` is built by a factory with `new`, not resolved by Nest (`apps/sea-runtime/src/supervisor/service-lifecycle.factory.ts`, body not re-read for this document: no verificado beyond the module line).
+  - `ServiceLifecycle` is built by a factory with `new`, not resolved by Nest (`apps/sea-runtime/src/supervisor/service-lifecycle.factory.ts`, body not re-read for this document: not verified beyond the module line).
 
 ## Design
 
@@ -92,7 +92,7 @@ export class InMemoryChildRegistry {
 
 ### Event change
 
-`statusSnapshotSchema.services[]` gains an optional `pid` (`z.number().int().positive().optional()`). `StatusPublisher.publish` (`status-publisher.ts:35`) maps `{ id, status, pid }` from the registry. The field is optional, so an older host that ignores unknown keys keeps working. The schema is strict at the event level, so the host side must accept the new key: the Rust parser is not read here (`apps/**/sidecar.rs` is no verificado).
+`statusSnapshotSchema.services[]` gains an optional `pid` (`z.number().int().positive().optional()`). `StatusPublisher.publish` (`status-publisher.ts:35`) maps `{ id, status, pid }` from the registry. The field is optional, so an older host that ignores unknown keys keeps working. The schema is strict at the event level, so the host side must accept the new key: the Rust parser is not read here (`apps/**/sidecar.rs` is not verified).
 
 One existing behaviour to keep in view: `publish` returns early when the aggregate state is unchanged (`status-publisher.ts:32`). A restart that keeps the aggregate state would not re-emit the event, so a new pid would not reach the host. Two ways out; P3 picks the first:
 
@@ -200,5 +200,5 @@ Mutation 5 is the one a log-based smoke would never catch; it needs the event-ba
 
 - The Rust sidecar parser tolerates the extra `pid` and `restarts` keys: verified, `sidecar.rs:153` parses a loose `serde_json::Value` and reads only `kind` and `state`.
 - `service-lifecycle.factory.ts` and `service-routes-source.ts` bodies: only the lines cited above were read; no claim is made beyond them.
-- `sea-entry.ts` and `main.ts` content beyond the boundary role: no verificado.
+- `sea-entry.ts` and `main.ts` content beyond the boundary role: not verified.
 - Whether `docs/meta.toon` regeneration and the metadata check pass for this file: not run, by instruction.

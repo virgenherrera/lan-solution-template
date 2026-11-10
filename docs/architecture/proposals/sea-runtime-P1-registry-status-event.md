@@ -27,7 +27,7 @@ The `sea-runtime` supervisor already uses Nest providers. `ServiceRoutes` is a c
   - `spawn` of `taskkill`, `process.kill`, `setTimeout`, `Date.now` as free functions in `process-tree.ts:7-48`.
   - `process.stdout.write` in `sidecar/sidecar-output.ts:8`.
   - `isSea()` in `supervisor.service.ts:2,:32`, and `process.exit` at `supervisor.service.ts:84`.
-  - `isSea` and `getAsset` in `service-routes-source.ts` (body not read: no verificado).
+  - `isSea` and `getAsset` in `service-routes-source.ts` (body not read: not verified).
   - `isSea()` and `new AppPathsService()` at decorator time in `persistence/persistence.module.ts:2,:11,:26`.
 - Consequence for tests: the smoke scripts cannot ask the product which children exist. `tools/scripts/smoke-sea.ts:143-148` rebuilds the pid list by matching `SPAWNED_PATTERN` against stderr. `smoke-pg.ts:95` counts spawned lines the same way. That is a log check, not an effect check.
 
@@ -140,7 +140,7 @@ Kept as the independent oracle (no registry involved):
 - `identityOf`, `portFree`/`portsFree` (`smoke-sea.ts:238`, `:275`, `:283`).
 - `processesUnder` (`verify-platform.ts:57`) and `leftovers` (`e2e-desktop.ts:34`).
 
-Line numbers for the pg, dev and verify helpers come from the earlier helper map and were not re-read: no verificado.
+Line numbers for the pg, dev and verify helpers come from the earlier helper map and were not re-read: not verified.
 
 ## Migration units
 
@@ -153,7 +153,7 @@ Each unit carries its code and docs. Edit surfaces are disjoint.
 | U3 registry and supervisor | `apps/sea-runtime/src/supervisor/**` except the two U2 files and U1's `in-memory-child-registry.ts` | U1 (compiles against the U1 classes); U2 for the bound `HostProcess` | item 4: rxjs `expand` restart, ordering of registry writes against exit events, shutdown against restart (`supervisor.service.ts:69`, not verified) |
 | U4 smoke | `tools/scripts/smoke-sea.ts`, `smoke-pg.ts`, `smoke-dev.ts` (duplicates only), optional `verify-platform.ts` | U1 to write, U3 to run green | item 6: suite can hollow-pass |
 
-Order: U1 alone, then U2 and U3 in parallel, then U4. Final seam check: lint, build, and one `smoke-sea` run. `main.ts` and `sea-entry.ts` keep their argv dispatch and top-level catch outside the container; startup failures happen while the graph is built (`persistence.module.ts:15` comment), so no provider exists to report them. Whether `sea-entry.ts` holds more logic: no verificado.
+Order: U1 alone, then U2 and U3 in parallel, then U4. Final seam check: lint, build, and one `smoke-sea` run. `main.ts` and `sea-entry.ts` keep their argv dispatch and top-level catch outside the container; startup failures happen while the graph is built (`persistence.module.ts:15` comment), so no provider exists to report them. Whether `sea-entry.ts` holds more logic: not verified.
 
 ## Scale
 
