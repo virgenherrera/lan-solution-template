@@ -132,7 +132,7 @@ docs[103]:
     ids: []
     related[7]: docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/nest-standalone-boot.md,docs/backlog/nest-standalone-refactor.md,docs/backlog/nest-standalone-cleanup-inventory.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/overview.md
     status: current
-    updated: 2026-11-06
+    updated: 2026-11-10
     refs[1]: REQ-NET-02
   - doc: docs/architecture/device-trust-guide.md
     title: Device trust guide

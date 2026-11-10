@@ -27,7 +27,7 @@ updated: 2026-11-10
 
 ## Status
 
-Proposed, 2026-11-06. The human has not yet accepted the Proposed decisions. The code is merged: PR #25 (squash `cfec959`, "task: refactor the runtime into a Nest standalone app") is on `main`. The decisions keep their status; merged code is not acceptance. The slices were built on the branches `chore/nest-standalone-s1-exit-codes` (slices 1 and 2), `chore/nest-standalone-s3-declared-services`, `chore/nest-standalone-s4-dead-code` and `chore/nest-standalone-s5-folders`. See the [epic result](../../backlog/nest-standalone-refactor.md#result).
+Proposed, 2026-11-06. The human has not yet accepted the Proposed decisions. The code is merged: PR #25 (squash `cfec959`, "task: refactor the runtime into a Nest standalone app") is on `main`. The decisions keep their status; merged code is not acceptance. The slice branches and commits are in the [epic result](../../backlog/nest-standalone-refactor.md#result), which owns the slice status.
 
 This ADR governs the refactor. Four pages detail it:
 
@@ -268,9 +268,7 @@ Status: Proposed
 
 One constant, `SERVICES` of type `DeclaredServices`, replaces `ServiceRoute` and `ServiceDefinition`. The assembler and the supervisor read the same constant. The [declared services page](../declared-services.md) holds the model.
 
-The human decided two points on 2026-11-06. First, a service has no pre or post routines. Earlier work is an earlier service, and shutdown work uses the Nest hooks `onApplicationShutdown` and `beforeApplicationShutdown`. Migrations stay a supervisor step, because a task that ends would be restarted.
-
-Second, `SERVICES` is a plain constant with no helper function. Zod validates it at run time, in the supervisor and in the assembler. The compile-time check of `dependsOn` is lost on purpose.
+The human decided two points on 2026-11-06: a service has no pre or post routines, and `SERVICES` is a plain constant with no helper function, validated by Zod at run time. The reasons and the lost compile-time check of `dependsOn` are in [Decision: plain typed array](../declared-services.md#decision-plain-typed-array).
 
 The `web` field is deprecated and this refactor does not touch it ([details](../declared-services.md#deprecated-the-web-flag)).
 

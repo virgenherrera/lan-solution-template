@@ -105,12 +105,7 @@ flowchart LR
     Before --> After
 ```
 
-Contract after slice 3:
-
-- No `pre` or `post` hooks. Work before a service is an earlier service. Shutdown work is a Nest lifecycle hook.
-- `dependsOn` stays. The supervisor does not wait for the ready message, so array order only breaks ties.
-- The name comes from the path. There is no `id` input.
-- The compile-time check of `dependsOn` is gone by human decision (2026-11-06).
+The contract after slice 3 (no `pre` or `post` hooks, `dependsOn` stays, the name comes from the path, no compile-time check of `dependsOn`) is owned by [Declared services](../architecture/declared-services.md#contract).
 
 ---
 
@@ -122,7 +117,7 @@ Contract after slice 3:
 |---|---|
 | Goal | Replace numeric `process.exit` and `process.exitCode` arguments with a named `EXIT_CODE` contract. Values stay. |
 | Files | `sea-runtime` (supervisor, sea-entry, main), `api-gateway` main, the `rejectExitCode` and `errorExitCode` defaults in `service-registry`, and the result of `runGenerateCerts` in `shared-core`. Only `apps/` and `libs/`. `tools/scripts/` (21 sites) is out of this slice: those scripts load the libs with a dynamic import from `dist`, so they cannot import `EXIT_CODE` without a prior build. |
-| New file | `libs/service-registry/src/exit-code.ts`, exported by the barrel `index.ts`; slice 5 moved it to `libs/service-registry/src/constants/exit-code.ts`. It lives in `service-registry` because `shared-core` depends on `service-registry`, not the reverse. In slice 1 it sat beside `aggregate-state.ts` and `states.ts`. |
+| New file | `EXIT_CODE`, owned by [ADR-013 D8](../architecture/adr/ADR-013-nest-standalone-architecture.md#d8-exit-codes-are-named-constants). It lives in `service-registry` because `shared-core` depends on `service-registry`, not the reverse. |
 | Accept | Tests and `smoke-sea` pass, no test edit. No numeric literal argument to `process.exit` or value of `process.exitCode` remains in `apps/` and `libs/`. Startup failure exits 1, bad argument 2, clean shutdown 0. |
 | Risk | none. Smokes assert the observable exits. Run `smoke-dev` and `smoke-pg` evidence where possible. |
 | Size | under 150 changed lines |

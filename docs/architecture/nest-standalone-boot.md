@@ -35,7 +35,7 @@ See also: [ADR-013](adr/ADR-013-nest-standalone-architecture.md) | [Declared ser
 
 This page supports the refactor of [ADR-013](adr/ADR-013-nest-standalone-architecture.md), merged to `main` in PR #25 (`cfec959`). The refactor is a pure structure change. The stdout contract of [ADR-006](adr/ADR-006-sidecar-status-contract.md), the exit code numbers and the boot order do not change. The service model is in [declared services](declared-services.md).
 
-Every file and line cited below comes from mapping reports. Two sections are superseded by the merged code: [Target module graph](#target-module-graph) and [Exit codes](#exit-codes). [Not verified](#not-verified) lists what a QC check must confirm before the code phase relies on it.
+Every file and line cited below comes from mapping reports. One section is superseded by the merged code: [Target module graph](#target-module-graph). [Not verified](#not-verified) lists what a QC check must confirm before the code phase relies on it.
 
 | Topic | What you find | Section |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ Every file and line cited below comes from mapping reports. Two sections are sup
 | Lifecycle | States of one supervised service | [Service lifecycle](#service-lifecycle) |
 | Modules | Target dependency graph of Nest modules | [Target module graph](#target-module-graph) |
 | Channels | stdout contract against stderr logs | [Output channels](#output-channels) |
-| Exit codes | Every current `process.exit` and the `EXIT_CODE` contract | [Exit codes](#exit-codes) |
+| Exit codes | Pointer to the `EXIT_CODE` contract in ADR-013 | [Exit codes](#exit-codes) |
 | Folders | Target tree of one app | [Target folder tree](#target-folder-tree) |
 
 ---
@@ -156,7 +156,7 @@ Superseded. The diagram is the target graph proposed before the refactor. The me
 
 - Every module reads configuration from the validated config singleton.
 - Every logger goes through the Nest `Logger`.
-- The assembler and the supervisor read the same `SERVICES` constant.
+- The assembler and the supervisor read the same `SERVICES` constant ([Declared services](declared-services.md)).
 - Each module folder uses the five role folders in the [folder tree](#target-folder-tree).
 
 | Source | Covers |
@@ -234,38 +234,7 @@ Line format in the `sidecar` target:
 
 [Back to navigation](#navigation)
 
-The refactor replaces each magic number with a named `EXIT_CODE` constant (created in slice 1 at `libs/service-registry/src/exit-code.ts`, moved in slice 5 to `libs/service-registry/src/constants/exit-code.ts`). The numeric values do not change.
-
-Superseded in part. The table lists 26 `process.exit` calls and one `process.exitCode` assignment, as mapping found them before the refactor. Not verified against the current code. The `tools/scripts/` rows are obsolete: that folder now holds only `release-version-actions.ts`, and the commands moved to `apps/tools-cli`. Observable means that a smoke test or a contract comment asserts the value.
-
-| File | Line | Value | Observable |
-| --- | --- | --- | --- |
-| `apps/sea-runtime/src/services/supervisor.service.ts` | 84 | 0 or `SUPERVISOR_CONFIG.errorExitCode` | yes, smoke-sea L272-273 expects 0 after shutdown |
-| `apps/sea-runtime/src/sea-entry.ts` | 12 | `DISPATCHER_CONFIG.rejectExitCode` | yes, smoke-sea L460-465 |
-| `apps/sea-runtime/src/sea-entry.ts` | 17 | `process.exitCode` from `runGenerateCerts` (assignment, not a call) | yes, smoke-dev L146 checks a nonzero status |
-| `apps/sea-runtime/src/main.ts` | 20 | 1 | yes, smoke-pg L282-283 and smoke-sea start-failure checks |
-| `apps/api-gateway/src/main.ts` | 16 | 1 | yes, smoke-dev L162-170 gateway startup failure |
-| `apps/api-gateway/src/main.ts` | 51 | 0 | yes, clean close after the shutdown message |
-| `tools/scripts/smoke-pg.ts` | 74 | 130 on signal | no |
-| `tools/scripts/smoke-pg.ts` | 198 | 1 | no |
-| `tools/scripts/test-filter.ts` | 27 | 2 | no |
-| `tools/scripts/test-filter.ts` | 53 | 1 | no |
-| `tools/scripts/test-filter.ts` | 56 | child status or 1 passthrough | no |
-| `tools/scripts/version-check.ts` | 54 | 1 | no |
-| `tools/scripts/smoke-sea.ts` | 357 | 1 | no |
-| `tools/scripts/pack-migrations.ts` | 156 | 1 | no |
-| `tools/scripts/smoke-dev.ts` | 79 | 1 | no |
-| `tools/scripts/db-parity.ts` | 145 | code passthrough | no |
-| `tools/scripts/db-parity.ts` | 148 | 1 | no |
-| `tools/scripts/compile-sea.ts` | 497 | 1 | no |
-| `tools/scripts/generate-certs.ts` | 18 | 1 | no |
-| `tools/scripts/e2e-desktop.ts` | 84 | 1 | no |
-| `tools/scripts/verify-platform.ts` | 35 | `NOT_VERIFIED_EXIT` | no |
-| `tools/scripts/verify-platform.ts` | 161 | 1 | no |
-| `tools/scripts/trust-ca.ts` | 16 | code passthrough | no |
-| `tools/scripts/trust-ca.ts` | 53 | 2 | no |
-
-Six observable sites sit in `apps/`. The rest are in `tools/scripts`. The 27 rows match 26 calls plus one assignment. The mapping found no `*.spec.ts` or `*.test.ts` under `apps` or `libs` that touches these sites.
+The exit code contract is owned by [ADR-013 D8](adr/ADR-013-nest-standalone-architecture.md#d8-exit-codes-are-named-constants). The constant lives in `libs/service-registry/src/constants/exit-code.ts`. The numeric values do not change. The table of 26 `process.exit` calls that stood here was superseded by the merged code and is removed; the `tools/scripts/` sites it listed moved to `apps/tools-cli`. Not verified: the current list of exit sites.
 
 ---
 

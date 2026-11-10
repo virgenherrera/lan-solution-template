@@ -7,7 +7,7 @@ summary: "Single DeclaredServices model (implemented in slice 3) that replaced S
 ids[0]:
 related[7]: docs/architecture/adr/ADR-013-nest-standalone-architecture.md,docs/architecture/nest-standalone-boot.md,docs/backlog/nest-standalone-refactor.md,docs/backlog/nest-standalone-cleanup-inventory.md,docs/architecture/adr/ADR-009-desktop-process-model.md,docs/architecture/adr/ADR-006-sidecar-status-contract.md,docs/architecture/overview.md
 status: current
-updated: 2026-11-06
+updated: 2026-11-10
 -->
 
 # Declared services contract
@@ -31,7 +31,7 @@ updated: 2026-11-06
 
 Implemented in slice 3, 2026-11-06. Two decisions by the human shaped it: the contract carries no per-service routines, and the array is a plain typed constant validated at run time.
 
-Slice 3 is a pure refactor. The `services.json` asset is byte-identical to the one built before the slice. The model lives in `libs/service-registry/src/schemas/declared-services.ts`.
+Slice 3 is a pure refactor, merged in PR #25 (`cfec959`; slice status in the [epic result](../backlog/nest-standalone-refactor.md#result)). The `services.json` asset is byte-identical to the one built before the slice. The model lives in `libs/service-registry/src/schemas/declared-services.ts`.
 
 The author read the code lines cited in the tables. Claims taken from mapping reports are collected in [Not verified](#not-verified).
 
