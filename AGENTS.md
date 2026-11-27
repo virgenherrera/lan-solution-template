@@ -28,3 +28,4 @@ Greenfield rebuild of a LAN solution template. Previous tree: git tag `archive/p
 - Technical artifacts (code, docs, commits) are in English. Replies to the human are in the human's language.
 - A brief that builds binaries, worktrees or containers makes the agent delete the artifacts when done, run `df` before and after, and keep scratch under about 1 GB.
 - When the human interrupts, stop and launch nothing until told.
+- Cost discipline for agents: reading files and mapping code goes to `gentle-ai-explore` (Haiku, low effort), never to a writer or the parent. At most 2 writers run at once. Before launching several agents, state the count and model to the human. Routing lives in `.pi/gentle-ai/models.json` (personal, git-ignored).
