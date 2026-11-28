@@ -11,7 +11,8 @@ pnpm nx run api-gateway:serve        # API alone under bun --watch, ports from c
 pnpm nx run web:serve                # Angular dev server, proxies /api to https://localhost:3443 (start it with NODE_EXTRA_CA_CERTS=<repo>/apps/api-gateway/certs/ca.crt)
 pnpm nx run web:build                # Angular production build into apps/web/dist/web/browser
 pnpm nx run api-gateway:compile      # web:build, then bun build --compile into dist/api-gateway
-pnpm nx run api-gateway-e2e:e2e      # compile, then black-box bun test against the binary
+pnpm nx run api-gateway-e2e:e2e      # compile, then black-box bun test against the binary (SQLite)
+pnpm nx run api-gateway-e2e:e2e-pg   # compile, then the same binary against a pgvector/pgvector:pg17 container (Docker must run; the suite fails loudly without it)
 pnpm nx run-many -t typecheck        # typecheck every project
 ```
 
@@ -31,16 +32,18 @@ Block `supervisor`: `readyTimeoutMs`, `restartBackoffBaseMs`, `restartWindowMs`,
 
 Block `net`: `bind` (IP literal), `httpPort` and `httpsPort` (integers 1-65535, different). Block `tls`: `{ "extraNames": [] }`, DNS names or IP literals added to the leaf certificate SAN. No defaults. Block `db`: `{ "engine": "sqlite", "file": "<plain file name>" }`; the file lives in `<base>/data/` and a name with a separator is rejected. Unknown keys are rejected.
 
+PostgreSQL variant of `db` (example: `apps/api-gateway/config.example.pg.json`): `{ "engine": "pg", "host": "<IP literal or DNS name>", "port": <1-65535>, "database": "<name>", "user": "<name>", "passwordFile": "<plain file name>" }`. The password is the content of `<base>/data/<passwordFile>` (one line, mode 0600 on POSIX, else the binary exits 78); it is never in the config, argv or env. The role must be able to run `CREATE EXTENSION IF NOT EXISTS vector` (or a superuser creates it once); otherwise startup exits 70.
+
 ## TLS
 
 The gateway serves HTTPS on `httpsPort`; plain HTTP on `httpPort` only answers 308 to HTTPS (or 400 for an unknown Host, 405 for non GET/HEAD). The first start, or `api-gateway --generate-certs`, creates a private CA and a leaf certificate in `<base>/certs/`. `--generate-certs` prints one JSON line with `caSha256`, `caCertPath` and `trustCommandMacos`, a command to trust the CA on macOS that you run yourself (the app never runs it; not verified). Details: [docs/architecture/overview.md](docs/architecture/overview.md).
 
 ## Data
 
-At startup the gateway creates `<base>/data`, `<base>/logs` and `<base>/certs` (mode 0700) when missing; it never creates `config`. It then opens the SQLite file, applies the embedded migrations, checks the live schema and only then listens. Any failure there prints `db: <reason>` on stderr and exits with code 70.
+At startup the gateway creates `<base>/data`, `<base>/logs` and `<base>/certs` (mode 0700) when missing; it never creates `config`. It then opens the SQLite file (or connects to PostgreSQL), applies the embedded migrations (on PostgreSQL under an advisory lock, so concurrent boots apply each once), checks the live schema and only then listens. Any failure there prints `db: <reason>` on stderr and exits with code 70.
 
 - `GET /api/health?db=1` answers `{"status":"ok","db":"ok"}` after a `SELECT 1`.
-- `POST /api/vectors` with `{"id":<integer>,"embedding":[<numbers>]}` stores a vector; `GET /api/vectors/nearest?q=<comma list>&k=<1-100>` returns the k nearest by exact cosine (TypeScript scan, ADR-001).
+- `POST /api/vectors` with `{"id":<integer>,"embedding":[<numbers>]}` stores a vector; `GET /api/vectors/nearest?q=<comma list>&k=<1-100>` returns the k nearest by exact cosine (TypeScript scan on SQLite, ADR-001; `pgvector` `<=>` on PostgreSQL; both return similarity = 1 - cosine distance).
 
 ## Supervisor and sidecar protocol
 

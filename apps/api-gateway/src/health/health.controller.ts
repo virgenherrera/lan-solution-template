@@ -6,10 +6,10 @@ export class HealthController {
   constructor(private readonly db: DbAdapter) {}
 
   @Get()
-  check(@Query('db') probe?: string): { status: 'ok'; db?: 'ok' } {
+  async check(@Query('db') probe?: string): Promise<{ status: 'ok'; db?: 'ok' }> {
     if (probe !== '1') return { status: 'ok' };
     try {
-      this.db.all('SELECT 1', []);
+      await this.db.all('SELECT 1', []);
     } catch {
       throw new ServiceUnavailableException({ status: 'error', db: 'error' });
     }

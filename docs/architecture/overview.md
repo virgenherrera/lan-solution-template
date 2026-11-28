@@ -35,13 +35,14 @@ Reproduce, per project: `pnpm nx show project <name> --json | jq -c '.targets | 
 | `web` | `serve` | `ng serve --proxy-config proxy.conf.json` | none | yes |
 | `web` | `build` | `ng build` | none | no |
 | `web` | `typecheck` | `ngc --noEmit -p tsconfig.app.json` | none | no |
-| `api-gateway-e2e` | `e2e` | `bun test` | `api-gateway:compile` | no |
+| `api-gateway-e2e` | `e2e` | `bun test ./src/` | `api-gateway:compile` | no |
+| `api-gateway-e2e` | `e2e-pg` | `bun test ./src-pg/` | `api-gateway:compile` | no |
 | `api-gateway-e2e` | `typecheck` | `tsc --noEmit -p tsconfig.json` | none | no |
 
 Excerpt (`api-gateway-e2e`):
 
 ```
-{"t":"e2e","dependsOn":["api-gateway:compile"],"cmd":"bun test"}
+{"t":"e2e","dependsOn":["api-gateway:compile"],"cmd":"bun test ./src/"}
 ```
 
 Running the project needs no build: `api-gateway:serve` and `web:serve` have `dependsOn: []`. Reproduce: `pnpm nx run api-gateway:serve` (see "Dev loop" below). The `api-gateway` project also lists `format` and `lint` targets from `package.json` scripts; they were not run: not verified.
@@ -89,7 +90,7 @@ Source: `apps/api-gateway/src/config/{app-config,load-config,base-dir}.ts`, `app
 |---|---|
 | The file is `<base>/config/config.json`, read once at startup, never created by the app. | `load-config.ts`; test: missing config exits 78, names the path on stderr and never listens |
 | Schema: `net.bind` (IPv4 or IPv6 literal), `net.httpPort` and `net.httpsPort` (integers 1-65535, different), `tls.extraNames` (array of DNS names or IP literals, may be empty). No defaults; unknown keys are rejected. | `app-config.ts`; tests: a config with an unknown key exits 78, an httpPort out of range exits 78, an httpsPort equal to httpPort exits 78 |
-| Block `db`: `{"engine":"sqlite","file":"<plain file name>"}` (discriminated on `engine`); a name with a separator is rejected. | `app-config.ts`; test: a db.file with a separator exits 78 and creates no data dir |
+| Block `db`: `{"engine":"sqlite","file":"<plain file name>"}` (discriminated on `engine`); a name with a separator is rejected. Variant `{"engine":"pg","host","port","database","user","passwordFile"}` (host = IP literal or DNS name, port 1-65535, `passwordFile` a plain file name under `<base>/data`); example `apps/api-gateway/config.example.pg.json`. | `app-config.ts`; test: a db.file with a separator exits 78 and creates no data dir |
 | Block `supervisor`: `readyTimeoutMs`, `restartBackoffBaseMs`, `restartWindowMs`, `maxRestarts`, `stableResetMs`, `stopGraceMs`; all required, no defaults, unknown keys rejected. | `app-config.ts`; test: a config without the supervisor block exits 78 naming the block |
 | Any read, JSON or schema failure prints one line `config: <path>: <reason>` on stderr and exits 78. | tests above |
 | The environment is not read: `PORT` is ignored. | test: a PORT env different from the config is ignored |
@@ -120,11 +121,12 @@ Source: `apps/api-gateway/src/tls/*`, `apps/api-gateway/src/main.ts`. `node:cryp
 Source: `apps/api-gateway/src/db/*`, `src/vectors/vectors.controller.ts`.
 
 - Layout: `<base>/{config,data,logs,certs}`. `data`, `logs`, `certs` are created at startup when missing, mode 0700; `config` is never created. Test: first boot creates data, logs and certs with mode 0700 and the database file, and never config.
-- `DbAdapter` is an abstract class used as the injection token (`run`, `all`, `transaction`, `vector`, `introspect`, `close`; `?` placeholders). The only implementation is `SqliteAdapter` on `bun:sqlite`; transactions start with `BEGIN IMMEDIATE`. No extension is loaded.
-- Vectors: Float32 BLOB in `vectors(id, e)`; nearest-k is an exact cosine scan in TypeScript (norms computed, unit length not assumed). Test: nearest ranks by cosine without assuming unit length.
-- Migrations: raw `.sql` files imported as text, so the bundler embeds them in the binary. The manifest (`src/db/migrations/manifest.ts`) holds a sha256 per file. History table `schema_migrations(version,name,checksum,applied_at,runtime_version,duration_ms)`; one transaction per migration; a changed applied file aborts startup. Tests: a second boot applies no migration again; a tampered migration checksum exits 70 with a db line and never listens.
-- Schema gate: `src/db/schema-gate.ts` compares a shipped descriptor with `introspect()` (missing table or column, or a type, nullable or pk difference, fails; extras are tolerated). No test tampers with the schema: not verified by a test.
-- Boot order: config, dirs, adapter, migrations, schema gate, `app_meta` upsert of `runtime_version`, then listen. A failure closes the DB, prints one line `db: <reason>` and exits 70.
+- `DbAdapter` is an abstract class used as the injection token. Every method is async (`run`, `all`, `transaction(fn(tx))`, `exclusive`, `prepare`, `vector.{insert,nearest,dimensions}`, `introspect`, `close`; `?` placeholders). Two implementations: `SqliteAdapter` on `bun:sqlite` (calls and transactions queue on one connection; transactions start with `BEGIN IMMEDIATE`; no extension is loaded) and `PgAdapter` on `pg` 8.23.1 (`src/db/pg-adapter.ts`: a pool, `?` rewritten to `$n`, one checked-out client per transaction with `BEGIN`/`COMMIT`/`ROLLBACK`). The engine comes from `db.engine`; `pg-adapter.js` is loaded with a lazy `import()` only for `pg`.
+- Vectors: Float32 BLOB in `vectors(id, e)`; nearest-k is an exact cosine scan in TypeScript (norms computed, unit length not assumed). Test: nearest ranks by cosine without assuming unit length. On PostgreSQL: column `e vector` without fixed dimensions (the dimension comes from the first stored vector, checked by the API as on SQLite), `ORDER BY e <=> $1::vector, id`, score = `1 - distance`; no index. Test (`src-pg`): the same vectors give the same ordering and similarity on pg and on SQLite.
+- Migrations: raw `.sql` files imported as text, so the bundler embeds them in the binary. The manifest (`src/db/migrations/manifest.ts`) holds a sha256 per file; PostgreSQL has its own folder and manifest (`src/db/migrations/pg/`, `PG_MIGRATIONS`) because the vector column differs. On PostgreSQL the whole prepare-and-migrate step runs inside `pg_advisory_lock(hashtext('lan-solution-template:migrations'))` on a dedicated connection, released in `finally`; the `vector` extension is created inside it (`CREATE EXTENSION IF NOT EXISTS vector`; a failure exits 70 with `db: cannot create the pgvector extension: ...`). History table `schema_migrations(version,name,checksum,applied_at,runtime_version,duration_ms)`; one transaction per migration; a changed applied file aborts startup. Tests: a second boot applies no migration again; a tampered migration checksum exits 70 with a db line and never listens.
+- Schema gate: `src/db/schema-gate.ts` compares a shipped descriptor per engine (PostgreSQL reads `information_schema`) with `introspect()` (missing table or column, or a type, nullable or pk difference, fails; extras are tolerated). No test tampers with the schema: not verified by a test.
+- PostgreSQL password: read from `<base>/data/<db.passwordFile>`; a missing file, a non-regular file, an empty file or a mode other than 0600 (POSIX) exits 78 with a `config:` line before any connection. Wrong credentials or an unreachable server exit 70 with `db: <reason>`. Tests (`src-pg`): a wrong password exits 70 with one db line; a passwordFile with a loose mode exits 78 before any connection; a role that cannot create the vector extension exits 70; a tampered applied checksum exits 70 with a db line; two supervisors started together apply each migration exactly once (fails 3 of 3 runs with the lock removed; checked once by hand).
+- Boot order: config, dirs, adapter, extension and migrations (under the lock on pg), schema gate, `app_meta` upsert of `runtime_version`, then listen. A failure closes the DB, prints one line `db: <reason>` and exits 70.
 
 ## Supervisor and sidecar protocol
 

@@ -6,7 +6,7 @@ Rules come from [AGENTS.md](../../AGENTS.md). The only tests are app-level black
 
 ## What the suite starts
 
-Suite file: `apps/api-gateway-e2e/src/gateway.e2e.test.ts`. Runner: `bun test`.
+Suite files: `apps/api-gateway-e2e/src/gateway.e2e.test.ts` (target `e2e`, SQLite) and `apps/api-gateway-e2e/src-pg/gateway-pg.e2e.test.ts` (target `e2e-pg`, PostgreSQL). Runner: `bun test`.
 
 | Item | Value |
 |---|---|
@@ -16,12 +16,12 @@ Suite file: `apps/api-gateway-e2e/src/gateway.e2e.test.ts`. Runner: `bun test`.
 | Config | `<base>/config/config.json`, written by the test with a free port from `freePort()` and `db` `{engine: sqlite, file: app.sqlite}` and a `supervisor` block with shrunken timings (backoff base 50 ms, grace 5 s); the shipped example keeps the FINDINGS values. |
 | Working directory | An unrelated temp dir, so the cwd is not the base. |
 | Cleanup | `finally` kills the process and removes the temp dirs. |
-| Build | None by hand: the Nx target `api-gateway-e2e:e2e` depends on `api-gateway:compile`, which depends on `web:build`. |
+| Build | None by hand: the Nx targets `api-gateway-e2e:e2e` and `api-gateway-e2e:e2e-pg` depend on `api-gateway:compile`, which depends on `web:build`. |
 
-Reproduce: `pnpm nx show project api-gateway-e2e --json | jq -c '.targets.e2e | {dependsOn, command: .options.command}'`
+Reproduce: `pnpm nx show project api-gateway-e2e --json | jq -c '.targets.e2e | {dependsOn, command: .options.command}'` (same for `.targets["e2e-pg"]`)
 
 ```
-{"dependsOn":["api-gateway:compile"],"command":"bun test"}
+{"dependsOn":["api-gateway:compile"],"command":"bun test ./src/"}
 ```
 
 ## Helpers in the suite
@@ -51,15 +51,18 @@ Only a system edge: the clock, the network beyond the app, the OS process table,
 | Engine | Rule | Status |
 |---|---|---|
 | SQLite | A real SQLite file in a temp base dir (`<base>/data/app.sqlite`); tests read it with `bun:sqlite` only to tamper with or inspect it. | in use |
-| PostgreSQL | A real server in a container. | not built (no PostgreSQL adapter exists) |
+| PostgreSQL | A real `pgvector/pgvector:pg17` container, name `lan-e2e-pg`, label `lan-e2e`, host port random in 42400-42499, throwaway password (a random UUID), one new database per test. The suite starts it in `beforeAll` and runs `docker rm -f lan-e2e-pg` in `afterAll`. Tests read or tamper with it through `docker exec lan-e2e-pg psql`. | in use (`e2e-pg`) |
 
-Docker is not used by any current test.
+Docker is used by `e2e-pg` only. If `docker info` fails, the suite throws in `beforeAll` and every test fails; only the explicit env flag `LAN_E2E_SKIP_PG=1` skips it (not set by default). Docker Desktop is started by hand (`open -a Docker`); the suite does not start it.
 
 ## Run
 
 ```bash
 pnpm nx run api-gateway-e2e:e2e --skip-nx-cache
+pnpm nx run api-gateway-e2e:e2e-pg --skip-nx-cache
 ```
+
+`e2e-pg` observed on 2026-11-28 (macOS arm64, Bun 1.4.5, Docker 29.9.3, pgvector 0.8.7 on PostgreSQL 17): exit 0, `9 pass`, `0 fail`, `72 expect() calls`; no container left (`docker ps -a --filter label=lan-e2e` empty).
 
 Observed on 2026-11-28 (macOS arm64, Bun 1.4.5): exit 0, `44 pass`, `0 fail`, `113 expect() calls`. Every test boots the gateway through HTTPS and trusts only the CA the binary generated (`tls: { ca }` on `fetch`); verification is never disabled.
 
@@ -112,8 +115,21 @@ From the run above:
 43. a config without the supervisor block exits 78 naming the block
 44. an unknown argument exits 2 with a usage line
 
+## Current pg tests (`e2e-pg`)
+
+1. boots on pg, applies the migration once and not again on the second boot
+2. two supervisors started together on an empty database apply each migration exactly once
+3. the same vectors give the same ordering and similarity on pg and on SQLite
+4. a wrong password exits 70 with one db line, never listens and never echoes the password
+5. a passwordFile with a loose mode exits 78 before any connection and never listens
+6. a role that cannot create the vector extension exits 70 with a db line naming it
+7. a tampered applied checksum exits 70 with a db line and never listens
+8. inserted vectors persist across a restart and are found nearest
+9. a rejected insert answers 400 or 409 and leaves the stored rows unchanged
+
 ## Not verified
 
+- Concurrent inserts into an empty `vectors` table with different dimensions on pg (the API check and the insert are not one atomic step there).
 - The suite on any platform other than macOS arm64.
 - Leaf reissue on expiry (30 days) and on a key mismatch: no test.
 - Trusting the CA in the macOS keychain: the app only prints the command; it was never run.

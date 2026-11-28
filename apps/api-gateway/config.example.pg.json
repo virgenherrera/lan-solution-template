@@ -1,0 +1,26 @@
+{
+  "net": {
+    "bind": "127.0.0.1",
+    "httpPort": 3000,
+    "httpsPort": 3443
+  },
+  "tls": {
+    "extraNames": []
+  },
+  "db": {
+    "engine": "pg",
+    "host": "127.0.0.1",
+    "port": 5432,
+    "database": "lan",
+    "user": "lan",
+    "passwordFile": "pg-password"
+  },
+  "supervisor": {
+    "readyTimeoutMs": 30000,
+    "restartBackoffBaseMs": 1000,
+    "restartWindowMs": 300000,
+    "maxRestarts": 5,
+    "stableResetMs": 60000,
+    "stopGraceMs": 10000
+  }
+}

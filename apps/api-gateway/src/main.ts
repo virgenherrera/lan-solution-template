@@ -40,7 +40,7 @@ async function gateway(): Promise<void> {
   });
   process.on('disconnect', () => void shutdown());
   const config = loadConfig();
-  const db = openDatabase(baseDir(), config.db);
+  const db = await openDatabase(baseDir(), config.db);
   const certs = certsOrExit(config.tls.extraNames);
   app = await NestFactory.create(RootModule.register(config, db), {
     httpsOptions: { key: certs.leafKeyPem, cert: certs.leafCertPem },
@@ -54,7 +54,7 @@ async function gateway(): Promise<void> {
 // Default mode: config, dirs, certs, database, migrations, schema gate, then supervise the gateway child. Listens on nothing.
 async function supervise(): Promise<void> {
   const config = loadConfig();
-  openDatabase(baseDir(), config.db).close();
+  await (await openDatabase(baseDir(), config.db)).close();
   certsOrExit(config.tls.extraNames);
   process.exit(await runSupervisor(config.supervisor));
 }

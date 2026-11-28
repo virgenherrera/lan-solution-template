@@ -1,15 +1,16 @@
 import { createHash } from 'node:crypto';
 import type { DbAdapter } from './db-adapter.js';
-import { MIGRATIONS } from './migrations/manifest.js';
+import type { MigrationFile } from './migrations/manifest.js';
 
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
 
 // Applies pending migrations, one transaction each. Throws on any checksum drift.
-export function migrate(db: DbAdapter): void {
-  for (const m of MIGRATIONS) {
+// Callers on a shared database wrap this in `db.exclusive` so concurrent boots apply each file once.
+export async function migrate(db: DbAdapter, migrations: readonly MigrationFile[]): Promise<void> {
+  for (const m of migrations) {
     if (sha256(m.sql) !== m.sha256) throw new Error(`migration ${m.name}: embedded file differs from the manifest`);
   }
-  db.run(
+  await db.run(
     `CREATE TABLE IF NOT EXISTS schema_migrations (
       version INTEGER NOT NULL PRIMARY KEY,
       name TEXT NOT NULL,
@@ -20,12 +21,12 @@ export function migrate(db: DbAdapter): void {
     )`,
     [],
   );
-  const applied = db.all('SELECT version, name, checksum FROM schema_migrations ORDER BY version', []) as {
+  const applied = (await db.all('SELECT version, name, checksum FROM schema_migrations ORDER BY version', [])) as {
     version: number;
     name: string;
     checksum: string;
   }[];
-  const byVersion = new Map(MIGRATIONS.map((m) => [m.version, m]));
+  const byVersion = new Map(migrations.map((m) => [m.version, m]));
   for (const row of applied) {
     const file = byVersion.get(row.version);
     if (file === undefined) throw new Error(`applied migration ${row.version} is not shipped`);
@@ -34,12 +35,12 @@ export function migrate(db: DbAdapter): void {
     }
   }
   const done = new Set(applied.map((r) => r.version));
-  for (const m of [...MIGRATIONS].sort((a, b) => a.version - b.version)) {
+  for (const m of [...migrations].sort((a, b) => a.version - b.version)) {
     if (done.has(m.version)) continue;
     const started = performance.now();
-    db.transaction(() => {
-      db.run(m.sql, []);
-      db.run(
+    await db.transaction(async (tx) => {
+      await tx.run(m.sql, []);
+      await tx.run(
         'INSERT INTO schema_migrations (version, name, checksum, applied_at, runtime_version, duration_ms) VALUES (?, ?, ?, ?, ?, ?)',
         [m.version, m.name, m.sha256, new Date().toISOString(), Bun.version, Math.round(performance.now() - started)],
       );

@@ -14,17 +14,31 @@ export interface NearestHit {
 }
 
 export interface VectorStore {
-  insert(id: number, embedding: Float32Array): void;
-  /** Exact top-k by cosine similarity, best first; ties break by ascending id. */
-  nearest(query: Float32Array, k: number): NearestHit[];
+  insert(id: number, embedding: Float32Array): Promise<void>;
+  /** Exact top-k by cosine similarity (1 = same direction), best first; ties break by ascending id. */
+  nearest(query: Float32Array, k: number): Promise<NearestHit[]>;
+  /** Dimension of the stored vectors, taken from any stored row; null while the table is empty. */
+  dimensions(): Promise<number | null>;
 }
 
-// Injection token and contract of the database. `?` is the only placeholder.
-export abstract class DbAdapter {
-  abstract run(sql: string, params: readonly SqlValue[]): void;
-  abstract all(sql: string, params: readonly SqlValue[]): Row[];
-  abstract transaction<T>(fn: () => T): T;
+/** What a statement can be run against: the adapter itself or one open transaction. `?` is the only placeholder. */
+export interface Queryable {
+  run(sql: string, params: readonly SqlValue[]): Promise<void>;
+  all(sql: string, params: readonly SqlValue[]): Promise<Row[]>;
+  readonly vector: VectorStore;
+}
+
+// Injection token and contract of the database.
+export abstract class DbAdapter implements Queryable {
+  abstract run(sql: string, params: readonly SqlValue[]): Promise<void>;
+  abstract all(sql: string, params: readonly SqlValue[]): Promise<Row[]>;
+  /** One transaction; `fn` must use the handle it is given, never the adapter. Rolls back when `fn` rejects. */
+  abstract transaction<T>(fn: (tx: Queryable) => Promise<T>): Promise<T>;
+  /** Runs `fn` while no other process runs an exclusive section on the same database (pg advisory lock). `fn` may use the adapter. */
+  abstract exclusive<T>(fn: () => Promise<T>): Promise<T>;
+  /** Engine prerequisites that must hold before migrations (pg: the `vector` extension). */
+  abstract prepare(): Promise<void>;
   abstract readonly vector: VectorStore;
-  abstract introspect(): SchemaInfo;
-  abstract close(): void;
+  abstract introspect(): Promise<SchemaInfo>;
+  abstract close(): Promise<void>;
 }

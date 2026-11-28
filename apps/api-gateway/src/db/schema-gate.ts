@@ -1,9 +1,10 @@
-import type { ColumnInfo, DbAdapter } from './db-adapter.js';
+import type { ColumnInfo, SchemaInfo } from './db-adapter.js';
 
 const col = (type: string, notNull: boolean, pk: boolean): ColumnInfo => ({ type, notNull, pk });
 
-// Schema the shipped migrations must leave behind. Extra tables or columns are tolerated.
-export const EXPECTED_SCHEMA: Readonly<Record<string, Readonly<Record<string, ColumnInfo>>>> = {
+type Schema = Readonly<Record<string, Readonly<Record<string, ColumnInfo>>>>;
+
+const SHARED = {
   schema_migrations: {
     version: col('INTEGER', true, true),
     name: col('TEXT', true, false),
@@ -13,13 +14,17 @@ export const EXPECTED_SCHEMA: Readonly<Record<string, Readonly<Record<string, Co
     duration_ms: col('INTEGER', true, false),
   },
   app_meta: { key: col('TEXT', true, true), value: col('TEXT', true, false) },
-  vectors: { id: col('INTEGER', false, true), e: col('BLOB', true, false) },
+} as const;
+
+// Schema the shipped migrations must leave behind, per engine. Extra tables or columns are tolerated.
+export const EXPECTED_SCHEMA: Readonly<Record<'sqlite' | 'pg', Schema>> = {
+  sqlite: { ...SHARED, vectors: { id: col('INTEGER', false, true), e: col('BLOB', true, false) } },
+  pg: { ...SHARED, vectors: { id: col('BIGINT', true, true), e: col('VECTOR', true, false) } },
 };
 
-export function checkSchema(db: DbAdapter): void {
-  const live = db.introspect();
+export function checkSchema(live: SchemaInfo, expected: Schema): void {
   const problems: string[] = [];
-  for (const [table, columns] of Object.entries(EXPECTED_SCHEMA)) {
+  for (const [table, columns] of Object.entries(expected)) {
     const liveTable = live[table];
     if (liveTable === undefined) {
       problems.push(`missing table ${table}`);

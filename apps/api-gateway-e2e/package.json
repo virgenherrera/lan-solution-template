@@ -21,7 +21,15 @@
         "executor": "nx:run-commands",
         "dependsOn": ["api-gateway:compile"],
         "options": {
-          "command": "bun test",
+          "command": "bun test ./src/",
+          "cwd": "{projectRoot}"
+        }
+      },
+      "e2e-pg": {
+        "executor": "nx:run-commands",
+        "dependsOn": ["api-gateway:compile"],
+        "options": {
+          "command": "bun test ./src-pg/",
           "cwd": "{projectRoot}"
         }
       }

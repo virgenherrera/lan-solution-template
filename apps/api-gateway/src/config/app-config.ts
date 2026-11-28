@@ -22,7 +22,17 @@ export const configSchema = z.strictObject({
     })
     .refine((net) => net.httpPort !== net.httpsPort, { path: ['httpsPort'], message: 'must differ from httpPort' }),
   tls: z.strictObject({ extraNames: z.array(sanName) }),
-  db: z.discriminatedUnion('engine', [z.strictObject({ engine: z.literal('sqlite'), file: plainFileName })]),
+  db: z.discriminatedUnion('engine', [
+    z.strictObject({ engine: z.literal('sqlite'), file: plainFileName }),
+    z.strictObject({
+      engine: z.literal('pg'),
+      host: sanName,
+      port: z.int().min(1).max(65535),
+      database: z.string().min(1),
+      user: z.string().min(1),
+      passwordFile: plainFileName,
+    }),
+  ]),
   supervisor: z.strictObject({
     readyTimeoutMs: positiveMs,
     restartBackoffBaseMs: positiveMs,

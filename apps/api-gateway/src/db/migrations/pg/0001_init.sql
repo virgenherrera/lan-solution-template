@@ -1,0 +1,9 @@
+CREATE TABLE app_meta (
+  key TEXT NOT NULL PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+CREATE TABLE vectors (
+  id BIGINT NOT NULL PRIMARY KEY,
+  e vector NOT NULL
+);
