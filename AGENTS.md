@@ -11,7 +11,8 @@ Greenfield rebuild of a LAN solution template. Previous tree: git tag `archive/p
 ## Direction (decided by the human, 2026-11-27)
 
 - Nx is the monorepo tool; running the project must not require a prior build step.
-- Runtime and single-binary target: Bun `build --compile`, accepted only after the gate spike passes (FINDINGS section 3). If it fails, fall back to Node SEA and record the evidence in an ADR.
+- Runtime and single-binary target: Bun `build --compile`, accepted on 2026-11-28 after gates G1-G4 passed. Decision, build rules and what is not verified: `docs/architecture/adr/ADR-001-bun-compile-runtime.md`.
+- SQLite loads no extension: vector search there is an exact TypeScript scan; PostgreSQL keeps `pgvector` (same ADR).
 - Nobody consumes this template yet: no backward compatibility.
 
 ## Rules

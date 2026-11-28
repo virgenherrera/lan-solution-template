@@ -1,0 +1,63 @@
+# ADR-001: Bun `build --compile` as runtime and single-binary target
+
+- Status: accepted
+- Date: 2026-11-28
+- Supersedes: the Node SEA design of the pre-reset tree (tag `archive/pre-bun-reset`).
+
+## Decision
+
+1. The runtime and the single-binary target are Bun `build --compile` (Bun 1.4.5). Node SEA is not used.
+2. The SQLite side does not load any SQLite extension. Vector search on SQLite is an exact top-k cosine scan written in TypeScript over BLOB columns, behind one vector-search interface. PostgreSQL keeps `pgvector`.
+3. The product ships no `libsqlite3` and no `sqlite-vector` library.
+
+## Why
+
+The gate rule was written before any result: Bun is accepted only if gates G1-G4 pass, or a failed check has a workaround that keeps one self-contained binary with no Homebrew, Node or Bun on the target.
+
+| Gate | Verdict | Evidence |
+|---|---|---|
+| G1 `sqlite-vector` under `bun:sqlite` | pass with a workaround that costs a shipped `libsqlite3` on macOS | `tools/spikes/g1-sqlite-vector/RESULT.md` |
+| G2 compile Nest with embedded assets | pass | `tools/spikes/g2-compile-nest/RESULT.md` |
+| G3 self-spawn, IPC, process group | pass | `tools/spikes/g3-spawn-ipc/RESULT.md` |
+| G4 `node:crypto` X.509, Nest HTTPS, `pg` with `pgvector` | pass | `tools/spikes/g4-pg-crypto/RESULT.md` |
+| G5 exact top-k cosine in TypeScript | measured | `tools/spikes/g5-ts-cosine/RESULT.md` |
+
+G1 is the only cost Bun brought: on macOS `bun:sqlite` uses Apple's SQLite, which cannot load extensions, so `sqlite-vector` needs a `libsqlite3` we would ship and maintain. Decision 2 removes that cost instead of paying it:
+
+- The old query was `vector_full_scan`, an exact brute-force scan with no index. A TypeScript scan has the same semantics.
+- G5 measured p95 per query, reading every BLOB from SQLite: 17.74 ms at 10,000 x 384, 54.84 ms at 10,000 x 1536, 184.73 ms at 100,000 x 384.
+- Two native dependencies and their per-platform pin tables disappear.
+
+## Options rejected
+
+| Option | Reason |
+|---|---|
+| Bun + `@effect-native/libsqlite` on macOS | Single maintainer, described as early development, bundles SQLite 3.50.2, no Windows or musl build. Works in G1 on one Mac only. |
+| Bun + our own build of the SQLite amalgamation | Needs a C compiler, which is outside the tool whitelist, plus a build and signing matrix per platform. |
+| Node SEA with `node:sqlite` `loadExtension` | Nothing G2-G4 proved for Bun is verified for SEA on Node 26. The old SEA tree needed a build before every run and could not spawn services in dev mode (`FINDINGS.md`). |
+| Bun + libSQL | Replaces the database driver. Compile compatibility is not verified. |
+
+## Rules the product build must follow
+
+Each rule comes from a spike result.
+
+- R1 Pass `-e @nestjs/microservices -e "@nestjs/microservices/*" -e "@nestjs/websockets/*" -e class-validator -e class-transformer` until those packages are installed (G2, G4).
+- R2 `bun run` reads `tsconfig.json` only from the exact cwd. Run with the cwd at a tsconfig or pass `--tsconfig-override`, otherwise Nest decorators break (G4).
+- R3 `bun build --compile` leaves an 88 MB `.*.bun-build` file in the build cwd. Build from a scratch directory; the pattern is git-ignored (G2, G4).
+- R4 `--bytecode` needs `--format=esm` because the entrypoint uses top-level `await` (G2).
+- R5 Use `--minify-syntax --minify-whitespace`, not `--minify`: full minification keeps dependency injection working but renames classes (G2).
+- R6 Embed assets with `--asset=<dir>`. Single-file `--asset` flattens to the basename and collides (G2).
+- R7 The ad-hoc signature Bun writes is required. Re-sign after any step that modifies the binary (G2).
+- R8 Self-spawn: under `bun run`, prepend the script path to the arguments; in the compiled binary (`Bun.main` starts with `/$bunfs/`), do not (G3).
+
+## When to revisit decision 2
+
+Revisit if a consumer needs more than about 100,000 vectors per SQLite database, or a query p95 below what G5 measured at its size. The fallback is the G1 route (a shipped `libsqlite3` plus `sqlite-vector`), added behind the same interface. The fallback is macOS-only according to the Bun documentation; `loadExtension` on Linux and Windows under Bun 1.4.5 is not verified.
+
+## Not verified
+
+- Any platform other than macOS arm64 (Linux glibc and musl, Windows, macOS x64).
+- A clean machine without Bun and Node, Gatekeeper with the quarantine attribute, notarization.
+- The G5 scan inside a compiled binary, with real embeddings, under concurrent queries, and its memory use.
+- Result parity between the TypeScript scan and `sqlite-vector` or `pgvector`.
+- `drizzle-kit` under Bun, `pg` over TLS, HTTP/2, a real Angular build as the embedded assets.
