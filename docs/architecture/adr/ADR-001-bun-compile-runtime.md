@@ -60,6 +60,6 @@ Rule set by the human on 2026-11-28: if vector search on SQLite turns out not to
 
 - Any platform other than macOS arm64 (Linux glibc and musl, Windows, macOS x64).
 - A clean machine without Bun and Node, Gatekeeper with the quarantine attribute, notarization.
-- The G5 scan inside a compiled binary, with real embeddings, under concurrent queries, and its memory use.
+- The G5 scan with real embeddings, under concurrent queries, and its memory use. (Inside a compiled binary it was measured: SQLite-read p95 18.28 ms at 10,000 x 384 and 179.9 ms at 100,000 x 384, see the G5 result.)
 - Result parity between the TypeScript scan and `sqlite-vector` or `pgvector`.
 - `drizzle-kit` under Bun, `pg` over TLS, HTTP/2, a real Angular build as the embedded assets.

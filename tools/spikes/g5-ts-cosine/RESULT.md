@@ -37,9 +37,27 @@ Random unit vectors, `k` = 10, 30 runs per case, one process, runs back to back 
 - Correctness check in every case: the query vector's own row is the nearest neighbour.
 - Scratch size for the four SQLite files: 296 MB, deleted after the run.
 
+## Same benchmark inside a compiled binary
+
+```
+T=$(mktemp -d /tmp/g5c.XXXXXX); mkdir "$T/run"; cd "$T" && bun build --compile <repo>/tools/spikes/g5-ts-cosine/bench.ts --outfile "$T/bench"
+cd "$T/run" && env -i "$T/bench" "$T/run"
+```
+
+Exit 0, run with an empty environment from an empty directory:
+
+```
+{"n":1000,"d":384,"k":10,"runs":30,"mem_ms":{"median":0.53,"p95":1.75},"mem_nearest_is_self":true,"sqlite_ms":{"median":1.12,"p95":1.81},"sqlite_nearest_is_self":true}
+{"n":10000,"d":384,"k":10,"runs":30,"mem_ms":{"median":13.31,"p95":13.5},"mem_nearest_is_self":true,"sqlite_ms":{"median":16.75,"p95":18.28},"sqlite_nearest_is_self":true}
+{"n":100000,"d":384,"k":10,"runs":30,"mem_ms":{"median":131.83,"p95":132.89},"mem_nearest_is_self":true,"sqlite_ms":{"median":171.26,"p95":179.9},"sqlite_nearest_is_self":true}
+{"n":10000,"d":1536,"k":10,"runs":30,"mem_ms":{"median":14.56,"p95":14.72},"mem_nearest_is_self":true,"sqlite_ms":{"median":49.95,"p95":54.41},"sqlite_nearest_is_self":true}
+{"n":100000,"d":1536,"k":10,"runs":30,"mem_ms":{"median":530.67,"p95":531.63},"mem_nearest_is_self":true}
+```
+
+The SQLite-read p95 matches `bun run` within 5 ms at every size. The in-memory median is higher in the compiled binary at 384 dimensions (13.31 ms against 3.61 ms at 10,000 rows; 131.83 ms against 35.81 ms at 100,000 rows) and equal at 1536 dimensions; the cause is not verified.
+
 ## Not verified
 
-- The same benchmark inside a `bun build --compile` binary.
 - Latency of `sqlite-vector` `vector_full_scan` at the same sizes (no side-by-side comparison).
 - Result parity against `sqlite-vector` on real embeddings, and distance metrics other than cosine.
 - Memory use, concurrent queries, filtered queries (a `WHERE` before scoring), Linux, Windows, x64.
