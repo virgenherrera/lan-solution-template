@@ -12,7 +12,8 @@ Suite file: `apps/api-gateway-e2e/src/gateway.e2e.test.ts`. Runner: `bun test`.
 |---|---|
 | Subject | The compiled binary `dist/api-gateway`, copied into a fresh temp base dir per test. |
 | Environment | `/usr/bin/env -i`: empty, plus only the variables a test passes. |
-| Config | `<base>/config/config.json`, written by the test with a free port from `freePort()` and `db` `{engine: sqlite, file: app.sqlite}`. |
+| Stdin | `pipe`, kept open: the supervisor treats stdin EOF as a shutdown command, so a closed stdin would stop it at once. |
+| Config | `<base>/config/config.json`, written by the test with a free port from `freePort()` and `db` `{engine: sqlite, file: app.sqlite}` and a `supervisor` block with shrunken timings (backoff base 50 ms, grace 5 s); the shipped example keeps the FINDINGS values. |
 | Working directory | An unrelated temp dir, so the cwd is not the base. |
 | Cleanup | `finally` kills the process and removes the temp dirs. |
 | Build | None by hand: the Nx target `api-gateway-e2e:e2e` depends on `api-gateway:compile`, which depends on `web:build`. |
@@ -30,6 +31,7 @@ Reproduce: `pnpm nx show project api-gateway-e2e --json | jq -c '.targets.e2e | 
 | `withGateway(act, env?)` | Starts the binary with a valid config, waits for `/api/health`, runs `act(baseUrl)`, always cleans up. |
 | `startupFailure(config, env?)` | Runs the binary with the given config text (`null` = no file) and returns exit code, stderr and whether `data` and `config` exist. |
 | `makeGatewayBase(db?)` / `runGateway(dir, port, act)` | Prepare a base with a valid config, then start the binary in it; call `runGateway` twice on one base to test a restart. |
+| `withSupervisor(overrides, act, prepare?)` | Starts the supervisor (no arguments) with stdin open and `supervisor` config overrides, collects stdout status lines and stderr, always stops it and its child pids in `finally`. `prepare` may occupy a port. |
 | `makeBase(config)` | Creates the temp base dir with the binary and optional config. |
 | `freePort()` | Asks the OS for a free port. |
 
@@ -59,7 +61,7 @@ Docker is not used by any current test.
 pnpm nx run api-gateway-e2e:e2e --skip-nx-cache
 ```
 
-Observed on 2026-11-28 (macOS arm64, Bun 1.4.5): exit 0, `32 pass`, `0 fail`, `83 expect() calls`. Every test boots the gateway through HTTPS and trusts only the CA the binary generated (`tls: { ca }` on `fetch`); verification is never disabled.
+Observed on 2026-11-28 (macOS arm64, Bun 1.4.5): exit 0, `44 pass`, `0 fail`, `113 expect() calls`. Every test boots the gateway through HTTPS and trusts only the CA the binary generated (`tls: { ca }` on `fetch`); verification is never disabled.
 
 ## Current tests
 
@@ -97,6 +99,18 @@ From the run above:
 30. plain HTTP with an unknown Host answers 400 and never echoes it
 31. POST on plain HTTP answers 405
 32. an httpsPort equal to httpPort exits 78
+33. stdout carries only JSON status lines and the gateway answers as soon as the first running line is read
+34. the supervisor itself never listens: only its child holds the ports
+35. stdin shutdown exits 0, reports stopped, closes the port and ends the child
+36. stdin EOF exits 0, reports stopped, closes the port and ends the child
+37. an invalid stdin line is dropped and the supervisor keeps running
+38. a SIGKILLed child leads to restarting, then running with a new pid, and health answers again
+39. more child failures than maxRestarts end in failed and exit 75
+40. a stable run resets the restart counter
+41. a child that never reports ready is killed at readyTimeoutMs and ends in failed
+42. killing the supervisor with SIGKILL makes the child exit
+43. a config without the supervisor block exits 78 naming the block
+44. an unknown argument exits 2 with a usage line
 
 ## Not verified
 

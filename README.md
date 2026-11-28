@@ -27,6 +27,8 @@ Before `api-gateway:serve`, copy the example (the `config/` directory is git-ign
 mkdir -p apps/api-gateway/config && cp apps/api-gateway/config.example.json apps/api-gateway/config/config.json
 ```
 
+Block `supervisor`: `readyTimeoutMs`, `restartBackoffBaseMs`, `restartWindowMs`, `maxRestarts`, `stableResetMs`, `stopGraceMs` (positive integers, all required; the example carries 30000, 1000, 300000, 5, 60000, 10000).
+
 Block `net`: `bind` (IP literal), `httpPort` and `httpsPort` (integers 1-65535, different). Block `tls`: `{ "extraNames": [] }`, DNS names or IP literals added to the leaf certificate SAN. No defaults. Block `db`: `{ "engine": "sqlite", "file": "<plain file name>" }`; the file lives in `<base>/data/` and a name with a separator is rejected. Unknown keys are rejected.
 
 ## TLS
@@ -39,3 +41,7 @@ At startup the gateway creates `<base>/data`, `<base>/logs` and `<base>/certs` (
 
 - `GET /api/health?db=1` answers `{"status":"ok","db":"ok"}` after a `SELECT 1`.
 - `POST /api/vectors` with `{"id":<integer>,"embedding":[<numbers>]}` stores a vector; `GET /api/vectors/nearest?q=<comma list>&k=<1-100>` returns the k nearest by exact cosine (TypeScript scan, ADR-001).
+
+## Supervisor and sidecar protocol
+
+Started with no arguments, the binary is a supervisor: it prepares config, directories, certificates and database, then runs the gateway as a child (`--service gateway`) and restarts it with backoff (limits in the `supervisor` config block). stdout carries only JSON lines `{"kind":"status","state":"starting|running|restarting|failed|stopped",...}`; logs go to stderr. A stdin line `{"kind":"shutdown"}` or stdin EOF stops it with exit 0; exhausting the restart budget exits 75. Keep stdin open when you run it by hand (a closed stdin stops it at once). `api-gateway:serve` now starts this supervisor; that target was not re-run through Nx: not verified. Details: [docs/architecture/overview.md](docs/architecture/overview.md).

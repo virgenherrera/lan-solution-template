@@ -40,22 +40,35 @@ async function makeBase(config: string | null): Promise<string> {
   return base;
 }
 
+// Shrunken timings keep the restart tests fast; the shipped example carries the FINDINGS 2.2 values.
+const supervisorDefaults = {
+  readyTimeoutMs: 30000,
+  restartBackoffBaseMs: 50,
+  restartWindowMs: 300000,
+  maxRestarts: 5,
+  stableResetMs: 60000,
+  stopGraceMs: 5000,
+};
+
 const netConfig = (
   port: number,
   extra: Record<string, unknown> = {},
   db: Record<string, unknown> = { engine: 'sqlite', file: 'app.sqlite' },
   tls: Record<string, unknown> = { extraNames: [] },
+  supervisor: Record<string, unknown> = {},
 ) =>
   JSON.stringify({
     net: { bind: '127.0.0.1', httpPort: port, httpsPort: port + 1, ...extra },
     tls,
     db,
+    supervisor: { ...supervisorDefaults, ...supervisor },
   });
 
 // Fresh base with the binary and a valid config on two free ports.
 async function makeGatewayBase(
   db?: Record<string, unknown>,
   tls?: Record<string, unknown>,
+  supervisor?: Record<string, unknown>,
 ) {
   const dir = await makeBase(null);
   const port = await freePort();
@@ -63,7 +76,7 @@ async function makeGatewayBase(
   await mkdir(join(dir, 'config'));
   await writeFile(
     join(dir, 'config', 'config.json'),
-    netConfig(port, { httpsPort }, db, tls),
+    netConfig(port, { httpsPort }, db, tls, supervisor),
   );
   return { dir, port, httpsPort };
 }
@@ -90,7 +103,7 @@ async function runGateway<T>(
   const cwd = await mkdtemp(join(tmpdir(), 'gateway-e2e-cwd-'));
   const child = Bun.spawn(
     ['/usr/bin/env', '-i', ...env, join(dir, 'api-gateway')],
-    { cwd, stdout: 'ignore', stderr: 'ignore' },
+    { cwd, stdin: 'pipe', stdout: 'ignore', stderr: 'ignore' },
   );
   const { net } = JSON.parse(
     await Bun.file(join(dir, 'config', 'config.json')).text(),
@@ -629,4 +642,260 @@ test('an httpsPort equal to httpPort exits 78', async () => {
   );
   expect(code).toBe(78);
   expect(stderr).toContain('net.httpsPort');
+});
+
+// ---- Supervisor and sidecar protocol ----
+
+type Status = { kind: string; state: string; childPid?: number; restarts?: number };
+
+const alive = (pid: number) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+async function until(check: () => boolean, ms = 15000): Promise<boolean> {
+  for (let waited = 0; waited < ms; waited += 25) {
+    if (check()) return true;
+    await Bun.sleep(25);
+  }
+  return check();
+}
+
+// Starts the supervisor (no args) with stdin open, collects stdout lines and stderr, always stops it in `finally`.
+async function withSupervisor<T>(
+  supervisor: Record<string, unknown>,
+  act: (sup: {
+    dir: string;
+    port: number;
+    httpsPort: number;
+    proc: ReturnType<typeof Bun.spawn>;
+    lines: string[];
+    statuses: () => Status[];
+    stderr: () => string;
+    childPids: () => number[];
+  }) => Promise<T>,
+  prepare: (ctx: { dir: string; port: number; httpsPort: number }) => Promise<void | (() => void)> = async () => {},
+): Promise<T> {
+  const { dir, port, httpsPort } = await makeGatewayBase(undefined, undefined, supervisor);
+  const cleanup = await prepare({ dir, port, httpsPort });
+  const cwd = await mkdtemp(join(tmpdir(), 'gateway-e2e-cwd-'));
+  const proc = Bun.spawn(['/usr/bin/env', '-i', join(dir, 'api-gateway')], {
+    cwd,
+    stdin: 'pipe',
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
+  const lines: string[] = [];
+  let err = '';
+  const pump = async (stream: ReadableStream<Uint8Array>, onText: (text: string) => void) => {
+    const decoder = new TextDecoder();
+    for await (const chunk of stream) onText(decoder.decode(chunk, { stream: true }));
+  };
+  let pending = '';
+  void pump(proc.stdout as ReadableStream<Uint8Array>, (text) => {
+    pending += text;
+    const parts = pending.split('\n');
+    pending = parts.pop() ?? '';
+    lines.push(...parts);
+  });
+  void pump(proc.stderr as ReadableStream<Uint8Array>, (text) => {
+    err += text;
+  });
+  const statuses = () => lines.map((l) => JSON.parse(l) as Status);
+  const childPids = () => [...new Set(statuses().flatMap((s) => (s.childPid === undefined ? [] : [s.childPid])))];
+  try {
+    return await act({ dir, port, httpsPort, proc, lines, statuses, stderr: () => err, childPids });
+  } finally {
+    trustedCa.delete(`https://127.0.0.1:${httpsPort}`);
+    proc.kill();
+    if (!(await Promise.race([proc.exited.then(() => true), Bun.sleep(8000).then(() => false)]))) proc.kill('SIGKILL');
+    await proc.exited;
+    for (const pid of childPids()) {
+      try {
+        process.kill(-pid, 'SIGKILL');
+      } catch {
+        // Already gone.
+      }
+    }
+    if (typeof cleanup === 'function') cleanup();
+    await rm(cwd, { recursive: true, force: true });
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+const runningCount = (statuses: () => Status[]) => statuses().filter((s) => s.state === 'running').length;
+const lastRunningPid = (statuses: () => Status[]) => statuses().filter((s) => s.state === 'running').at(-1)!.childPid!;
+
+async function trust(dir: string, httpsPort: number) {
+  trustedCa.set(`https://127.0.0.1:${httpsPort}`, await Bun.file(caPath(dir)).text());
+}
+
+test('stdout carries only JSON status lines and the gateway answers as soon as the first running line is read', async () => {
+  const outcome = await withSupervisor({}, async ({ dir, httpsPort, lines, statuses }) => {
+    const seen = await until(() => runningCount(statuses) >= 1);
+    await trust(dir, httpsPort);
+    const res = await tfetch(`https://127.0.0.1:${httpsPort}/api/health`);
+    return { seen, res, lines: [...lines], statuses: statuses() };
+  });
+  expect(outcome.seen).toBe(true);
+  expect(outcome.res.status).toBe(200);
+  expect(outcome.lines.every((l) => (JSON.parse(l) as Status).kind === 'status')).toBe(true);
+  expect(outcome.statuses.map((s) => s.state)).toEqual(['starting', 'running']);
+  expect(Number.isInteger(outcome.statuses[1]!.childPid)).toBe(true);
+});
+
+test('the supervisor itself never listens: only its child holds the ports', async () => {
+  const holders = await withSupervisor({}, async ({ proc, statuses }) => {
+    await until(() => runningCount(statuses) >= 1);
+    const lsof = Bun.spawnSync(['/usr/sbin/lsof', '-nP', '-a', '-iTCP', '-sTCP:LISTEN', '-p', `${proc.pid},${lastRunningPid(statuses)}`, '-Fp']);
+    return new TextDecoder().decode(lsof.stdout).split('\n').filter((l) => l.startsWith('p'));
+  });
+  expect(holders).toHaveLength(1);
+});
+
+test('stdin shutdown exits 0, reports stopped, closes the port and ends the child', async () => {
+  const outcome = await withSupervisor({}, async ({ proc, port, statuses }) => {
+    await until(() => runningCount(statuses) >= 1);
+    const childPid = lastRunningPid(statuses);
+    (proc.stdin as { write(s: string): number; flush(): unknown }).write('{"kind":"shutdown"}\n');
+    (proc.stdin as { flush(): unknown }).flush();
+    const code = await proc.exited;
+    const open = await fetch(`http://127.0.0.1:${port}/`, { redirect: 'manual' }).then(() => true, () => false);
+    return { code, open, childAlive: alive(childPid), last: statuses().at(-1)!.state };
+  });
+  expect(outcome).toEqual({ code: 0, open: false, childAlive: false, last: 'stopped' });
+});
+
+test('stdin EOF exits 0, reports stopped, closes the port and ends the child', async () => {
+  const outcome = await withSupervisor({}, async ({ proc, port, statuses }) => {
+    await until(() => runningCount(statuses) >= 1);
+    const childPid = lastRunningPid(statuses);
+    await (proc.stdin as { end(): unknown }).end();
+    const code = await proc.exited;
+    const open = await fetch(`http://127.0.0.1:${port}/`, { redirect: 'manual' }).then(() => true, () => false);
+    return { code, open, childAlive: alive(childPid), last: statuses().at(-1)!.state };
+  });
+  expect(outcome).toEqual({ code: 0, open: false, childAlive: false, last: 'stopped' });
+});
+
+test('an invalid stdin line is dropped and the supervisor keeps running', async () => {
+  const outcome = await withSupervisor({}, async ({ proc, statuses, stderr }) => {
+    await until(() => runningCount(statuses) >= 1);
+    (proc.stdin as { write(s: string): number }).write('not json\n');
+    (proc.stdin as { flush(): unknown }).flush();
+    await until(() => stderr().includes('invalid line dropped'));
+    return { exited: proc.exitCode, stderr: stderr(), states: statuses().map((s) => s.state) };
+  });
+  expect(outcome.exited).toBeNull();
+  expect(outcome.stderr).toContain('stdin: invalid line dropped');
+  expect(outcome.states).toEqual(['starting', 'running']);
+});
+
+test('a SIGKILLed child leads to restarting, then running with a new pid, and health answers again', async () => {
+  const outcome = await withSupervisor({}, async ({ dir, httpsPort, statuses }) => {
+    await until(() => runningCount(statuses) >= 1);
+    const first = lastRunningPid(statuses);
+    process.kill(first, 'SIGKILL');
+    const again = await until(() => runningCount(statuses) >= 2);
+    await trust(dir, httpsPort);
+    const res = await tfetch(`https://127.0.0.1:${httpsPort}/api/health`);
+    return { again, first, second: lastRunningPid(statuses), states: statuses().map((s) => s.state), status: res.status };
+  });
+  expect(outcome.again).toBe(true);
+  expect(outcome.states).toEqual(['starting', 'running', 'restarting', 'running']);
+  expect(outcome.second).not.toBe(outcome.first);
+  expect(outcome.status).toBe(200);
+});
+
+test('more child failures than maxRestarts end in failed and exit 75', async () => {
+  const outcome = await withSupervisor({ maxRestarts: 2 }, async ({ proc, statuses }) => {
+    for (let kill = 1; kill <= 3; kill += 1) {
+      await until(() => runningCount(statuses) >= kill);
+      process.kill(lastRunningPid(statuses), 'SIGKILL');
+    }
+    const code = await proc.exited;
+    const pids = [...new Set(statuses().flatMap((s) => (s.childPid === undefined ? [] : [s.childPid])))];
+    return { code, states: statuses().map((s) => s.state), anyAlive: pids.some(alive) };
+  });
+  expect(outcome.code).toBe(75);
+  expect(outcome.states).toEqual(['starting', 'running', 'restarting', 'running', 'restarting', 'running', 'failed']);
+  expect(outcome.anyAlive).toBe(false);
+});
+
+test('a stable run resets the restart counter', async () => {
+  const outcome = await withSupervisor({ maxRestarts: 1, stableResetMs: 300 }, async ({ proc, statuses }) => {
+    for (let kill = 1; kill <= 3; kill += 1) {
+      await until(() => runningCount(statuses) >= kill);
+      await Bun.sleep(600);
+      process.kill(lastRunningPid(statuses), 'SIGKILL');
+    }
+    await until(() => runningCount(statuses) >= 4);
+    return { exited: proc.exitCode, states: statuses().map((s) => s.state) };
+  });
+  expect(outcome.exited).toBeNull();
+  expect(outcome.states).not.toContain('failed');
+  expect(outcome.states.filter((s) => s === 'running')).toHaveLength(4);
+});
+
+test('a child that never reports ready is killed at readyTimeoutMs and ends in failed', async () => {
+  const outcome = await withSupervisor(
+    { readyTimeoutMs: 50, maxRestarts: 1 },
+    async ({ proc, statuses, stderr }) => {
+      const code = await proc.exited;
+      return { code, states: statuses().map((s) => s.state), stderr: stderr() };
+    },
+    async ({ httpsPort }) => {
+      const blocker = Bun.listen({ hostname: '127.0.0.1', port: httpsPort, socket: { data() {} } });
+      return () => blocker.stop(true);
+    },
+  );
+  expect(outcome.code).toBe(75);
+  expect(outcome.states).toEqual(['starting', 'restarting', 'failed']);
+  expect(outcome.stderr).toContain('ready timeout after 50 ms');
+});
+
+test('killing the supervisor with SIGKILL makes the child exit', async () => {
+  const outcome = await withSupervisor({}, async ({ proc, statuses }) => {
+    await until(() => runningCount(statuses) >= 1);
+    const childPid = lastRunningPid(statuses);
+    const before = alive(childPid);
+    process.kill(proc.pid, 'SIGKILL');
+    await proc.exited;
+    const gone = await until(() => !alive(childPid), 8000);
+    return { before, gone };
+  });
+  expect(outcome).toEqual({ before: true, gone: true });
+});
+
+test('a config without the supervisor block exits 78 naming the block', async () => {
+  const port = await freePort();
+  const withoutBlock = JSON.stringify({
+    net: { bind: '127.0.0.1', httpPort: port, httpsPort: port + 1 },
+    tls: { extraNames: [] },
+    db: { engine: 'sqlite', file: 'app.sqlite' },
+  });
+  const { code, stderr } = await startupFailure(withoutBlock);
+  expect(code).toBe(78);
+  expect(stderr).toContain('supervisor');
+});
+
+test('an unknown argument exits 2 with a usage line', async () => {
+  const dir = await makeBase(null);
+  try {
+    const child = Bun.spawn(['/usr/bin/env', '-i', join(dir, 'api-gateway'), '--bogus'], {
+      cwd: dir,
+      stdout: 'pipe',
+      stderr: 'pipe',
+    });
+    const code = await child.exited;
+    expect(code).toBe(2);
+    expect(await new Response(child.stderr).text()).toStartWith('usage: ');
+    expect(await new Response(child.stdout).text()).toBe('');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });

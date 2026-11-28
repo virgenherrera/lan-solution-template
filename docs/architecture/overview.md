@@ -77,7 +77,7 @@ Reproduce: `pnpm nx run api-gateway-e2e:e2e --skip-nx-cache`, excerpt:
 ```
 ✓ GET /api/health answers 200 with JSON status ok
 ✓ GET / serves the Angular index
- 32 pass
+ 44 pass
  0 fail
 ```
 
@@ -90,6 +90,7 @@ Source: `apps/api-gateway/src/config/{app-config,load-config,base-dir}.ts`, `app
 | The file is `<base>/config/config.json`, read once at startup, never created by the app. | `load-config.ts`; test: missing config exits 78, names the path on stderr and never listens |
 | Schema: `net.bind` (IPv4 or IPv6 literal), `net.httpPort` and `net.httpsPort` (integers 1-65535, different), `tls.extraNames` (array of DNS names or IP literals, may be empty). No defaults; unknown keys are rejected. | `app-config.ts`; tests: a config with an unknown key exits 78, an httpPort out of range exits 78, an httpsPort equal to httpPort exits 78 |
 | Block `db`: `{"engine":"sqlite","file":"<plain file name>"}` (discriminated on `engine`); a name with a separator is rejected. | `app-config.ts`; test: a db.file with a separator exits 78 and creates no data dir |
+| Block `supervisor`: `readyTimeoutMs`, `restartBackoffBaseMs`, `restartWindowMs`, `maxRestarts`, `stableResetMs`, `stopGraceMs`; all required, no defaults, unknown keys rejected. | `app-config.ts`; test: a config without the supervisor block exits 78 naming the block |
 | Any read, JSON or schema failure prints one line `config: <path>: <reason>` on stderr and exits 78. | tests above |
 | The environment is not read: `PORT` is ignored. | test: a PORT env different from the config is ignored |
 
@@ -101,7 +102,7 @@ config: /private/var/folders/.../config/config.json: cannot read file (ENOENT)
 exit 78
 ```
 
-Example file (`apps/api-gateway/config.example.json`): `{"net":{"bind":"127.0.0.1","httpPort":3000,"httpsPort":3443},"tls":{"extraNames":[]},"db":{"engine":"sqlite","file":"app.sqlite"}}` (formatted over several lines in the file).
+Example file (`apps/api-gateway/config.example.json`): `{"net":{"bind":"127.0.0.1","httpPort":3000,"httpsPort":3443},"tls":{"extraNames":[]},"db":{"engine":"sqlite","file":"app.sqlite"},"supervisor":{"readyTimeoutMs":30000,"restartBackoffBaseMs":1000,"restartWindowMs":300000,"maxRestarts":5,"stableResetMs":60000,"stopGraceMs":10000}}` (formatted over several lines in the file; the supervisor values are the FINDINGS 2.2 numbers).
 
 ## TLS and HTTPS gateway
 
@@ -124,6 +125,21 @@ Source: `apps/api-gateway/src/db/*`, `src/vectors/vectors.controller.ts`.
 - Migrations: raw `.sql` files imported as text, so the bundler embeds them in the binary. The manifest (`src/db/migrations/manifest.ts`) holds a sha256 per file. History table `schema_migrations(version,name,checksum,applied_at,runtime_version,duration_ms)`; one transaction per migration; a changed applied file aborts startup. Tests: a second boot applies no migration again; a tampered migration checksum exits 70 with a db line and never listens.
 - Schema gate: `src/db/schema-gate.ts` compares a shipped descriptor with `introspect()` (missing table or column, or a type, nullable or pk difference, fails; extras are tolerated). No test tampers with the schema: not verified by a test.
 - Boot order: config, dirs, adapter, migrations, schema gate, `app_meta` upsert of `runtime_version`, then listen. A failure closes the DB, prints one line `db: <reason>` and exits 70.
+
+## Supervisor and sidecar protocol
+
+Source: `apps/api-gateway/src/main.ts`, `src/supervisor/{supervisor,restart-policy}.ts`. One binary, role by argv: no arguments = supervisor, `--service gateway` = the HTTPS gateway child, `--generate-certs` = certificate generator; anything else prints `usage: ...` on stderr and exits 2 (test: an unknown argument exits 2 with a usage line).
+
+- Supervisor boot: config, dirs, database (migrations, schema gate; then closed), certificates, then it spawns the child. The supervisor opens no listener (test: the supervisor itself never listens: only its child holds the ports).
+- Child spawn: `spawn(process.execPath, [...(compiled ? [] : [Bun.main]), '--service', 'gateway'], { shell: false, stdio: ['ignore','ignore','inherit','ipc'], serialization: 'advanced', detached: true })` (ADR-001 R8, G3). Reproduced by hand under `bun run`: the supervisor printed `starting`, `running`, and `stopped` on stdin EOF.
+- The child re-reads the config, opens the database and certificates, listens (HTTPS, then the HTTP redirect), then sends `{kind:'ready'}` over IPC. It exits on IPC `{kind:'shutdown'}` or on IPC `disconnect`.
+- Ready timeout: `readyTimeoutMs`; on expiry the supervisor kills the child's process group and counts a failure (test: a child that never reports ready is killed at readyTimeoutMs and ends in failed).
+- Restart policy (`restart-policy.ts`): delay = min(`restartBackoffBaseMs` * 2^n, 30000) ms with 20 % jitter, n = restarts inside `restartWindowMs`; more than `maxRestarts` inside the window ends in `failed` and exit 75; a run of `stableResetMs` clears the counter. The 30000 cap and the 20 % jitter are constants in that module; everything else comes from the `supervisor` config block. Tests: a SIGKILLed child leads to restarting, then running with a new pid, and health answers again; more child failures than maxRestarts end in failed and exit 75; a stable run resets the restart counter.
+- Stop: IPC `{kind:'shutdown'}`, then after `stopGraceMs` `process.kill(-pid, 'SIGKILL')` on the child's process group. The grace-expiry path (a child that ignores shutdown) has no test: not verified by a test. SIGTERM, SIGINT and SIGHUP on the supervisor also stop it gracefully (the suite uses SIGTERM to end every supervisor).
+- Sidecar protocol: stdout carries only JSON lines `{"kind":"status","state":"starting|running|restarting|failed|stopped", ...}` (`childPid` on `starting` and `running`, `restarts` on `running`, `restarting` and `failed`; `delayMs` and `reason` on `restarting`). Logs go to stderr. Stdin line `{"kind":"shutdown"}` or stdin EOF stops the supervisor with exit 0 after a `stopped` line; an invalid or unknown stdin line is logged and dropped. Tests: stdout carries only JSON status lines and the gateway answers as soon as the first running line is read; stdin shutdown exits 0, reports stopped, closes the port and ends the child; stdin EOF exits 0, reports stopped, closes the port and ends the child; an invalid stdin line is dropped and the supervisor keeps running.
+- Supervisor death: the child sees IPC `disconnect` and exits (test: killing the supervisor with SIGKILL makes the child exit).
+- Gotcha: a supervisor started with stdin closed or `/dev/null` sees EOF at once and stops with exit 0. Every test that boots the binary keeps stdin open. `pnpm nx run api-gateway:serve` (continuous target) was not re-run after this change: not verified.
+- Not verified: Linux and Windows, `--minify`, a child that ignores IPC shutdown, the Tauri host side.
 
 ## Base dir rule
 

@@ -9,8 +9,6 @@ Features that [FINDINGS.md](../FINDINGS.md) describes and the current tree does 
 | `trust-ca` command (the app only prints the macOS trust command; Windows and Linux steps do not exist) | 2.7 | not built | `tools/spikes/g4-pg-crypto` |
 | Database adapter for PostgreSQL (`pgvector`); the port and the SQLite adapter exist | 2.5 | not built | `tools/spikes/g4-pg-crypto` (G4.3: `pg` against pgvector) |
 | Vector search on PostgreSQL (`pgvector`); the exact TypeScript cosine scan on SQLite exists | 2.5 | not built | `tools/spikes/g5-ts-cosine` |
-| Supervisor and self-spawn (`--service <id>`, IPC, restart policy, process groups) | 2.1, 2.2 | not built | `tools/spikes/g3-spawn-ipc` |
-| Sidecar protocol (status JSON on stdout, shutdown on stdin) | 2.3 | not built | `tools/spikes/g3-spawn-ipc` (G3.4) |
 | Tauri desktop shell | 2.8 | not built | none |
 | Installers (macOS `.pkg`, trust package) | 2.8 | not built | none |
 | PWA: service worker, ngsw rules | 2.6 | not built | none |
