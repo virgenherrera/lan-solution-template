@@ -52,7 +52,9 @@ Each rule comes from a spike result.
 
 ## When to revisit decision 2
 
-Revisit if a consumer needs more than about 100,000 vectors per SQLite database, or a query p95 below what G5 measured at its size. The fallback is the G1 route (a shipped `libsqlite3` plus `sqlite-vector`), added behind the same interface. The fallback is macOS-only according to the Bun documentation; `loadExtension` on Linux and Windows under Bun 1.4.5 is not verified.
+Decision 2 holds only while the evidence supports it. Revisit if a consumer needs more than about 100,000 vectors per SQLite database, a query p95 below what G5 measured at its size, or if any item under "Not verified" for the TypeScript scan fails when measured.
+
+Rule set by the human on 2026-11-28: if vector search on SQLite turns out not to be viable under Bun, record the failing evidence in a new ADR and return to Node SEA, whose `node:sqlite` has `loadExtension` built in. Shipping a `libsqlite3` with the Bun binary (the G1 route) is not the fallback; it stays a rejected option.
 
 ## Not verified
 
