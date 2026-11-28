@@ -1,0 +1,60 @@
+{
+  "name": "@lan-solution-template/web",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "ng": "ng"
+  },
+  "nx": {
+    "name": "web",
+    "targets": {
+      "serve": {
+        "executor": "nx:run-commands",
+        "continuous": true,
+        "dependsOn": [],
+        "options": {
+          "command": "ng serve --proxy-config proxy.conf.json",
+          "cwd": "{projectRoot}"
+        }
+      },
+      "build": {
+        "executor": "nx:run-commands",
+        "cache": true,
+        "outputs": [
+          "{projectRoot}/dist/web/browser"
+        ],
+        "options": {
+          "command": "ng build",
+          "cwd": "{projectRoot}"
+        }
+      },
+      "typecheck": {
+        "executor": "nx:run-commands",
+        "cache": true,
+        "dependsOn": [],
+        "outputs": [],
+        "options": {
+          "command": "ngc --noEmit -p tsconfig.app.json",
+          "cwd": "{projectRoot}"
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "@angular/common": "catalog:",
+    "@angular/compiler": "catalog:",
+    "@angular/core": "catalog:",
+    "@angular/forms": "catalog:",
+    "@angular/platform-browser": "catalog:",
+    "@angular/router": "catalog:",
+    "rxjs": "catalog:",
+    "tslib": "catalog:"
+  },
+  "devDependencies": {
+    "@angular/build": "catalog:",
+    "@angular/cli": "catalog:",
+    "@angular/compiler-cli": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:"
+  }
+}

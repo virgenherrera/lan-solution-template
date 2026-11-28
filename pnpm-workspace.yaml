@@ -8,9 +8,22 @@ savePrefix: ''
 minimumReleaseAge: 1440
 strictDepBuilds: true
 allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false
   nx: true
 catalogMode: strict
 catalog:
+  '@angular/build': 22.3.0
+  '@angular/cli': 22.3.0
+  '@angular/common': 22.3.0
+  '@angular/compiler': 22.3.0
+  '@angular/compiler-cli': 22.3.0
+  '@angular/core': 22.3.0
+  '@angular/forms': 22.3.0
+  '@angular/platform-browser': 22.3.0
+  '@angular/router': 22.3.0
   '@nestjs/cli': 12.0.15
   '@nestjs/common': 12.6.3
   '@nestjs/core': 12.6.3
@@ -19,6 +32,7 @@ catalog:
   '@nestjs/schematics': 12.0.17
   '@nx/js': 24.0.7
   '@swc/helpers': 0.5.24
+  '@types/bun': 1.4.5
   '@types/express': 5.0.6
   '@types/node': 24.19.4
   nx: 24.0.7
