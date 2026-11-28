@@ -59,7 +59,7 @@ Docker is not used by any current test.
 pnpm nx run api-gateway-e2e:e2e --skip-nx-cache
 ```
 
-Observed on 2026-11-28 (macOS arm64, Bun 1.4.5): exit 0, `20 pass`, `0 fail`, `51 expect() calls`.
+Observed on 2026-11-28 (macOS arm64, Bun 1.4.5): exit 0, `32 pass`, `0 fail`, `83 expect() calls`. Every test boots the gateway through HTTPS and trusts only the CA the binary generated (`tls: { ca }` on `fetch`); verification is never disabled.
 
 ## Current tests
 
@@ -85,8 +85,22 @@ From the run above:
 18. nearest ranks by cosine without assuming unit length
 19. a rejected insert answers 400 and leaves stored data unchanged
 20. nearest answers 400 on bad query input
+21. --generate-certs prints the CA fingerprint and path as one JSON line and exits 0 without a listener or database
+22. --generate-certs writes the files with private keys 0600 and the directory 0700
+23. a second --generate-certs leaves the CA certificate byte-identical
+24. a changed extraNames reissues the leaf and keeps the CA
+25. extraNames appear in the leaf SAN
+26. HTTPS /api/health answers 200 verified against the generated CA
+27. HTTPS without the CA is refused
+28. the served leaf is issued and signed by the generated CA
+29. plain HTTP with an allowed Host answers 308 to the exact HTTPS location
+30. plain HTTP with an unknown Host answers 400 and never echoes it
+31. POST on plain HTTP answers 405
+32. an httpsPort equal to httpPort exits 78
 
 ## Not verified
 
 - The suite on any platform other than macOS arm64.
+- Leaf reissue on expiry (30 days) and on a key mismatch: no test.
+- Trusting the CA in the macOS keychain: the app only prints the command; it was never run.
 - The suite against a binary that was not built on the same machine.

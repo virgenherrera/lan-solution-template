@@ -1,4 +1,5 @@
 import { Database } from 'bun:sqlite';
+import { X509Certificate, createHash } from 'node:crypto';
 import { expect, test } from 'bun:test';
 import {
   chmod,
@@ -43,22 +44,43 @@ const netConfig = (
   port: number,
   extra: Record<string, unknown> = {},
   db: Record<string, unknown> = { engine: 'sqlite', file: 'app.sqlite' },
+  tls: Record<string, unknown> = { extraNames: [] },
 ) =>
   JSON.stringify({
-    net: { bind: '127.0.0.1', httpPort: port, ...extra },
+    net: { bind: '127.0.0.1', httpPort: port, httpsPort: port + 1, ...extra },
+    tls,
     db,
   });
 
-// Fresh base with the binary and a valid config on a free port.
-async function makeGatewayBase(db?: Record<string, unknown>) {
+// Fresh base with the binary and a valid config on two free ports.
+async function makeGatewayBase(
+  db?: Record<string, unknown>,
+  tls?: Record<string, unknown>,
+) {
   const dir = await makeBase(null);
   const port = await freePort();
+  const httpsPort = await freePort();
   await mkdir(join(dir, 'config'));
-  await writeFile(join(dir, 'config', 'config.json'), netConfig(port, {}, db));
-  return { dir, port };
+  await writeFile(
+    join(dir, 'config', 'config.json'),
+    netConfig(port, { httpsPort }, db, tls),
+  );
+  return { dir, port, httpsPort };
 }
 
-// Starts the binary in `dir` from an unrelated cwd with a minimal environment, runs `act`, stops it (no cleanup of `dir`).
+// Origins whose generated CA is trusted: fetch verifies against that CA only, verification is never disabled.
+const trustedCa = new Map<string, string>();
+function tfetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const ca = trustedCa.get(new URL(url).origin);
+  return fetch(url, ca === undefined ? init : ({ ...init, tls: { ca } } as RequestInit));
+}
+
+const caPath = (dir: string) => join(dir, 'certs', ['ca', 'crt'].join('.'));
+const leafPath = (dir: string) => join(dir, 'certs', ['leaf', 'crt'].join('.'));
+const keyPaths = (dir: string) =>
+  ['ca', 'leaf'].map((n) => join(dir, 'certs', `${n}.${'key'}`));
+
+// Starts the binary in `dir` from an unrelated cwd with a minimal environment, runs `act` with the HTTPS base URL, stops it (no cleanup of `dir`).
 async function runGateway<T>(
   dir: string,
   port: number,
@@ -70,20 +92,28 @@ async function runGateway<T>(
     ['/usr/bin/env', '-i', ...env, join(dir, 'api-gateway')],
     { cwd, stdout: 'ignore', stderr: 'ignore' },
   );
-  const base = `http://127.0.0.1:${port}`;
+  const { net } = JSON.parse(
+    await Bun.file(join(dir, 'config', 'config.json')).text(),
+  ) as { net: { httpsPort: number } };
+  const base = `https://127.0.0.1:${net.httpsPort}`;
   try {
+    // The redirect listener starts after the HTTPS one, so any answer on the plain port means both are up.
     for (let attempt = 0; attempt < 100; attempt += 1) {
       if (child.exitCode !== null)
         throw new Error(`gateway exited early with code ${child.exitCode}`);
-      const ready = await fetch(`${base}/api/health`).then(
+      const ready = await fetch(`http://127.0.0.1:${port}/`, {
+        redirect: 'manual',
+      }).then(
         () => true,
         () => false,
       );
       if (ready) break;
       await Bun.sleep(100);
     }
+    trustedCa.set(base, await Bun.file(caPath(dir)).text());
     return await act(base);
   } finally {
+    trustedCa.delete(base);
     child.kill();
     await child.exited;
     await rm(cwd, { recursive: true, force: true });
@@ -127,14 +157,14 @@ async function startupFailure(config: string | null, env: string[] = []) {
 }
 
 test('GET /api/health answers 200 with JSON status ok', async () => {
-  const res = await withGateway((base) => fetch(`${base}/api/health`));
+  const res = await withGateway((base) => tfetch(`${base}/api/health`));
   expect(res.status).toBe(200);
   expect(res.headers.get('content-type')).toContain('application/json');
   expect(await res.json()).toEqual({ status: 'ok' });
 });
 
 test('GET / serves the Angular index', async () => {
-  const res = await withGateway((base) => fetch(`${base}/`));
+  const res = await withGateway((base) => tfetch(`${base}/`));
   const html = await res.text();
   expect(res.status).toBe(200);
   expect(res.headers.get('content-type')).toContain('text/html');
@@ -143,10 +173,10 @@ test('GET / serves the Angular index', async () => {
 
 test('a hashed JS asset named by the index is served as JavaScript', async () => {
   const res = await withGateway(async (base) => {
-    const html = await (await fetch(`${base}/`)).text();
+    const html = await (await tfetch(`${base}/`)).text();
     const src = /src="(main-[A-Za-z0-9]+\.js)"/.exec(html)?.[1];
     expect(src).toBeDefined();
-    return fetch(`${base}/${src}`);
+    return tfetch(`${base}/${src}`);
   });
   expect(res.status).toBe(200);
   expect(res.headers.get('content-type')).toContain('text/javascript');
@@ -155,7 +185,7 @@ test('a hashed JS asset named by the index is served as JavaScript', async () =>
 
 test('a missing asset answers 404', async () => {
   const res = await withGateway((base) =>
-    fetch(`${base}/missing.js`, { headers: { Accept: 'text/html' } }),
+    tfetch(`${base}/missing.js`, { headers: { Accept: 'text/html' } }),
   );
   expect(res.status).toBe(404);
   expect(res.headers.get('content-type')).not.toContain('text/html');
@@ -163,7 +193,7 @@ test('a missing asset answers 404', async () => {
 
 test('an unknown route with Accept text/html falls back to the index', async () => {
   const res = await withGateway((base) =>
-    fetch(`${base}/some/route`, { headers: { Accept: 'text/html' } }),
+    tfetch(`${base}/some/route`, { headers: { Accept: 'text/html' } }),
   );
   expect(res.status).toBe(200);
   expect(await res.text()).toContain('<app-root>');
@@ -171,7 +201,7 @@ test('an unknown route with Accept text/html falls back to the index', async () 
 
 test('GET /api/nope answers the Nest JSON 404', async () => {
   const res = await withGateway((base) =>
-    fetch(`${base}/api/nope`, { headers: { Accept: 'text/html' } }),
+    tfetch(`${base}/api/nope`, { headers: { Accept: 'text/html' } }),
   );
   expect(res.status).toBe(404);
   expect(res.headers.get('content-type')).toContain('application/json');
@@ -210,7 +240,7 @@ test('an httpPort out of range exits 78', async () => {
 test('a PORT env different from the config is ignored', async () => {
   const other = await freePort();
   const res = await withGateway(
-    (base) => fetch(`${base}/api/health`),
+    (base) => tfetch(`${base}/api/health`),
     [`PORT=${other}`],
   );
   const otherOpen = await fetch(`http://127.0.0.1:${other}/api/health`).then(
@@ -224,7 +254,7 @@ test('a PORT env different from the config is ignored', async () => {
 // ---- Persistence (SQLite) ----
 
 const post = (base: string, body: unknown) =>
-  fetch(`${base}/api/vectors`, {
+  tfetch(`${base}/api/vectors`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
@@ -313,7 +343,7 @@ test('a db.file with a separator exits 78 and creates no data dir', async () => 
 });
 
 test('GET /api/health?db=1 answers ok for the database', async () => {
-  const res = await withGateway((base) => fetch(`${base}/api/health?db=1`));
+  const res = await withGateway((base) => tfetch(`${base}/api/health?db=1`));
   expect(res.status).toBe(200);
   expect(await res.json()).toEqual({ status: 'ok', db: 'ok' });
 });
@@ -327,7 +357,7 @@ test('a vector inserted persists across a restart and is found nearest', async (
       return [a.status, b.status];
     });
     const res = await runGateway(dir, port, (base) =>
-      fetch(`${base}/api/vectors/nearest?q=0.9,0.1,0&k=2`),
+      tfetch(`${base}/api/vectors/nearest?q=0.9,0.1,0&k=2`),
     );
     const body = (await res.json()) as { results: { id: number; score: number }[] };
     expect(inserted).toEqual([201, 201]);
@@ -343,7 +373,7 @@ test('nearest ranks by cosine without assuming unit length', async () => {
   const res = await withGateway(async (base) => {
     await post(base, { id: 1, embedding: [100, 0] });
     await post(base, { id: 2, embedding: [1, 1] });
-    return fetch(`${base}/api/vectors/nearest?q=0.1,0.1&k=1`);
+    return tfetch(`${base}/api/vectors/nearest?q=0.1,0.1&k=1`);
   });
   const body = (await res.json()) as { results: { id: number; score: number }[] };
   expect(body.results.map((r) => r.id)).toEqual([2]);
@@ -388,7 +418,215 @@ test('nearest answers 400 on bad query input', async () => {
       'nearest?q=1,2&k=1',
       'nearest?q=0,0,0&k=1',
     ];
-    return Promise.all(urls.map(async (u) => (await fetch(`${base}/api/vectors/${u}`)).status));
+    return Promise.all(urls.map(async (u) => (await tfetch(`${base}/api/vectors/${u}`)).status));
   });
   expect(statuses).toEqual([400, 400, 400, 400, 400, 400, 400, 400]);
+});
+
+// ---- TLS and HTTPS gateway ----
+
+// Runs `api-gateway --generate-certs` in `dir` with a minimal environment.
+async function generateCerts(dir: string) {
+  const child = Bun.spawn(
+    ['/usr/bin/env', '-i', join(dir, 'api-gateway'), '--generate-certs'],
+    { cwd: dir, stdout: 'pipe', stderr: 'pipe' },
+  );
+  const code = await child.exited;
+  return {
+    code,
+    stdout: await new Response(child.stdout).text(),
+    stderr: await new Response(child.stderr).text(),
+  };
+}
+
+const mode = async (path: string) => (await stat(path)).mode & 0o777;
+const exists = (path: string) => stat(path).then(() => true, () => false);
+
+test('--generate-certs prints the CA fingerprint and path as one JSON line and exits 0 without a listener or database', async () => {
+  const { dir, port, httpsPort } = await makeGatewayBase();
+  try {
+    const run = await generateCerts(dir);
+    const line = JSON.parse(run.stdout) as { caSha256: string; caCertPath: string };
+    const expected = createHash('sha256')
+      .update(new X509Certificate(await Bun.file(caPath(dir)).text()).raw)
+      .digest('hex');
+    const listening = await Promise.all(
+      [port, httpsPort].map((p) =>
+        fetch(`http://127.0.0.1:${p}/`).then(() => true, () => false),
+      ),
+    );
+    expect(run.code).toBe(0);
+    expect(run.stdout.trim().split('\n')).toHaveLength(1);
+    expect(line.caSha256).toBe(expected);
+    expect(line.caCertPath).toBe(caPath(dir));
+    expect(listening).toEqual([false, false]);
+    expect(await exists(join(dir, 'data'))).toBe(false);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('--generate-certs writes the files with private keys 0600 and the directory 0700', async () => {
+  const { dir } = await makeGatewayBase();
+  try {
+    await generateCerts(dir);
+    const modes = await Promise.all(keyPaths(dir).map(mode));
+    const certs = await Promise.all([caPath(dir), leafPath(dir)].map(exists));
+    expect(await mode(join(dir, 'certs'))).toBe(0o700);
+    expect(modes).toEqual([0o600, 0o600]);
+    expect(certs).toEqual([true, true]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('a second --generate-certs leaves the CA certificate byte-identical', async () => {
+  const { dir } = await makeGatewayBase();
+  try {
+    await generateCerts(dir);
+    const first = await Bun.file(caPath(dir)).bytes();
+    const second = await generateCerts(dir);
+    expect(second.code).toBe(0);
+    expect(await Bun.file(caPath(dir)).bytes()).toEqual(first);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('a changed extraNames reissues the leaf and keeps the CA', async () => {
+  const { dir, port, httpsPort } = await makeGatewayBase();
+  try {
+    await generateCerts(dir);
+    const ca = await Bun.file(caPath(dir)).bytes();
+    const leaf = await Bun.file(leafPath(dir)).bytes();
+    await writeFile(
+      join(dir, 'config', 'config.json'),
+      netConfig(port, { httpsPort }, undefined, { extraNames: ['box.lan'] }),
+    );
+    await generateCerts(dir);
+    expect(await Bun.file(caPath(dir)).bytes()).toEqual(ca);
+    expect(await Bun.file(leafPath(dir)).bytes()).not.toEqual(leaf);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('extraNames appear in the leaf SAN', async () => {
+  const { dir } = await makeGatewayBase(undefined, {
+    extraNames: ['gateway.lan', '10.1.2.3'],
+  });
+  try {
+    await generateCerts(dir);
+    const san = new X509Certificate(await Bun.file(leafPath(dir)).text())
+      .subjectAltName;
+    expect(san).toContain('DNS:gateway.lan');
+    expect(san).toContain('IP Address:10.1.2.3');
+    expect(san).toContain('DNS:localhost');
+    expect(san).toContain('IP Address:127.0.0.1');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('HTTPS /api/health answers 200 verified against the generated CA', async () => {
+  const { dir, port } = await makeGatewayBase();
+  try {
+    const res = await runGateway(dir, port, (base) =>
+      tfetch(`${base}/api/health`),
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ status: 'ok' });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('HTTPS without the CA is refused', async () => {
+  const { dir, port } = await makeGatewayBase();
+  try {
+    const outcome = await runGateway(dir, port, (base) =>
+      fetch(`${base}/api/health`).then(
+        () => 'accepted',
+        () => 'refused',
+      ),
+    );
+    expect(outcome).toBe('refused');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('the served leaf is issued and signed by the generated CA', async () => {
+  const { dir } = await makeGatewayBase();
+  try {
+    await generateCerts(dir);
+    const ca = new X509Certificate(await Bun.file(caPath(dir)).text());
+    const leaf = new X509Certificate(await Bun.file(leafPath(dir)).text());
+    expect(leaf.checkIssued(ca)).toBe(true);
+    expect(leaf.verify(ca.publicKey)).toBe(true);
+    expect(leaf.ca).toBe(false);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('plain HTTP with an allowed Host answers 308 to the exact HTTPS location', async () => {
+  const { dir, port, httpsPort } = await makeGatewayBase();
+  try {
+    const res = await runGateway(dir, port, () =>
+      fetch(`http://127.0.0.1:${port}/some/route?x=1&y=2`, {
+        redirect: 'manual',
+      }),
+    );
+    expect(res.status).toBe(308);
+    expect(res.headers.get('location')).toBe(
+      `https://127.0.0.1:${httpsPort}/some/route?x=1&y=2`,
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('plain HTTP with an unknown Host answers 400 and never echoes it', async () => {
+  const { dir, port } = await makeGatewayBase();
+  try {
+    const res = await runGateway(dir, port, () =>
+      fetch(`http://127.0.0.1:${port}/`, {
+        redirect: 'manual',
+        headers: { Host: 'evil.example' },
+      }),
+    );
+    const body = await res.text();
+    expect(res.status).toBe(400);
+    expect(res.headers.get('location')).toBeNull();
+    expect(body).not.toContain('evil.example');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('POST on plain HTTP answers 405', async () => {
+  const { dir, port } = await makeGatewayBase();
+  try {
+    const res = await runGateway(dir, port, () =>
+      fetch(`http://127.0.0.1:${port}/api/vectors`, {
+        method: 'POST',
+        redirect: 'manual',
+        body: '{}',
+      }),
+    );
+    expect(res.status).toBe(405);
+    expect(res.headers.get('location')).toBeNull();
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('an httpsPort equal to httpPort exits 78', async () => {
+  const port = await freePort();
+  const { code, stderr } = await startupFailure(
+    netConfig(port, { httpsPort: port }),
+  );
+  expect(code).toBe(78);
+  expect(stderr).toContain('net.httpsPort');
 });

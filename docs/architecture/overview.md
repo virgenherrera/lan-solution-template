@@ -77,7 +77,7 @@ Reproduce: `pnpm nx run api-gateway-e2e:e2e --skip-nx-cache`, excerpt:
 ```
 ✓ GET /api/health answers 200 with JSON status ok
 ✓ GET / serves the Angular index
- 20 pass
+ 32 pass
  0 fail
 ```
 
@@ -88,7 +88,7 @@ Source: `apps/api-gateway/src/config/{app-config,load-config,base-dir}.ts`, `app
 | Rule | Evidence |
 |---|---|
 | The file is `<base>/config/config.json`, read once at startup, never created by the app. | `load-config.ts`; test: missing config exits 78, names the path on stderr and never listens |
-| Schema: `net.bind` (IPv4 or IPv6 literal), `net.httpPort` (integer 1-65535). Unknown keys are rejected. | `app-config.ts`; tests: a config with an unknown key exits 78, an httpPort out of range exits 78 |
+| Schema: `net.bind` (IPv4 or IPv6 literal), `net.httpPort` and `net.httpsPort` (integers 1-65535, different), `tls.extraNames` (array of DNS names or IP literals, may be empty). No defaults; unknown keys are rejected. | `app-config.ts`; tests: a config with an unknown key exits 78, an httpPort out of range exits 78, an httpsPort equal to httpPort exits 78 |
 | Block `db`: `{"engine":"sqlite","file":"<plain file name>"}` (discriminated on `engine`); a name with a separator is rejected. | `app-config.ts`; test: a db.file with a separator exits 78 and creates no data dir |
 | Any read, JSON or schema failure prints one line `config: <path>: <reason>` on stderr and exits 78. | tests above |
 | The environment is not read: `PORT` is ignored. | test: a PORT env different from the config is ignored |
@@ -101,7 +101,18 @@ config: /private/var/folders/.../config/config.json: cannot read file (ENOENT)
 exit 78
 ```
 
-Example file (`apps/api-gateway/config.example.json`): `{"net":{"bind":"127.0.0.1","httpPort":3000},"db":{"engine":"sqlite","file":"app.sqlite"}}` (formatted over several lines in the file).
+Example file (`apps/api-gateway/config.example.json`): `{"net":{"bind":"127.0.0.1","httpPort":3000,"httpsPort":3443},"tls":{"extraNames":[]},"db":{"engine":"sqlite","file":"app.sqlite"}}` (formatted over several lines in the file).
+
+## TLS and HTTPS gateway
+
+Source: `apps/api-gateway/src/tls/*`, `apps/api-gateway/src/main.ts`. `node:crypto` only (no openssl binary, no new dependency).
+
+- Files in `<base>/certs/` (dir 0700): `ca.crt`, `ca.key`, `leaf.crt`, `leaf.key`. Private keys 0600, certificates 0644. Test: `--generate-certs` writes the files with private keys 0600 and the directory 0700.
+- CA: EC P-256, SHA-256, 10 years, created only when both CA files are absent, never replaced (one file alone is an error, exit 70 with a `tls: ` line). Test: a second `--generate-certs` leaves the CA certificate byte-identical.
+- Leaf: 397 days, SAN = `localhost`, `127.0.0.1`, `::1`, the machine hostname when it is a valid DNS name, plus `tls.extraNames`. LAN interface addresses are not added automatically: put them in `tls.extraNames`. Reissued when absent, unreadable, not issued by the CA, not matching its key, expiring within 30 days or with a SAN that differs from the wanted names. Tests: extraNames appear in the leaf SAN; a changed extraNames reissues the leaf and keeps the CA; the served leaf is issued and signed by the generated CA. Expiry and key-mismatch reissue have no test: not verified by a test.
+- `api-gateway --generate-certs`: loads the config, creates what is missing, prints one JSON line `{"caSha256":"<hex>","caCertPath":"...","trustCommandMacos":"security add-trusted-cert -r trustRoot -k \"$HOME/Library/Keychains/login.keychain-db\" \"<ca path>\""}`, exits 0, opens no listener and no database. The app never runs the trust command. Test: `--generate-certs` prints the CA fingerprint and path as one JSON line and exits 0 without a listener or database. Running the trust command: not verified.
+- A normal boot also runs the same generator (after the database steps, before listening), then serves HTTPS on `net.bind:httpsPort` through Nest (`httpsOptions`) with everything the plain server served before. Tests: HTTPS `/api/health` answers 200 verified against the generated CA; HTTPS without the CA is refused (the tests never disable verification).
+- Plain HTTP on `net.bind:httpPort` (`http-redirect.ts`): GET/HEAD with a Host in the leaf SAN answer 308 with `Location: https://<host>:<httpsPort><path and query>`; another Host answers 400; any other method answers 405; the Host is never echoed in a body. Tests: plain HTTP with an allowed Host answers 308 to the exact HTTPS location; with an unknown Host answers 400 and never echoes it; POST answers 405.
 
 ## Persistence
 
@@ -139,21 +150,17 @@ Rule numbers (R1-R8) and their evidence are in [ADR-001](adr/ADR-001-bun-compile
 
 ## Dev loop
 
-Run on 2026-11-28 with `apps/api-gateway/config/config.json` copied from the example. Steps: `pnpm nx run api-gateway:serve`, then `pnpm nx run web:serve` (Angular default port 4200, proxy from `apps/web/proxy.conf.json`: `/api` to `http://localhost:3000`), then:
+Run on 2026-11-28 with `apps/api-gateway/config/config.json` copied from the example. Steps: `pnpm nx run api-gateway:serve`, then `pnpm nx run web:serve` (Angular default port 4200, proxy from `apps/web/proxy.conf.json`: `/api` to `https://localhost:3443` with `secure: true`). The gateway generated `apps/api-gateway/certs/` on its first start; `web:serve` was started with `NODE_EXTRA_CA_CERTS` pointing at the generated CA certificate. Then:
 
 ```
-$ curl -s -i http://localhost:3000/api/health | head -1
+$ curl -s -i http://localhost:4200/api/health | sed -n '1p;$p'
 HTTP/1.1 200 OK
-$ curl -s -i http://localhost:4200/api/health | sed -n '1p;/content-type/Ip'
-HTTP/1.1 200 OK
-content-type: application/json; charset=utf-8
-$ curl -s http://localhost:4200/api/health
 {"status":"ok"}
 $ curl -s http://localhost:4200/ | grep -o '<app-root>' | head -1
 <app-root>
 ```
 
-Both processes were stopped afterwards; `pgrep -fl 'ng serve|bun --watch|nx run|nx.js'` printed nothing (exit 1) and nothing listened on 3000 or 4200.
+Both processes were stopped afterwards; `pgrep` found no `ng serve`, `bun --watch` or `nx.js` process and nothing listened on 3000, 3443 or 4200. `web:serve` without `NODE_EXTRA_CA_CERTS` was not run: not verified (expected to fail certificate verification).
 
 ## Not verified
 

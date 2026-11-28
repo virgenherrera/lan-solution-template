@@ -7,15 +7,15 @@ Nest on Bun plus an Angular app, compiled into one binary. Decision and rules: `
 All commands run from the repository root after `pnpm install`.
 
 ```bash
-pnpm nx run api-gateway:serve        # API alone under bun --watch, port 3000 from config/config.json; no build step
-pnpm nx run web:serve                # Angular dev server, proxies /api to http://localhost:3000
+pnpm nx run api-gateway:serve        # API alone under bun --watch, ports from config/config.json (HTTPS 3443 in the example, HTTP 3000 only redirects); no build step
+pnpm nx run web:serve                # Angular dev server, proxies /api to https://localhost:3443 (start it with NODE_EXTRA_CA_CERTS=<repo>/apps/api-gateway/certs/ca.crt)
 pnpm nx run web:build                # Angular production build into apps/web/dist/web/browser
 pnpm nx run api-gateway:compile      # web:build, then bun build --compile into dist/api-gateway
 pnpm nx run api-gateway-e2e:e2e      # compile, then black-box bun test against the binary
 pnpm nx run-many -t typecheck        # typecheck every project
 ```
 
-Every command above was run and passed on 2026-11-28 (macOS arm64). `web:serve` was run with `api-gateway:serve`: `curl http://localhost:4200/api/health` returned `{"status":"ok"}` (evidence in [docs/architecture/overview.md](docs/architecture/overview.md)). Start `api-gateway:serve` first: it needs the config file below.
+Every command above was run and passed on 2026-11-28 (macOS arm64). `web:serve` was run with `api-gateway:serve`: with the CA trusted through `NODE_EXTRA_CA_CERTS`, `curl http://localhost:4200/api/health` returned `{"status":"ok"}` (evidence in [docs/architecture/overview.md](docs/architecture/overview.md)). Start `api-gateway:serve` first: it needs the config file below.
 
 ## Configuration
 
@@ -27,7 +27,11 @@ Before `api-gateway:serve`, copy the example (the `config/` directory is git-ign
 mkdir -p apps/api-gateway/config && cp apps/api-gateway/config.example.json apps/api-gateway/config/config.json
 ```
 
-Block `net`: `bind` (IP literal) and `httpPort` (integer 1-65535). Block `db`: `{ "engine": "sqlite", "file": "<plain file name>" }`; the file lives in `<base>/data/` and a name with a separator is rejected. Unknown keys are rejected.
+Block `net`: `bind` (IP literal), `httpPort` and `httpsPort` (integers 1-65535, different). Block `tls`: `{ "extraNames": [] }`, DNS names or IP literals added to the leaf certificate SAN. No defaults. Block `db`: `{ "engine": "sqlite", "file": "<plain file name>" }`; the file lives in `<base>/data/` and a name with a separator is rejected. Unknown keys are rejected.
+
+## TLS
+
+The gateway serves HTTPS on `httpsPort`; plain HTTP on `httpPort` only answers 308 to HTTPS (or 400 for an unknown Host, 405 for non GET/HEAD). The first start, or `api-gateway --generate-certs`, creates a private CA and a leaf certificate in `<base>/certs/`. `--generate-certs` prints one JSON line with `caSha256`, `caCertPath` and `trustCommandMacos`, a command to trust the CA on macOS that you run yourself (the app never runs it; not verified). Details: [docs/architecture/overview.md](docs/architecture/overview.md).
 
 ## Data
 
