@@ -1,10 +1,16 @@
-import { Module } from '@nestjs/common';
+import { type DynamicModule, Module } from '@nestjs/common';
 import { RouterModule } from '@nestjs/core';
 import { AppModule } from './app.module.js';
+import type { AppConfig } from './config/app-config.js';
+import { ConfigModule } from './config/config.module.js';
 import { ServeBlobModule } from './serve-blob/serve-blob.module.js';
 
 // The API lives under /api through RouterModule, not setGlobalPrefix, so ServeBlob can own the root.
 @Module({
   imports: [AppModule, RouterModule.register([{ path: 'api', module: AppModule }]), ...ServeBlobModule.register()],
 })
-export class RootModule {}
+export class RootModule {
+  static register(config: AppConfig): DynamicModule {
+    return { module: RootModule, imports: [ConfigModule.forRoot(config)] };
+  }
+}

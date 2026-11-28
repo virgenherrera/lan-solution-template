@@ -38,3 +38,6 @@ dist/
 
 # bun build --compile leaves an ~88 MB temp file in the build cwd (spike rule R3).
 .*.bun-build
+
+# Angular CLI build cache.
+.angular/

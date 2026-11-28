@@ -19,6 +19,7 @@ mkdir -p "$repo/dist"
 (cd "$scratch" && bun build --compile "$here/src/main.ts" \
   --tsconfig-override "$here/tsconfig.json" \
   --outfile "$out" \
+  --no-compile-autoload-dotenv --no-compile-autoload-bunfig \
   --bytecode --format=esm \
   --minify-syntax --minify-whitespace \
   -e @nestjs/microservices -e "@nestjs/microservices/*" -e "@nestjs/websockets/*" -e class-validator -e class-transformer \
