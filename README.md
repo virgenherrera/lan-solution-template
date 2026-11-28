@@ -1,6 +1,6 @@
 # LAN solution template
 
-Nest on Bun plus an Angular app, compiled into one binary. Decision and rules: `docs/architecture/adr/ADR-001-bun-compile-runtime.md`.
+Nest on Bun plus an Angular app, compiled into one binary. Decision and rules: `docs/architecture/adr/ADR-001-bun-compile-runtime.md`. All docs: [docs/README.md](docs/README.md).
 
 ## Commands
 
@@ -15,7 +15,7 @@ pnpm nx run api-gateway-e2e:e2e      # compile, then black-box bun test against 
 pnpm nx run-many -t typecheck        # typecheck every project
 ```
 
-`web:serve` was not run end to end; the other commands above were run and passed.
+Every command above was run and passed on 2026-11-28 (macOS arm64). `web:serve` was run with `api-gateway:serve`: `curl http://localhost:4200/api/health` returned `{"status":"ok"}` (evidence in [docs/architecture/overview.md](docs/architecture/overview.md)). Start `api-gateway:serve` first: it needs the config file below.
 
 ## Configuration
 

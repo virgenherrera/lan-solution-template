@@ -1,0 +1,148 @@
+# Architecture overview
+
+[Home](../../README.md) | [Docs](../README.md) | [ADR-001](adr/ADR-001-bun-compile-runtime.md) | [E2E strategy](../testing/e2e-strategy.md) | [Roadmap](../roadmap.md)
+
+This page describes what exists on branch `major/bun-nx-greenfield` and nothing else. Each fact lists the command, test or path that reproduces it. Excerpts were produced on 2026-11-28 (macOS arm64, Bun 1.4.5). Planned features are in [the roadmap](../roadmap.md).
+
+## Projects
+
+Reproduce: `pnpm nx show projects`
+
+```
+api-gateway-e2e
+api-gateway
+web
+g2-compile-nest-spike
+@lan-solution-template/spike-g4-pg-crypto
+```
+
+| Project | Path | Role |
+|---|---|---|
+| `api-gateway` | `apps/api-gateway` | Nest application on Bun. Serves `/api/*` and the embedded Angular assets. |
+| `web` | `apps/web` | Angular application. Built into `apps/web/dist/web/browser`. |
+| `api-gateway-e2e` | `apps/api-gateway-e2e` | Black-box tests against the compiled binary. |
+| `g2-compile-nest-spike`, `@lan-solution-template/spike-g4-pg-crypto` | `tools/spikes/*` | Throwaway gate spikes, not product code. |
+
+## Nx targets
+
+Reproduce, per project: `pnpm nx show project <name> --json | jq -c '.targets | to_entries[] | {t:.key, dependsOn:.value.dependsOn, cmd:.value.options.command}'`
+
+| Project | Target | Command | dependsOn | Continuous |
+|---|---|---|---|---|
+| `api-gateway` | `serve` | `bun --watch src/main.ts` | none | yes |
+| `api-gateway` | `compile` | `bash compile.sh` | `web:build` | no |
+| `api-gateway` | `typecheck` | `tsc --noEmit -p tsconfig.json` | none | no |
+| `web` | `serve` | `ng serve --proxy-config proxy.conf.json` | none | yes |
+| `web` | `build` | `ng build` | none | no |
+| `web` | `typecheck` | `ngc --noEmit -p tsconfig.app.json` | none | no |
+| `api-gateway-e2e` | `e2e` | `bun test` | `api-gateway:compile` | no |
+| `api-gateway-e2e` | `typecheck` | `tsc --noEmit -p tsconfig.json` | none | no |
+
+Excerpt (`api-gateway-e2e`):
+
+```
+{"t":"e2e","dependsOn":["api-gateway:compile"],"cmd":"bun test"}
+```
+
+Running the project needs no build: `api-gateway:serve` and `web:serve` have `dependsOn: []`. Reproduce: `pnpm nx run api-gateway:serve` (see "Dev loop" below). The `api-gateway` project also lists `format` and `lint` targets from `package.json` scripts; they were not run: not verified.
+
+Reproduce typecheck of all projects: `pnpm nx run-many -t typecheck --skip-nx-cache` exits 0 (5 projects).
+
+## Request routing
+
+Source: `apps/api-gateway/src/root.module.ts`, `serve-blob/serve-blob.provider.ts`, `serve-blob/serve-blob.controller.ts`. The API sits under `/api` through `RouterModule`; there is no global prefix, so the asset controller owns every other path.
+
+| Request | Result | Test name (`apps/api-gateway-e2e/src/gateway.e2e.test.ts`) |
+|---|---|---|
+| `GET /api/health` | 200, `{"status":"ok"}`, JSON | GET /api/health answers 200 with JSON status ok |
+| `GET /` | 200, the embedded `index.html` | GET / serves the Angular index |
+| `GET /main-<hash>.js` | 200, `text/javascript`, `Cache-Control` contains `immutable` | a hashed JS asset named by the index is served as JavaScript |
+| `GET /missing.js` (Accept `text/html`) | 404, not HTML | a missing asset answers 404 |
+| `GET /some/route` (Accept `text/html`) | 200, the index (SPA fallback) | an unknown route with Accept text/html falls back to the index |
+| `GET /api/nope` | 404, Nest JSON body with `statusCode` 404 | GET /api/nope answers the Nest JSON 404 |
+
+Rules read from `serve-blob.provider.ts` (the tests above cover only the rows in the table; the other rules have no test: not verified by a test):
+
+- A path equal to `/api` or starting with `/api/` is not served from assets; the request goes back to the router.
+- SPA fallback applies only when the last path segment has no `.` and `Accept` contains `text/html`.
+- Hashed names (`-XXXXXXXX.ext`) get `public, max-age=31536000, immutable`; other assets get `no-cache`.
+- Paths with `\`, `%2f`, `%5c`, `%00`, `.` or `..` segments answer 400.
+- GET and HEAD only; an `If-None-Match` equal to the ETag answers 304.
+
+Reproduce: `pnpm nx run api-gateway-e2e:e2e --skip-nx-cache`, excerpt:
+
+```
+✓ GET /api/health answers 200 with JSON status ok
+✓ GET / serves the Angular index
+ 10 pass
+ 0 fail
+```
+
+## Configuration contract
+
+Source: `apps/api-gateway/src/config/{app-config,load-config,base-dir}.ts`, `apps/api-gateway/config.example.json`.
+
+| Rule | Evidence |
+|---|---|
+| The file is `<base>/config/config.json`, read once at startup, never created by the app. | `load-config.ts`; test: missing config exits 78, names the path on stderr and never listens |
+| Schema: `net.bind` (IPv4 or IPv6 literal), `net.httpPort` (integer 1-65535). Unknown keys are rejected. | `app-config.ts`; tests: a config with an unknown key exits 78, an httpPort out of range exits 78 |
+| Any read, JSON or schema failure prints one line `config: <path>: <reason>` on stderr and exits 78. | tests above |
+| The environment is not read: `PORT` is ignored. | test: a PORT env different from the config is ignored |
+
+Reproduce the exit code with the compiled binary (after `pnpm nx run api-gateway:compile`), from a directory with no config:
+
+```
+$ cd "$(mktemp -d)" && cp <repo>/dist/api-gateway . && env -i ./api-gateway; echo "exit $?"
+config: /private/var/folders/.../config/config.json: cannot read file (ENOENT)
+exit 78
+```
+
+Example file (`apps/api-gateway/config.example.json`): `{"net":{"bind":"127.0.0.1","httpPort":3000}}` (formatted over several lines in the file).
+
+## Base dir rule
+
+Source: `apps/api-gateway/src/config/base-dir.ts`.
+
+| Mode | Base |
+|---|---|
+| Compiled binary (`Bun.main` starts with `/$bunfs/`) | directory of `process.execPath` |
+| `bun run` / `bun --watch` | current working directory |
+
+Under `nx run api-gateway:serve` the cwd is `apps/api-gateway` (target option `cwd: {projectRoot}`), so the config is `apps/api-gateway/config/config.json`. That directory is git-ignored (`/apps/*/config/` in `.gitignore`; reproduce: `git check-ignore -v apps/api-gateway/config/config.json`). Compiled-binary base: every E2E test copies the binary into a temp dir and places `config/config.json` next to it.
+
+## Compile pipeline
+
+Reproduce: `pnpm nx run api-gateway:compile`. Source: `apps/api-gateway/compile.sh`.
+
+1. Nx runs `web:build` first (`ng build` into `apps/web/dist/web/browser`).
+2. `compile.sh` stops with `missing .../index.html: run web:build first` if the build output is absent.
+3. It creates a scratch directory under `${TMPDIR:-/tmp}` and runs `bun build --compile` from there (ADR-001 R3), then removes it on exit.
+4. Flags: `--tsconfig-override apps/api-gateway/tsconfig.json`, `--bytecode --format=esm`, `--minify-syntax --minify-whitespace`, `--no-compile-autoload-dotenv --no-compile-autoload-bunfig`, externals for `@nestjs/microservices`, `@nestjs/websockets/*`, `class-validator`, `class-transformer`, and `--asset=<web build dir>`.
+5. Output: `dist/api-gateway`, git-ignored (`git check-ignore -v dist` prints `.gitignore:9:dist/`). Observed size: 97,581,186 bytes.
+
+Rule numbers (R1-R8) and their evidence are in [ADR-001](adr/ADR-001-bun-compile-runtime.md).
+
+## Dev loop
+
+Run on 2026-11-28 with `apps/api-gateway/config/config.json` copied from the example. Steps: `pnpm nx run api-gateway:serve`, then `pnpm nx run web:serve` (Angular default port 4200, proxy from `apps/web/proxy.conf.json`: `/api` to `http://localhost:3000`), then:
+
+```
+$ curl -s -i http://localhost:3000/api/health | head -1
+HTTP/1.1 200 OK
+$ curl -s -i http://localhost:4200/api/health | sed -n '1p;/content-type/Ip'
+HTTP/1.1 200 OK
+content-type: application/json; charset=utf-8
+$ curl -s http://localhost:4200/api/health
+{"status":"ok"}
+$ curl -s http://localhost:4200/ | grep -o '<app-root>' | head -1
+<app-root>
+```
+
+Both processes were stopped afterwards; `pgrep -fl 'ng serve|bun --watch|nx run|nx.js'` printed nothing (exit 1) and nothing listened on 3000 or 4200.
+
+## Not verified
+
+- Any platform other than macOS arm64.
+- `format` and `lint` targets of `api-gateway`.
+- The binary on a machine without Bun and Node (ADR-001, "Not verified").
+- Behavior of HEAD, 304 and the 400 path rules: no E2E test covers them.
