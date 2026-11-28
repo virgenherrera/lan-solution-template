@@ -23,7 +23,9 @@ catalog:
   '@angular/core': 22.3.0
   '@angular/forms': 22.3.0
   '@angular/platform-browser': 22.3.0
+  '@angular/pwa': 22.3.0
   '@angular/router': 22.3.0
+  '@angular/service-worker': 22.3.0
   '@nestjs/cli': 12.0.15
   '@nestjs/common': 12.6.3
   '@nestjs/core': 12.6.3

@@ -221,6 +221,43 @@ test('GET /api/nope answers the Nest JSON 404', async () => {
   expect(await res.json()).toMatchObject({ statusCode: 404 });
 });
 
+test('ngsw.json is served with no-cache as valid JSON listing the index', async () => {
+  const res = await withGateway((base) => tfetch(`${base}/ngsw.json`));
+  const body = (await res.json()) as { index: string; assetGroups: unknown[] };
+  expect(res.status).toBe(200);
+  expect(res.headers.get('content-type')).toContain('application/json');
+  expect(res.headers.get('cache-control')).toBe('no-cache');
+  expect(body.index).toBe('/index.html');
+  expect(JSON.stringify(body)).toContain('/index.html');
+});
+
+test('the service worker script is served as JavaScript with no-cache', async () => {
+  const res = await withGateway((base) => tfetch(`${base}/ngsw-worker.js`));
+  expect(res.status).toBe(200);
+  expect(res.headers.get('content-type')).toContain('text/javascript');
+  expect(res.headers.get('cache-control')).toBe('no-cache');
+});
+
+test('the manifest is served as a web manifest with no-cache and is linked by the index', async () => {
+  const { html, res } = await withGateway(async (base) => ({
+    html: await (await tfetch(`${base}/`)).text(),
+    res: await tfetch(`${base}/manifest.webmanifest`),
+  }));
+  expect(res.status).toBe(200);
+  expect(res.headers.get('content-type')).toContain('application/manifest+json');
+  expect(res.headers.get('cache-control')).toBe('no-cache');
+  expect(html).toContain('rel="manifest"');
+});
+
+test('an unknown /api path is never answered with the index', async () => {
+  const res = await withGateway((base) =>
+    tfetch(`${base}/api/ngsw.json`, { headers: { Accept: 'text/html' } }),
+  );
+  expect(res.status).toBe(404);
+  expect(res.headers.get('content-type')).not.toContain('text/html');
+  expect(res.headers.get('x-served-by')).toBeNull();
+});
+
 test('missing config exits 78, names the path on stderr and never listens', async () => {
   const port = await freePort();
   const { dir, code, stderr } = await startupFailure(null, [`PORT=${port}`]);

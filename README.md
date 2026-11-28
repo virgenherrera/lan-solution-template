@@ -9,7 +9,7 @@ All commands run from the repository root after `pnpm install`.
 ```bash
 pnpm nx run api-gateway:serve        # API alone under bun --watch, ports from config/config.json (HTTPS 3443 in the example, HTTP 3000 only redirects); no build step
 pnpm nx run web:serve                # Angular dev server, proxies /api to https://localhost:3443 (start it with NODE_EXTRA_CA_CERTS=<repo>/apps/api-gateway/certs/ca.crt)
-pnpm nx run web:build                # Angular production build into apps/web/dist/web/browser
+pnpm nx run web:build                # Angular production build (with the PWA service worker) into apps/web/dist/web/browser
 pnpm nx run api-gateway:compile      # web:build, then bun build --compile into dist/api-gateway
 pnpm nx run api-gateway-e2e:e2e      # compile, then black-box bun test against the binary (SQLite)
 pnpm nx run api-gateway-e2e:e2e-pg   # compile, then the same binary against a pgvector/pgvector:pg17 container (Docker must run; the suite fails loudly without it)

@@ -64,7 +64,7 @@ pnpm nx run api-gateway-e2e:e2e-pg --skip-nx-cache
 
 `e2e-pg` observed on 2026-11-28 (macOS arm64, Bun 1.4.5, Docker 29.9.3, pgvector 0.8.7 on PostgreSQL 17): exit 0, `9 pass`, `0 fail`, `72 expect() calls`; no container left (`docker ps -a --filter label=lan-e2e` empty).
 
-Observed on 2026-11-28 (macOS arm64, Bun 1.4.5): exit 0, `44 pass`, `0 fail`, `113 expect() calls`. Every test boots the gateway through HTTPS and trusts only the CA the binary generated (`tls: { ca }` on `fetch`); verification is never disabled.
+Observed on 2026-11-28 (macOS arm64, Bun 1.4.5): exit 0, `48 pass`, `0 fail`, `128 expect() calls`. Every test boots the gateway through HTTPS and trusts only the CA the binary generated (`tls: { ca }` on `fetch`); verification is never disabled.
 
 ## Current tests
 
@@ -114,6 +114,10 @@ From the run above:
 42. killing the supervisor with SIGKILL makes the child exit
 43. a config without the supervisor block exits 78 naming the block
 44. an unknown argument exits 2 with a usage line
+45. ngsw.json is served with no-cache as valid JSON listing the index
+46. the service worker script is served as JavaScript with no-cache
+47. the manifest is served as a web manifest with no-cache and is linked by the index
+48. an unknown /api path is never answered with the index
 
 ## Current pg tests (`e2e-pg`)
 
@@ -134,3 +138,4 @@ From the run above:
 - Leaf reissue on expiry (30 days) and on a key mismatch: no test.
 - Trusting the CA in the macOS keychain: the app only prints the command; it was never run.
 - The suite against a binary that was not built on the same machine.
+- The service worker registering in a browser, and not registering under `web:serve`: the suite has no browser, and the compiled binary carries the production build only.

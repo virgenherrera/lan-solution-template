@@ -64,12 +64,17 @@ Source: `apps/api-gateway/src/root.module.ts`, `serve-blob/serve-blob.provider.t
 | `POST /api/vectors` | 201 `{id,dimensions}`; 400 on bad input, 409 on a duplicate id | a rejected insert answers 400 and leaves stored data unchanged |
 | `GET /api/vectors/nearest?q=<list>&k=<n>` | 200 `{results:[{id,score}]}`, exact cosine, best first; 400 on bad input (k 1-100) | a vector inserted persists across a restart and is found nearest |
 | `GET /api/nope` | 404, Nest JSON body with `statusCode` 404 | GET /api/nope answers the Nest JSON 404 |
+| `GET /ngsw.json` | 200, JSON with `index` `/index.html`, `Cache-Control: no-cache` | ngsw.json is served with no-cache as valid JSON listing the index |
+| `GET /ngsw-worker.js` | 200, `text/javascript`, `no-cache` | the service worker script is served as JavaScript with no-cache |
+| `GET /manifest.webmanifest` | 200, `application/manifest+json`, `no-cache`; the index links it | the manifest is served as a web manifest with no-cache and is linked by the index |
+| `GET /api/ngsw.json` (Accept `text/html`) | 404, not HTML, not served by serve-blob | an unknown /api path is never answered with the index |
 
 Rules read from `serve-blob.provider.ts` (the tests above cover only the rows in the table; the other rules have no test: not verified by a test):
 
 - A path equal to `/api` or starting with `/api/` is not served from assets; the request goes back to the router.
 - SPA fallback applies only when the last path segment has no `.` and `Accept` contains `text/html`.
-- Hashed names (`-XXXXXXXX.ext`) get `public, max-age=31536000, immutable`; other assets get `no-cache`.
+- Hashed names (`-XXXXXXXX.ext`) get `public, max-age=31536000, immutable`; other assets get `no-cache`. `index.html`, `ngsw-worker.js`, `ngsw.json` and `manifest.webmanifest` always get `no-cache`.
+- PWA: `apps/web` registers `ngsw-worker.js` only when `isDevMode()` is false (`app.config.ts`); `ngsw-config.json` `navigationUrls` exclude `/api/**`. Registration in a browser (and the absence of it under `web:serve`) has no test: not verified.
 - Paths with `\`, `%2f`, `%5c`, `%00`, `.` or `..` segments answer 400.
 - GET and HEAD only; an `If-None-Match` equal to the ETag answers 304.
 
@@ -78,7 +83,7 @@ Reproduce: `pnpm nx run api-gateway-e2e:e2e --skip-nx-cache`, excerpt:
 ```
 ✓ GET /api/health answers 200 with JSON status ok
 ✓ GET / serves the Angular index
- 44 pass
+ 48 pass
  0 fail
 ```
 

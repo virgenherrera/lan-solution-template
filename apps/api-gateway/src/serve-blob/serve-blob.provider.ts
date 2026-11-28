@@ -11,6 +11,8 @@ export type Resolution =
 const FORBIDDEN_ESCAPES = /%2f|%5c|%00/i;
 const HASHED_NAME = /-[A-Za-z0-9]{8}\.[a-z0-9]+$/;
 const INDEX_URL = '/index.html';
+// Never immutable, whatever their name looks like: the service worker update check depends on them.
+const ALWAYS_REVALIDATE = new Set([INDEX_URL, '/ngsw-worker.js', '/ngsw.json', '/manifest.webmanifest']);
 
 @Injectable()
 export class ServeBlobProvider {
@@ -52,7 +54,7 @@ export class ServeBlobProvider {
   }
 
   cacheControl(url: string): string {
-    return HASHED_NAME.test(url) ? 'public, max-age=31536000, immutable' : 'no-cache';
+    return !ALWAYS_REVALIDATE.has(url) && HASHED_NAME.test(url) ? 'public, max-age=31536000, immutable' : 'no-cache';
   }
 
   async bytes(asset: AssetDescriptor): Promise<Uint8Array> {
