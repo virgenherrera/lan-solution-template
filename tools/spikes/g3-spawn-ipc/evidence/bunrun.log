@@ -1,0 +1,195 @@
+
+===== bunrun G3.1[advanced] :: pass
+cmd: bun run <target> --ser advanced --no-restart
+facts: {"ready":true,"readyMsg":{"kind":"ready"},"echoReplies":2,"u8RoundTrip":true,"supExit":{"code":0,"signal":null}}
+ERR {"ev":1,"pid":25847,"what":"spawned","runtime":"bun 1.4.5","isCompiled":false,"execPath":"/opt/homebrew/Cellar/bun/1.4.5/bin/bun","args":["<target>","--service","x"],"serialization":"advanced","childPid":25848}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25848,"restarts":0}]}
+ERR {"ev":1,"pid":25848,"what":"child-start","ppid":25847,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25847,"what":"ready-received","childPid":25848,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":25848,"restarts":0}]}
+ERR {"ev":1,"pid":25847,"what":"echo-result","serialization":"advanced","tag":"small","sentLen":256,"childIsU8":true,"childCtor":"Uint8Array","childLen":256,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25847,"what":"echo-result","serialization":"advanced","tag":"big","sentLen":1048576,"childIsU8":true,"childCtor":"Uint8Array","childLen":1048576,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25847,"what":"shutdown","why":"stdin-command"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+ERR {"ev":1,"pid":25848,"what":"child-shutdown-msg"}
+ERR {"ev":1,"pid":25847,"what":"parent-saw-disconnect","childPid":25848}
+ERR {"ev":1,"pid":25847,"what":"child-exit","childPid":25848,"code":0,"signal":null,"exitCode":0,"signalCode":null}
+ERR {"ev":1,"pid":25847,"what":"supervisor-exit-0"}
+EXIT supervisor code=0 signal=null
+PS  pid ppid pgid stat command
+25847 25846 25742 S    bun run <target> --ser advanced --no-restart
+25848 25847 25848 Ss   /opt/homebrew/Cellar/bun/1.4.5/bin/bun <target> --service x
+
+===== bunrun G3.1[json] :: partial
+cmd: bun run <target> --ser json --no-restart
+facts: {"ready":true,"readyMsg":{"kind":"ready"},"echoReplies":2,"u8RoundTrip":false,"supExit":{"code":0,"signal":null}}
+ERR {"ev":1,"pid":25850,"what":"spawned","runtime":"bun 1.4.5","isCompiled":false,"execPath":"/opt/homebrew/Cellar/bun/1.4.5/bin/bun","args":["<target>","--service","x"],"serialization":"json","childPid":25851}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25851,"restarts":0}]}
+ERR {"ev":1,"pid":25851,"what":"child-start","ppid":25850,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25850,"what":"ready-received","childPid":25851,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":25851,"restarts":0}]}
+ERR {"ev":1,"pid":25850,"what":"echo-result","serialization":"json","tag":"small","sentLen":256,"childIsU8":false,"childCtor":"Object","parentIsU8":false,"parentCtor":"Object","equal":false}
+ERR {"ev":1,"pid":25850,"what":"echo-result","serialization":"json","tag":"big","sentLen":1048576,"childIsU8":false,"childCtor":"Object","parentIsU8":false,"parentCtor":"Object","equal":false}
+ERR {"ev":1,"pid":25850,"what":"shutdown","why":"stdin-command"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+ERR {"ev":1,"pid":25851,"what":"child-shutdown-msg"}
+ERR {"ev":1,"pid":25850,"what":"parent-saw-disconnect","childPid":25851}
+ERR {"ev":1,"pid":25850,"what":"child-exit","childPid":25851,"code":0,"signal":null,"exitCode":0,"signalCode":null}
+ERR {"ev":1,"pid":25850,"what":"supervisor-exit-0"}
+EXIT supervisor code=0 signal=null
+PS  pid ppid pgid stat command
+25850 25846 25742 S    bun run <target> --ser json --no-restart
+25851 25850 25851 Ss   /opt/homebrew/Cellar/bun/1.4.5/bin/bun <target> --service x
+
+===== bunrun G3.1[literal-args] :: fail
+cmd: bun run <target> --literal --no-restart
+facts: {"ready":false,"childExit":{"ev":1,"pid":25853,"what":"child-exit","childPid":25854,"code":1,"signal":null,"exitCode":1,"signalCode":null},"firstEvent":"child-exit"}
+ERR {"ev":1,"pid":25853,"what":"spawned","runtime":"bun 1.4.5","isCompiled":false,"execPath":"/opt/homebrew/Cellar/bun/1.4.5/bin/bun","args":["--service","x"],"serialization":"advanced","childPid":25854}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25854,"restarts":0}]}
+ERR error: bunx has no --service flag. Flags for the package go after its name.
+ERR {"ev":1,"pid":25853,"what":"parent-saw-disconnect","childPid":25854}
+ERR {"ev":1,"pid":25853,"what":"child-exit","childPid":25854,"code":1,"signal":null,"exitCode":1,"signalCode":null}
+OUT {"kind":"status","state":"error","services":[{"id":"x","status":"failed","restarts":0}]}
+ERR {"ev":1,"pid":25853,"what":"shutdown","why":"stdin-command"}
+ERR {"ev":1,"pid":25853,"what":"supervisor-exit-0"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+EXIT supervisor code=0 signal=null
+
+===== bunrun G3.2 :: pass
+cmd: bun run <target> --no-restart
+facts: {"ready":true,"childPid":25856,"childSawDisconnect":true,"childDead":true,"msUntilChildGone":3,"supExit":{"code":null,"signal":"SIGKILL"}}
+ERR {"ev":1,"pid":25855,"what":"spawned","runtime":"bun 1.4.5","isCompiled":false,"execPath":"/opt/homebrew/Cellar/bun/1.4.5/bin/bun","args":["<target>","--service","x"],"serialization":"advanced","childPid":25856}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25856,"restarts":0}]}
+ERR {"ev":1,"pid":25856,"what":"child-start","ppid":25855,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25855,"what":"ready-received","childPid":25856,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":25856,"restarts":0}]}
+ERR {"ev":1,"pid":25855,"what":"echo-result","serialization":"advanced","tag":"small","sentLen":256,"childIsU8":true,"childCtor":"Uint8Array","childLen":256,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25855,"what":"echo-result","serialization":"advanced","tag":"big","sentLen":1048576,"childIsU8":true,"childCtor":"Uint8Array","childLen":1048576,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25856,"what":"child-disconnect","ppidNow":1}
+EXIT supervisor code=null signal=SIGKILL
+PS before kill -9 supervisor
+25855 25846 25742 R    bun run <target> --no-restart
+25856 25855 25856 Ss   /opt/homebrew/Cellar/bun/1.4.5/bin/bun <target> --service x
+PS after
+(no rows)
+
+===== bunrun G3.3 :: pass
+cmd: bun run <target> --with-grandchild --no-restart
+facts: {"ready":true,"childPid":25861,"gcPid":25862,"killReturned":true,"killThrow":null,"childAndGrandchildDead":true,"supervisorSurvived":true,"childExit":{"ev":1,"pid":25860,"what":"child-exit","childPid":25861,"code":null,"signal":"SIGKILL","exitCode":null,"signalCode":"SIGKILL"}}
+ERR {"ev":1,"pid":25860,"what":"spawned","runtime":"bun 1.4.5","isCompiled":false,"execPath":"/opt/homebrew/Cellar/bun/1.4.5/bin/bun","args":["<target>","--service","x","--with-grandchild"],"serialization":"advanced","childPid":25861}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25861,"restarts":0}]}
+ERR {"ev":1,"pid":25861,"what":"child-start","ppid":25860,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25861,"what":"grandchild-spawned","gcPid":25862}
+ERR {"ev":1,"pid":25860,"what":"ready-received","childPid":25861,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":25861,"restarts":0}]}
+ERR {"ev":1,"pid":25860,"what":"echo-result","serialization":"advanced","tag":"small","sentLen":256,"childIsU8":true,"childCtor":"Uint8Array","childLen":256,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25860,"what":"echo-result","serialization":"advanced","tag":"big","sentLen":1048576,"childIsU8":true,"childCtor":"Uint8Array","childLen":1048576,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25862,"what":"grandchild-start","ppid":25861}
+ERR {"ev":1,"pid":25860,"what":"killgroup","target":-25861,"returned":true}
+ERR {"ev":1,"pid":25860,"what":"parent-saw-disconnect","childPid":25861}
+ERR {"ev":1,"pid":25860,"what":"child-exit","childPid":25861,"code":null,"signal":"SIGKILL","exitCode":null,"signalCode":"SIGKILL"}
+OUT {"kind":"status","state":"error","services":[{"id":"x","status":"failed","restarts":0}]}
+ERR {"ev":1,"pid":25860,"what":"shutdown","why":"stdin-command"}
+ERR {"ev":1,"pid":25860,"what":"supervisor-exit-0"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+EXIT supervisor code=0 signal=null
+PS before
+25860 25846 25742 S    bun run <target> --with-grandchild --no-restart
+25861 25860 25861 Ss   /opt/homebrew/Cellar/bun/1.4.5/bin/bun <target> --service x --with-grandchild
+25862 25861 25861 S    /opt/homebrew/Cellar/bun/1.4.5/bin/bun <target> --service grandchild
+PS after
+25860 25846 25742 S    bun run <target> --with-grandchild --no-restart
+
+===== bunrun G3.4[command] :: pass
+cmd: bun run <target>
+facts: {"ready":true,"stdoutLines":3,"stdoutOnlyStatusJson":true,"states":["starting","ready","stopping"],"invalidLineDropped":true,"supExit":{"code":0,"signal":null},"msToExit":16,"childDead":true}
+ERR {"ev":1,"pid":25869,"what":"spawned","runtime":"bun 1.4.5","isCompiled":false,"execPath":"/opt/homebrew/Cellar/bun/1.4.5/bin/bun","args":["<target>","--service","x"],"serialization":"advanced","childPid":25870}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25870,"restarts":0}]}
+ERR {"ev":1,"pid":25870,"what":"child-start","ppid":25869,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25869,"what":"ready-received","childPid":25870,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":25870,"restarts":0}]}
+ERR {"ev":1,"pid":25869,"what":"echo-result","serialization":"advanced","tag":"small","sentLen":256,"childIsU8":true,"childCtor":"Uint8Array","childLen":256,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25869,"what":"echo-result","serialization":"advanced","tag":"big","sentLen":1048576,"childIsU8":true,"childCtor":"Uint8Array","childLen":1048576,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25869,"what":"stdin-invalid","line":"this is not json"}
+ERR {"ev":1,"pid":25869,"what":"shutdown","why":"stdin-command"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+ERR {"ev":1,"pid":25870,"what":"child-shutdown-msg"}
+ERR {"ev":1,"pid":25869,"what":"parent-saw-disconnect","childPid":25870}
+ERR {"ev":1,"pid":25869,"what":"child-exit","childPid":25870,"code":0,"signal":null,"exitCode":0,"signalCode":null}
+ERR {"ev":1,"pid":25869,"what":"supervisor-exit-0"}
+EXIT supervisor code=0 signal=null
+
+===== bunrun G3.4[eof] :: pass
+cmd: bun run <target>
+facts: {"ready":true,"stdoutLines":3,"stdoutOnlyStatusJson":true,"states":["starting","ready","stopping"],"invalidLineDropped":true,"supExit":{"code":0,"signal":null},"msToExit":16,"childDead":true}
+ERR {"ev":1,"pid":25872,"what":"spawned","runtime":"bun 1.4.5","isCompiled":false,"execPath":"/opt/homebrew/Cellar/bun/1.4.5/bin/bun","args":["<target>","--service","x"],"serialization":"advanced","childPid":25873}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25873,"restarts":0}]}
+ERR {"ev":1,"pid":25873,"what":"child-start","ppid":25872,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25872,"what":"ready-received","childPid":25873,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":25873,"restarts":0}]}
+ERR {"ev":1,"pid":25872,"what":"echo-result","serialization":"advanced","tag":"small","sentLen":256,"childIsU8":true,"childCtor":"Uint8Array","childLen":256,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25872,"what":"echo-result","serialization":"advanced","tag":"big","sentLen":1048576,"childIsU8":true,"childCtor":"Uint8Array","childLen":1048576,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25872,"what":"stdin-invalid","line":"this is not json"}
+ERR {"ev":1,"pid":25872,"what":"shutdown","why":"stdin-eof"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+ERR {"ev":1,"pid":25873,"what":"child-shutdown-msg"}
+ERR {"ev":1,"pid":25872,"what":"parent-saw-disconnect","childPid":25873}
+ERR {"ev":1,"pid":25872,"what":"child-exit","childPid":25873,"code":0,"signal":null,"exitCode":0,"signalCode":null}
+ERR {"ev":1,"pid":25872,"what":"supervisor-exit-0"}
+EXIT supervisor code=0 signal=null
+
+===== bunrun G3.4[stdin=/dev/null, informational] :: pass
+cmd: bun run <target>
+facts: {"supExit":{"code":0,"signal":null},"childDead":true,"why":"stdin-eof"}
+ERR {"ev":1,"pid":25875,"what":"spawned","runtime":"bun 1.4.5","isCompiled":false,"execPath":"/opt/homebrew/Cellar/bun/1.4.5/bin/bun","args":["<target>","--service","x"],"serialization":"advanced","childPid":25876}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25876,"restarts":0}]}
+ERR {"ev":1,"pid":25875,"what":"shutdown","why":"stdin-eof"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+ERR {"ev":1,"pid":25876,"what":"child-start","ppid":25875,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25875,"what":"ready-received","childPid":25876,"msg":{"kind":"ready"}}
+ERR {"ev":1,"pid":25876,"what":"child-shutdown-msg"}
+ERR {"ev":1,"pid":25875,"what":"parent-saw-disconnect","childPid":25876}
+ERR {"ev":1,"pid":25875,"what":"child-exit","childPid":25876,"code":0,"signal":null,"exitCode":0,"signalCode":null}
+ERR {"ev":1,"pid":25875,"what":"supervisor-exit-0"}
+EXIT supervisor code=0 signal=null
+
+===== bunrun G3.5 :: pass
+cmd: bun run <target>
+facts: {"ready":true,"pid1":25879,"exitEvent":{"ev":1,"pid":25878,"what":"child-exit","childPid":25879,"code":null,"signal":"SIGKILL","exitCode":null,"signalCode":"SIGKILL"},"restartedPid":25880,"ipcWorksAfterRestart":true,"states":["starting","ready","degraded","starting","ready","stopping"],"supExit":{"code":0,"signal":null},"pid2Dead":true}
+ERR {"ev":1,"pid":25878,"what":"spawned","runtime":"bun 1.4.5","isCompiled":false,"execPath":"/opt/homebrew/Cellar/bun/1.4.5/bin/bun","args":["<target>","--service","x"],"serialization":"advanced","childPid":25879}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25879,"restarts":0}]}
+ERR {"ev":1,"pid":25879,"what":"child-start","ppid":25878,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25878,"what":"ready-received","childPid":25879,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":25879,"restarts":0}]}
+ERR {"ev":1,"pid":25878,"what":"echo-result","serialization":"advanced","tag":"small","sentLen":256,"childIsU8":true,"childCtor":"Uint8Array","childLen":256,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25878,"what":"echo-result","serialization":"advanced","tag":"big","sentLen":1048576,"childIsU8":true,"childCtor":"Uint8Array","childLen":1048576,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25878,"what":"parent-saw-disconnect","childPid":25879}
+ERR {"ev":1,"pid":25878,"what":"child-exit","childPid":25879,"code":null,"signal":"SIGKILL","exitCode":null,"signalCode":"SIGKILL"}
+OUT {"kind":"status","state":"degraded","services":[{"id":"x","status":"restarting","restarts":1}]}
+ERR {"ev":1,"pid":25878,"what":"spawned","runtime":"bun 1.4.5","isCompiled":false,"execPath":"/opt/homebrew/Cellar/bun/1.4.5/bin/bun","args":["<target>","--service","x"],"serialization":"advanced","childPid":25880}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25880,"restarts":1}]}
+ERR {"ev":1,"pid":25880,"what":"child-start","ppid":25878,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25878,"what":"ready-received","childPid":25880,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":25880,"restarts":1}]}
+ERR {"ev":1,"pid":25878,"what":"echo-result","serialization":"advanced","tag":"small","sentLen":256,"childIsU8":true,"childCtor":"Uint8Array","childLen":256,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25878,"what":"echo-result","serialization":"advanced","tag":"big","sentLen":1048576,"childIsU8":true,"childCtor":"Uint8Array","childLen":1048576,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25878,"what":"shutdown","why":"stdin-command"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":1}]}
+ERR {"ev":1,"pid":25880,"what":"child-shutdown-msg"}
+ERR {"ev":1,"pid":25878,"what":"parent-saw-disconnect","childPid":25880}
+ERR {"ev":1,"pid":25878,"what":"child-exit","childPid":25880,"code":0,"signal":null,"exitCode":0,"signalCode":null}
+ERR {"ev":1,"pid":25878,"what":"supervisor-exit-0"}
+EXIT supervisor code=0 signal=null
+
+===== bunrun SUMMARY
+non-status stdout lines across all runs: 0
+leftover processes killed by driver: 0
+pass    G3.1[advanced]
+partial G3.1[json]
+fail    G3.1[literal-args]
+pass    G3.2
+pass    G3.3
+pass    G3.4[command]
+pass    G3.4[eof]
+pass    G3.4[stdin=/dev/null, informational]
+pass    G3.5

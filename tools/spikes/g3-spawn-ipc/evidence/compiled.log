@@ -1,0 +1,196 @@
+
+===== compiled G3.1[advanced] :: pass
+cmd: <target> --ser advanced --no-restart
+facts: {"ready":true,"readyMsg":{"kind":"ready"},"echoReplies":2,"u8RoundTrip":true,"supExit":{"code":0,"signal":null}}
+ERR {"ev":1,"pid":25746,"what":"spawned","runtime":"bun 1.4.5","isCompiled":true,"execPath":"/private<target>","args":["--service","x"],"serialization":"advanced","childPid":25757}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25757,"restarts":0}]}
+ERR {"ev":1,"pid":25757,"what":"child-start","ppid":25746,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25746,"what":"ready-received","childPid":25757,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":25757,"restarts":0}]}
+ERR {"ev":1,"pid":25746,"what":"echo-result","serialization":"advanced","tag":"small","sentLen":256,"childIsU8":true,"childCtor":"Uint8Array","childLen":256,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25746,"what":"echo-result","serialization":"advanced","tag":"big","sentLen":1048576,"childIsU8":true,"childCtor":"Uint8Array","childLen":1048576,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25746,"what":"shutdown","why":"stdin-command"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+ERR {"ev":1,"pid":25757,"what":"child-shutdown-msg"}
+ERR {"ev":1,"pid":25746,"what":"parent-saw-disconnect","childPid":25757}
+ERR {"ev":1,"pid":25746,"what":"child-exit","childPid":25757,"code":0,"signal":null,"exitCode":0,"signalCode":null}
+ERR {"ev":1,"pid":25746,"what":"supervisor-exit-0"}
+EXIT supervisor code=0 signal=null
+PS  pid ppid pgid stat command
+25746 25744 25742 S    <target> --ser advanced --no-restart
+25757 25746 25757 Ss   /private<target> --service x
+
+===== compiled G3.1[json] :: partial
+cmd: <target> --ser json --no-restart
+facts: {"ready":true,"readyMsg":{"kind":"ready"},"echoReplies":2,"u8RoundTrip":false,"supExit":{"code":0,"signal":null}}
+ERR {"ev":1,"pid":25759,"what":"spawned","runtime":"bun 1.4.5","isCompiled":true,"execPath":"/private<target>","args":["--service","x"],"serialization":"json","childPid":25760}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25760,"restarts":0}]}
+ERR {"ev":1,"pid":25760,"what":"child-start","ppid":25759,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25759,"what":"ready-received","childPid":25760,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":25760,"restarts":0}]}
+ERR {"ev":1,"pid":25759,"what":"echo-result","serialization":"json","tag":"small","sentLen":256,"childIsU8":false,"childCtor":"Object","parentIsU8":false,"parentCtor":"Object","equal":false}
+ERR {"ev":1,"pid":25759,"what":"echo-result","serialization":"json","tag":"big","sentLen":1048576,"childIsU8":false,"childCtor":"Object","parentIsU8":false,"parentCtor":"Object","equal":false}
+ERR {"ev":1,"pid":25759,"what":"shutdown","why":"stdin-command"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+ERR {"ev":1,"pid":25760,"what":"child-shutdown-msg"}
+ERR {"ev":1,"pid":25759,"what":"parent-saw-disconnect","childPid":25760}
+ERR {"ev":1,"pid":25759,"what":"child-exit","childPid":25760,"code":0,"signal":null,"exitCode":0,"signalCode":null}
+ERR {"ev":1,"pid":25759,"what":"supervisor-exit-0"}
+EXIT supervisor code=0 signal=null
+PS  pid ppid pgid stat command
+25759 25744 25742 S    <target> --ser json --no-restart
+25760 25759 25760 Ss   /private<target> --service x
+
+===== compiled G3.1[literal-args] :: pass
+cmd: <target> --literal --no-restart
+facts: {"ready":true,"childExit":{"ev":1,"pid":25762,"what":"child-exit","childPid":25763,"code":0,"signal":null,"exitCode":0,"signalCode":null},"firstEvent":"ready-received"}
+ERR {"ev":1,"pid":25762,"what":"spawned","runtime":"bun 1.4.5","isCompiled":true,"execPath":"/private<target>","args":["--service","x"],"serialization":"advanced","childPid":25763}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25763,"restarts":0}]}
+ERR {"ev":1,"pid":25763,"what":"child-start","ppid":25762,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25762,"what":"ready-received","childPid":25763,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":25763,"restarts":0}]}
+ERR {"ev":1,"pid":25762,"what":"echo-result","serialization":"advanced","tag":"small","sentLen":256,"childIsU8":true,"childCtor":"Uint8Array","childLen":256,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25762,"what":"echo-result","serialization":"advanced","tag":"big","sentLen":1048576,"childIsU8":true,"childCtor":"Uint8Array","childLen":1048576,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25762,"what":"shutdown","why":"stdin-command"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+ERR {"ev":1,"pid":25763,"what":"child-shutdown-msg"}
+ERR {"ev":1,"pid":25762,"what":"parent-saw-disconnect","childPid":25763}
+ERR {"ev":1,"pid":25762,"what":"child-exit","childPid":25763,"code":0,"signal":null,"exitCode":0,"signalCode":null}
+ERR {"ev":1,"pid":25762,"what":"supervisor-exit-0"}
+EXIT supervisor code=0 signal=null
+
+===== compiled G3.2 :: pass
+cmd: <target> --no-restart
+facts: {"ready":true,"childPid":25767,"childSawDisconnect":true,"childDead":true,"msUntilChildGone":3,"supExit":{"code":null,"signal":"SIGKILL"}}
+ERR {"ev":1,"pid":25764,"what":"spawned","runtime":"bun 1.4.5","isCompiled":true,"execPath":"/private<target>","args":["--service","x"],"serialization":"advanced","childPid":25767}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25767,"restarts":0}]}
+ERR {"ev":1,"pid":25767,"what":"child-start","ppid":25764,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25764,"what":"ready-received","childPid":25767,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":25767,"restarts":0}]}
+ERR {"ev":1,"pid":25764,"what":"echo-result","serialization":"advanced","tag":"small","sentLen":256,"childIsU8":true,"childCtor":"Uint8Array","childLen":256,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25764,"what":"echo-result","serialization":"advanced","tag":"big","sentLen":1048576,"childIsU8":true,"childCtor":"Uint8Array","childLen":1048576,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25767,"what":"child-disconnect","ppidNow":1}
+EXIT supervisor code=null signal=SIGKILL
+PS before kill -9 supervisor
+25764 25744 25742 S    <target> --no-restart
+25767 25764 25767 Ss   /private<target> --service x
+PS after
+(no rows)
+
+===== compiled G3.3 :: pass
+cmd: <target> --with-grandchild --no-restart
+facts: {"ready":true,"childPid":25784,"gcPid":25785,"killReturned":true,"killThrow":null,"childAndGrandchildDead":true,"supervisorSurvived":true,"childExit":{"ev":1,"pid":25783,"what":"child-exit","childPid":25784,"code":null,"signal":"SIGKILL","exitCode":null,"signalCode":"SIGKILL"}}
+ERR {"ev":1,"pid":25783,"what":"spawned","runtime":"bun 1.4.5","isCompiled":true,"execPath":"/private<target>","args":["--service","x","--with-grandchild"],"serialization":"advanced","childPid":25784}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25784,"restarts":0}]}
+ERR {"ev":1,"pid":25784,"what":"child-start","ppid":25783,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25784,"what":"grandchild-spawned","gcPid":25785}
+ERR {"ev":1,"pid":25783,"what":"ready-received","childPid":25784,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":25784,"restarts":0}]}
+ERR {"ev":1,"pid":25783,"what":"echo-result","serialization":"advanced","tag":"small","sentLen":256,"childIsU8":true,"childCtor":"Uint8Array","childLen":256,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25783,"what":"echo-result","serialization":"advanced","tag":"big","sentLen":1048576,"childIsU8":true,"childCtor":"Uint8Array","childLen":1048576,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25785,"what":"grandchild-start","ppid":25784}
+ERR {"ev":1,"pid":25783,"what":"killgroup","target":-25784,"returned":true}
+ERR {"ev":1,"pid":25783,"what":"parent-saw-disconnect","childPid":25784}
+ERR {"ev":1,"pid":25783,"what":"child-exit","childPid":25784,"code":null,"signal":"SIGKILL","exitCode":null,"signalCode":"SIGKILL"}
+OUT {"kind":"status","state":"error","services":[{"id":"x","status":"failed","restarts":0}]}
+ERR {"ev":1,"pid":25783,"what":"shutdown","why":"stdin-command"}
+ERR {"ev":1,"pid":25783,"what":"supervisor-exit-0"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+EXIT supervisor code=0 signal=null
+PS before
+25783 25744 25742 S    <target> --with-grandchild --no-restart
+25784 25783 25784 Ss   /private<target> --service x --with-grandchild
+25785 25784 25784 S    /private<target> --service grandchild
+PS after
+25783 25744 25742 S    <target> --with-grandchild --no-restart
+
+===== compiled G3.4[command] :: pass
+cmd: <target>
+facts: {"ready":true,"stdoutLines":3,"stdoutOnlyStatusJson":true,"states":["starting","ready","stopping"],"invalidLineDropped":true,"supExit":{"code":0,"signal":null},"msToExit":16,"childDead":true}
+ERR {"ev":1,"pid":25792,"what":"spawned","runtime":"bun 1.4.5","isCompiled":true,"execPath":"/private<target>","args":["--service","x"],"serialization":"advanced","childPid":25793}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25793,"restarts":0}]}
+ERR {"ev":1,"pid":25793,"what":"child-start","ppid":25792,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25792,"what":"ready-received","childPid":25793,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":25793,"restarts":0}]}
+ERR {"ev":1,"pid":25792,"what":"echo-result","serialization":"advanced","tag":"small","sentLen":256,"childIsU8":true,"childCtor":"Uint8Array","childLen":256,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25792,"what":"stdin-invalid","line":"this is not json"}
+ERR {"ev":1,"pid":25792,"what":"echo-result","serialization":"advanced","tag":"big","sentLen":1048576,"childIsU8":true,"childCtor":"Uint8Array","childLen":1048576,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25792,"what":"shutdown","why":"stdin-command"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+ERR {"ev":1,"pid":25793,"what":"child-shutdown-msg"}
+ERR {"ev":1,"pid":25792,"what":"parent-saw-disconnect","childPid":25793}
+ERR {"ev":1,"pid":25792,"what":"child-exit","childPid":25793,"code":0,"signal":null,"exitCode":0,"signalCode":null}
+ERR {"ev":1,"pid":25792,"what":"supervisor-exit-0"}
+EXIT supervisor code=0 signal=null
+
+===== compiled G3.4[eof] :: pass
+cmd: <target>
+facts: {"ready":true,"stdoutLines":3,"stdoutOnlyStatusJson":true,"states":["starting","ready","stopping"],"invalidLineDropped":true,"supExit":{"code":0,"signal":null},"msToExit":16,"childDead":true}
+ERR {"ev":1,"pid":25795,"what":"spawned","runtime":"bun 1.4.5","isCompiled":true,"execPath":"/private<target>","args":["--service","x"],"serialization":"advanced","childPid":25796}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25796,"restarts":0}]}
+ERR {"ev":1,"pid":25796,"what":"child-start","ppid":25795,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25795,"what":"ready-received","childPid":25796,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":25796,"restarts":0}]}
+ERR {"ev":1,"pid":25795,"what":"echo-result","serialization":"advanced","tag":"small","sentLen":256,"childIsU8":true,"childCtor":"Uint8Array","childLen":256,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25795,"what":"echo-result","serialization":"advanced","tag":"big","sentLen":1048576,"childIsU8":true,"childCtor":"Uint8Array","childLen":1048576,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25795,"what":"stdin-invalid","line":"this is not json"}
+ERR {"ev":1,"pid":25795,"what":"shutdown","why":"stdin-eof"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+ERR {"ev":1,"pid":25796,"what":"child-shutdown-msg"}
+ERR {"ev":1,"pid":25795,"what":"parent-saw-disconnect","childPid":25796}
+ERR {"ev":1,"pid":25795,"what":"child-exit","childPid":25796,"code":0,"signal":null,"exitCode":0,"signalCode":null}
+ERR {"ev":1,"pid":25795,"what":"supervisor-exit-0"}
+EXIT supervisor code=0 signal=null
+
+===== compiled G3.4[stdin=/dev/null, informational] :: pass
+cmd: <target>
+facts: {"supExit":{"code":0,"signal":null},"childDead":true,"why":"stdin-eof"}
+ERR {"ev":1,"pid":25798,"what":"spawned","runtime":"bun 1.4.5","isCompiled":true,"execPath":"/private<target>","args":["--service","x"],"serialization":"advanced","childPid":25799}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25799,"restarts":0}]}
+ERR {"ev":1,"pid":25798,"what":"shutdown","why":"stdin-eof"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+ERR {"ev":1,"pid":25799,"what":"child-start","ppid":25798,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25799,"what":"child-shutdown-msg"}
+ERR {"ev":1,"pid":25798,"what":"ready-received","childPid":25799,"msg":{"kind":"ready"}}
+ERR {"ev":1,"pid":25798,"what":"parent-saw-disconnect","childPid":25799}
+ERR {"ev":1,"pid":25798,"what":"child-exit","childPid":25799,"code":0,"signal":null,"exitCode":0,"signalCode":null}
+ERR {"ev":1,"pid":25798,"what":"supervisor-exit-0"}
+EXIT supervisor code=0 signal=null
+
+===== compiled G3.5 :: pass
+cmd: <target>
+facts: {"ready":true,"pid1":25802,"exitEvent":{"ev":1,"pid":25801,"what":"child-exit","childPid":25802,"code":null,"signal":"SIGKILL","exitCode":null,"signalCode":"SIGKILL"},"restartedPid":25812,"ipcWorksAfterRestart":true,"states":["starting","ready","degraded","starting","ready","stopping"],"supExit":{"code":0,"signal":null},"pid2Dead":true}
+ERR {"ev":1,"pid":25801,"what":"spawned","runtime":"bun 1.4.5","isCompiled":true,"execPath":"/private<target>","args":["--service","x"],"serialization":"advanced","childPid":25802}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25802,"restarts":0}]}
+ERR {"ev":1,"pid":25802,"what":"child-start","ppid":25801,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25801,"what":"ready-received","childPid":25802,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":25802,"restarts":0}]}
+ERR {"ev":1,"pid":25801,"what":"parent-saw-disconnect","childPid":25802}
+ERR {"ev":1,"pid":25801,"what":"child-exit","childPid":25802,"code":null,"signal":"SIGKILL","exitCode":null,"signalCode":"SIGKILL"}
+OUT {"kind":"status","state":"degraded","services":[{"id":"x","status":"restarting","restarts":1}]}
+ERR {"ev":1,"pid":25801,"what":"spawned","runtime":"bun 1.4.5","isCompiled":true,"execPath":"/private<target>","args":["--service","x"],"serialization":"advanced","childPid":25812}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25812,"restarts":1}]}
+ERR {"ev":1,"pid":25812,"what":"child-start","ppid":25801,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25801,"what":"ready-received","childPid":25812,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":25812,"restarts":1}]}
+ERR {"ev":1,"pid":25801,"what":"echo-result","serialization":"advanced","tag":"small","sentLen":256,"childIsU8":true,"childCtor":"Uint8Array","childLen":256,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25801,"what":"echo-result","serialization":"advanced","tag":"big","sentLen":1048576,"childIsU8":true,"childCtor":"Uint8Array","childLen":1048576,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25801,"what":"shutdown","why":"stdin-command"}
+ERR {"ev":1,"pid":25812,"what":"child-shutdown-msg"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":1}]}
+ERR {"ev":1,"pid":25801,"what":"child-exit","childPid":25812,"code":0,"signal":null,"exitCode":0,"signalCode":null}
+ERR {"ev":1,"pid":25801,"what":"supervisor-exit-0"}
+EXIT supervisor code=0 signal=null
+
+===== compiled SUMMARY
+non-status stdout lines across all runs: 0
+leftover processes killed by driver: 0
+pass    G3.1[advanced]
+partial G3.1[json]
+pass    G3.1[literal-args]
+pass    G3.2
+pass    G3.3
+pass    G3.4[command]
+pass    G3.4[eof]
+pass    G3.4[stdin=/dev/null, informational]
+pass    G3.5

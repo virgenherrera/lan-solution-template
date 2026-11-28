@@ -1,0 +1,14 @@
+{
+  "extends": "../../../apps/api-gateway/tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "../../..",
+    "typeRoots": ["../../../apps/api-gateway/node_modules/@types"],
+    "paths": {
+      "@nestjs/common": ["../../../apps/api-gateway/node_modules/@nestjs/common/index.js"],
+      "@nestjs/core": ["../../../apps/api-gateway/node_modules/@nestjs/core/index.js"],
+      "reflect-metadata": ["../../../apps/api-gateway/node_modules/reflect-metadata/Reflect.js"],
+      "express": ["../../../apps/api-gateway/node_modules/@types/express/index.d.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"]
+}

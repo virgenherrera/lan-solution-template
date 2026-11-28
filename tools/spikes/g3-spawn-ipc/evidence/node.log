@@ -1,0 +1,269 @@
+
+===== node G3.1[advanced] :: pass
+cmd: node <target> --ser advanced --no-restart
+facts: {"ready":true,"readyMsg":{"kind":"ready"},"echoReplies":2,"u8RoundTrip":true,"supExit":{"code":0,"signal":null}}
+ERR (node:25914) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<target> is not specified and it doesn't parse as CommonJS.
+ERR Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+ERR To eliminate this warning, add "type": "module" to <repo>/package.json.
+ERR (Use `node --trace-warnings ...` to show where the warning was created)
+ERR {"ev":1,"pid":25914,"what":"spawned","runtime":"node v26.13.0","isCompiled":false,"execPath":"~/.nvm/versions/node/v26.13.0/bin/node","args":["<target>","--service","x"],"serialization":"advanced","childPid":25915}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25915,"restarts":0}]}
+ERR (node:25915) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<target> is not specified and it doesn't parse as CommonJS.
+ERR Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+ERR To eliminate this warning, add "type": "module" to <repo>/package.json.
+ERR (Use `node --trace-warnings ...` to show where the warning was created)
+ERR {"ev":1,"pid":25915,"what":"child-start","ppid":25914,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25914,"what":"ready-received","childPid":25915,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":25915,"restarts":0}]}
+ERR {"ev":1,"pid":25914,"what":"echo-result","serialization":"advanced","tag":"small","sentLen":256,"childIsU8":true,"childCtor":"Uint8Array","childLen":256,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25914,"what":"echo-result","serialization":"advanced","tag":"big","sentLen":1048576,"childIsU8":true,"childCtor":"Uint8Array","childLen":1048576,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":25914,"what":"shutdown","why":"stdin-command"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+ERR {"ev":1,"pid":25915,"what":"child-shutdown-msg"}
+ERR {"ev":1,"pid":25914,"what":"parent-saw-disconnect","childPid":25915}
+ERR {"ev":1,"pid":25914,"what":"child-exit","childPid":25915,"code":0,"signal":null,"exitCode":0,"signalCode":null}
+ERR {"ev":1,"pid":25914,"what":"supervisor-exit-0"}
+EXIT supervisor code=0 signal=null
+PS  pid ppid pgid stat command
+25914 25913 25742 S    node <target> --ser advanced --no-restart
+25915 25914 25915 Ss   ~/.nvm/versions/node/v26.13.0/bin/node <target> --service x
+
+===== node G3.1[json] :: partial
+cmd: node <target> --ser json --no-restart
+facts: {"ready":true,"readyMsg":{"kind":"ready"},"echoReplies":2,"u8RoundTrip":false,"supExit":{"code":0,"signal":null}}
+ERR (node:25922) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<target> is not specified and it doesn't parse as CommonJS.
+ERR Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+ERR To eliminate this warning, add "type": "module" to <repo>/package.json.
+ERR (Use `node --trace-warnings ...` to show where the warning was created)
+ERR {"ev":1,"pid":25922,"what":"spawned","runtime":"node v26.13.0","isCompiled":false,"execPath":"~/.nvm/versions/node/v26.13.0/bin/node","args":["<target>","--service","x"],"serialization":"json","childPid":25940}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":25940,"restarts":0}]}
+ERR (node:25940) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<target> is not specified and it doesn't parse as CommonJS.
+ERR Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+ERR To eliminate this warning, add "type": "module" to <repo>/package.json.
+ERR (Use `node --trace-warnings ...` to show where the warning was created)
+ERR {"ev":1,"pid":25940,"what":"child-start","ppid":25922,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":25922,"what":"ready-received","childPid":25940,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":25940,"restarts":0}]}
+ERR {"ev":1,"pid":25922,"what":"echo-result","serialization":"json","tag":"small","sentLen":256,"childIsU8":false,"childCtor":"Object","parentIsU8":false,"parentCtor":"Object","equal":false}
+ERR {"ev":1,"pid":25922,"what":"echo-result","serialization":"json","tag":"big","sentLen":1048576,"childIsU8":false,"childCtor":"Object","parentIsU8":false,"parentCtor":"Object","equal":false}
+ERR {"ev":1,"pid":25922,"what":"shutdown","why":"stdin-command"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+ERR {"ev":1,"pid":25940,"what":"child-shutdown-msg"}
+ERR {"ev":1,"pid":25922,"what":"parent-saw-disconnect","childPid":25940}
+ERR {"ev":1,"pid":25922,"what":"child-exit","childPid":25940,"code":0,"signal":null,"exitCode":0,"signalCode":null}
+ERR {"ev":1,"pid":25922,"what":"supervisor-exit-0"}
+EXIT supervisor code=0 signal=null
+PS  pid ppid pgid stat command
+25922 25913 25742 S    node <target> --ser json --no-restart
+25940 25922 25940 Ss   ~/.nvm/versions/node/v26.13.0/bin/node <target> --service x
+
+===== node G3.1[literal-args] :: fail
+cmd: node <target> --literal --no-restart
+facts: {"ready":false,"childExit":{"ev":1,"pid":25990,"what":"child-exit","childPid":26012,"code":9,"signal":null,"exitCode":9,"signalCode":null},"firstEvent":"child-exit"}
+ERR (node:25990) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<target> is not specified and it doesn't parse as CommonJS.
+ERR Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+ERR To eliminate this warning, add "type": "module" to <repo>/package.json.
+ERR (Use `node --trace-warnings ...` to show where the warning was created)
+ERR {"ev":1,"pid":25990,"what":"spawned","runtime":"node v26.13.0","isCompiled":false,"execPath":"~/.nvm/versions/node/v26.13.0/bin/node","args":["--service","x"],"serialization":"advanced","childPid":26012}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":26012,"restarts":0}]}
+ERR ~/.nvm/versions/node/v26.13.0/bin/node: bad option: --service
+ERR {"ev":1,"pid":25990,"what":"parent-saw-disconnect","childPid":26012}
+ERR {"ev":1,"pid":25990,"what":"child-exit","childPid":26012,"code":9,"signal":null,"exitCode":9,"signalCode":null}
+OUT {"kind":"status","state":"error","services":[{"id":"x","status":"failed","restarts":0}]}
+ERR {"ev":1,"pid":25990,"what":"shutdown","why":"stdin-command"}
+ERR {"ev":1,"pid":25990,"what":"supervisor-exit-0"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+EXIT supervisor code=0 signal=null
+
+===== node G3.2 :: pass
+cmd: node <target> --no-restart
+facts: {"ready":true,"childPid":26050,"childSawDisconnect":true,"childDead":true,"msUntilChildGone":21,"supExit":{"code":null,"signal":"SIGKILL"}}
+ERR (node:26038) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<target> is not specified and it doesn't parse as CommonJS.
+ERR Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+ERR To eliminate this warning, add "type": "module" to <repo>/package.json.
+ERR (Use `node --trace-warnings ...` to show where the warning was created)
+ERR {"ev":1,"pid":26038,"what":"spawned","runtime":"node v26.13.0","isCompiled":false,"execPath":"~/.nvm/versions/node/v26.13.0/bin/node","args":["<target>","--service","x"],"serialization":"advanced","childPid":26050}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":26050,"restarts":0}]}
+ERR (node:26050) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<target> is not specified and it doesn't parse as CommonJS.
+ERR Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+ERR To eliminate this warning, add "type": "module" to <repo>/package.json.
+ERR (Use `node --trace-warnings ...` to show where the warning was created)
+ERR {"ev":1,"pid":26050,"what":"child-start","ppid":26038,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":26038,"what":"ready-received","childPid":26050,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":26050,"restarts":0}]}
+ERR {"ev":1,"pid":26038,"what":"echo-result","serialization":"advanced","tag":"small","sentLen":256,"childIsU8":true,"childCtor":"Uint8Array","childLen":256,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":26038,"what":"echo-result","serialization":"advanced","tag":"big","sentLen":1048576,"childIsU8":true,"childCtor":"Uint8Array","childLen":1048576,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":26050,"what":"child-disconnect","ppidNow":1}
+EXIT supervisor code=null signal=SIGKILL
+PS before kill -9 supervisor
+26038 25913 25742 S    node <target> --no-restart
+26050 26038 26050 Ss   ~/.nvm/versions/node/v26.13.0/bin/node <target> --service x
+PS after
+(no rows)
+
+===== node G3.3 :: pass
+cmd: node <target> --with-grandchild --no-restart
+facts: {"ready":true,"childPid":26074,"gcPid":26077,"killReturned":true,"killThrow":null,"childAndGrandchildDead":true,"supervisorSurvived":true,"childExit":{"ev":1,"pid":26067,"what":"child-exit","childPid":26074,"code":null,"signal":"SIGKILL","exitCode":null,"signalCode":"SIGKILL"}}
+ERR (node:26067) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<target> is not specified and it doesn't parse as CommonJS.
+ERR Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+ERR To eliminate this warning, add "type": "module" to <repo>/package.json.
+ERR (Use `node --trace-warnings ...` to show where the warning was created)
+ERR {"ev":1,"pid":26067,"what":"spawned","runtime":"node v26.13.0","isCompiled":false,"execPath":"~/.nvm/versions/node/v26.13.0/bin/node","args":["<target>","--service","x","--with-grandchild"],"serialization":"advanced","childPid":26074}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":26074,"restarts":0}]}
+ERR (node:26074) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<target> is not specified and it doesn't parse as CommonJS.
+ERR Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+ERR To eliminate this warning, add "type": "module" to <repo>/package.json.
+ERR (Use `node --trace-warnings ...` to show where the warning was created)
+ERR {"ev":1,"pid":26074,"what":"child-start","ppid":26067,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":26074,"what":"grandchild-spawned","gcPid":26077}
+ERR {"ev":1,"pid":26067,"what":"ready-received","childPid":26074,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":26074,"restarts":0}]}
+ERR {"ev":1,"pid":26067,"what":"echo-result","serialization":"advanced","tag":"small","sentLen":256,"childIsU8":true,"childCtor":"Uint8Array","childLen":256,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":26067,"what":"echo-result","serialization":"advanced","tag":"big","sentLen":1048576,"childIsU8":true,"childCtor":"Uint8Array","childLen":1048576,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR (node:26077) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<target> is not specified and it doesn't parse as CommonJS.
+ERR Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+ERR To eliminate this warning, add "type": "module" to <repo>/package.json.
+ERR (Use `node --trace-warnings ...` to show where the warning was created)
+ERR {"ev":1,"pid":26077,"what":"grandchild-start","ppid":26074}
+ERR {"ev":1,"pid":26067,"what":"killgroup","target":-26074,"returned":true}
+ERR {"ev":1,"pid":26067,"what":"parent-saw-disconnect","childPid":26074}
+ERR {"ev":1,"pid":26067,"what":"child-exit","childPid":26074,"code":null,"signal":"SIGKILL","exitCode":null,"signalCode":"SIGKILL"}
+OUT {"kind":"status","state":"error","services":[{"id":"x","status":"failed","restarts":0}]}
+ERR {"ev":1,"pid":26067,"what":"shutdown","why":"stdin-command"}
+ERR {"ev":1,"pid":26067,"what":"supervisor-exit-0"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+EXIT supervisor code=0 signal=null
+PS before
+26067 25913 25742 S    node <target> --with-grandchild --no-restart
+26074 26067 26074 Ss   ~/.nvm/versions/node/v26.13.0/bin/node <target> --service x --with-grandchild
+26077 26074 26074 R    ~/.nvm/versions/node/v26.13.0/bin/node <target> --service grandchild
+PS after
+26067 25913 25742 S    node <target> --with-grandchild --no-restart
+
+===== node G3.4[command] :: pass
+cmd: node <target>
+facts: {"ready":true,"stdoutLines":3,"stdoutOnlyStatusJson":true,"states":["starting","ready","stopping"],"invalidLineDropped":true,"supExit":{"code":0,"signal":null},"msToExit":16,"childDead":true}
+ERR (node:26088) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<target> is not specified and it doesn't parse as CommonJS.
+ERR Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+ERR To eliminate this warning, add "type": "module" to <repo>/package.json.
+ERR (Use `node --trace-warnings ...` to show where the warning was created)
+ERR {"ev":1,"pid":26088,"what":"spawned","runtime":"node v26.13.0","isCompiled":false,"execPath":"~/.nvm/versions/node/v26.13.0/bin/node","args":["<target>","--service","x"],"serialization":"advanced","childPid":26091}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":26091,"restarts":0}]}
+ERR (node:26091) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<target> is not specified and it doesn't parse as CommonJS.
+ERR Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+ERR To eliminate this warning, add "type": "module" to <repo>/package.json.
+ERR (Use `node --trace-warnings ...` to show where the warning was created)
+ERR {"ev":1,"pid":26091,"what":"child-start","ppid":26088,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":26088,"what":"ready-received","childPid":26091,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":26091,"restarts":0}]}
+ERR {"ev":1,"pid":26088,"what":"echo-result","serialization":"advanced","tag":"small","sentLen":256,"childIsU8":true,"childCtor":"Uint8Array","childLen":256,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":26088,"what":"echo-result","serialization":"advanced","tag":"big","sentLen":1048576,"childIsU8":true,"childCtor":"Uint8Array","childLen":1048576,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":26088,"what":"stdin-invalid","line":"this is not json"}
+ERR {"ev":1,"pid":26088,"what":"shutdown","why":"stdin-command"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+ERR {"ev":1,"pid":26091,"what":"child-shutdown-msg"}
+ERR {"ev":1,"pid":26088,"what":"parent-saw-disconnect","childPid":26091}
+ERR {"ev":1,"pid":26088,"what":"child-exit","childPid":26091,"code":0,"signal":null,"exitCode":0,"signalCode":null}
+ERR {"ev":1,"pid":26088,"what":"supervisor-exit-0"}
+EXIT supervisor code=0 signal=null
+
+===== node G3.4[eof] :: pass
+cmd: node <target>
+facts: {"ready":true,"stdoutLines":3,"stdoutOnlyStatusJson":true,"states":["starting","ready","stopping"],"invalidLineDropped":true,"supExit":{"code":0,"signal":null},"msToExit":16,"childDead":true}
+ERR (node:26098) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<target> is not specified and it doesn't parse as CommonJS.
+ERR Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+ERR To eliminate this warning, add "type": "module" to <repo>/package.json.
+ERR (Use `node --trace-warnings ...` to show where the warning was created)
+ERR {"ev":1,"pid":26098,"what":"spawned","runtime":"node v26.13.0","isCompiled":false,"execPath":"~/.nvm/versions/node/v26.13.0/bin/node","args":["<target>","--service","x"],"serialization":"advanced","childPid":26101}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":26101,"restarts":0}]}
+ERR (node:26101) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<target> is not specified and it doesn't parse as CommonJS.
+ERR Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+ERR To eliminate this warning, add "type": "module" to <repo>/package.json.
+ERR (Use `node --trace-warnings ...` to show where the warning was created)
+ERR {"ev":1,"pid":26101,"what":"child-start","ppid":26098,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":26098,"what":"ready-received","childPid":26101,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":26101,"restarts":0}]}
+ERR {"ev":1,"pid":26098,"what":"echo-result","serialization":"advanced","tag":"small","sentLen":256,"childIsU8":true,"childCtor":"Uint8Array","childLen":256,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":26098,"what":"echo-result","serialization":"advanced","tag":"big","sentLen":1048576,"childIsU8":true,"childCtor":"Uint8Array","childLen":1048576,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":26098,"what":"stdin-invalid","line":"this is not json"}
+ERR {"ev":1,"pid":26098,"what":"shutdown","why":"stdin-eof"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+ERR {"ev":1,"pid":26101,"what":"child-shutdown-msg"}
+ERR {"ev":1,"pid":26098,"what":"parent-saw-disconnect","childPid":26101}
+ERR {"ev":1,"pid":26098,"what":"child-exit","childPid":26101,"code":0,"signal":null,"exitCode":0,"signalCode":null}
+ERR {"ev":1,"pid":26098,"what":"supervisor-exit-0"}
+EXIT supervisor code=0 signal=null
+
+===== node G3.4[stdin=/dev/null, informational] :: pass
+cmd: node <target>
+facts: {"supExit":{"code":0,"signal":null},"childDead":true,"why":"stdin-eof"}
+ERR (node:26107) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<target> is not specified and it doesn't parse as CommonJS.
+ERR Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+ERR To eliminate this warning, add "type": "module" to <repo>/package.json.
+ERR (Use `node --trace-warnings ...` to show where the warning was created)
+ERR {"ev":1,"pid":26107,"what":"spawned","runtime":"node v26.13.0","isCompiled":false,"execPath":"~/.nvm/versions/node/v26.13.0/bin/node","args":["<target>","--service","x"],"serialization":"advanced","childPid":26114}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":26114,"restarts":0}]}
+ERR {"ev":1,"pid":26107,"what":"shutdown","why":"stdin-eof"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":0}]}
+ERR (node:26114) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<target> is not specified and it doesn't parse as CommonJS.
+ERR Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+ERR To eliminate this warning, add "type": "module" to <repo>/package.json.
+ERR (Use `node --trace-warnings ...` to show where the warning was created)
+ERR {"ev":1,"pid":26114,"what":"child-start","ppid":26107,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":26114,"what":"child-shutdown-msg"}
+ERR {"ev":1,"pid":26107,"what":"ready-received","childPid":26114,"msg":{"kind":"ready"}}
+ERR {"ev":1,"pid":26107,"what":"parent-saw-disconnect","childPid":26114}
+ERR {"ev":1,"pid":26107,"what":"child-exit","childPid":26114,"code":0,"signal":null,"exitCode":0,"signalCode":null}
+ERR {"ev":1,"pid":26107,"what":"supervisor-exit-0"}
+EXIT supervisor code=0 signal=null
+
+===== node G3.5 :: pass
+cmd: node <target>
+facts: {"ready":true,"pid1":26139,"exitEvent":{"ev":1,"pid":26127,"what":"child-exit","childPid":26139,"code":null,"signal":"SIGKILL","exitCode":null,"signalCode":"SIGKILL"},"restartedPid":26159,"ipcWorksAfterRestart":true,"states":["starting","ready","degraded","starting","ready","stopping"],"supExit":{"code":0,"signal":null},"pid2Dead":true}
+ERR (node:26127) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<target> is not specified and it doesn't parse as CommonJS.
+ERR Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+ERR To eliminate this warning, add "type": "module" to <repo>/package.json.
+ERR (Use `node --trace-warnings ...` to show where the warning was created)
+ERR {"ev":1,"pid":26127,"what":"spawned","runtime":"node v26.13.0","isCompiled":false,"execPath":"~/.nvm/versions/node/v26.13.0/bin/node","args":["<target>","--service","x"],"serialization":"advanced","childPid":26139}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":26139,"restarts":0}]}
+ERR (node:26139) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<target> is not specified and it doesn't parse as CommonJS.
+ERR Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+ERR To eliminate this warning, add "type": "module" to <repo>/package.json.
+ERR (Use `node --trace-warnings ...` to show where the warning was created)
+ERR {"ev":1,"pid":26139,"what":"child-start","ppid":26127,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":26127,"what":"ready-received","childPid":26139,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":26139,"restarts":0}]}
+ERR {"ev":1,"pid":26127,"what":"parent-saw-disconnect","childPid":26139}
+ERR {"ev":1,"pid":26127,"what":"child-exit","childPid":26139,"code":null,"signal":"SIGKILL","exitCode":null,"signalCode":"SIGKILL"}
+OUT {"kind":"status","state":"degraded","services":[{"id":"x","status":"restarting","restarts":1}]}
+ERR {"ev":1,"pid":26127,"what":"spawned","runtime":"node v26.13.0","isCompiled":false,"execPath":"~/.nvm/versions/node/v26.13.0/bin/node","args":["<target>","--service","x"],"serialization":"advanced","childPid":26159}
+OUT {"kind":"status","state":"starting","services":[{"id":"x","status":"starting","pid":26159,"restarts":1}]}
+ERR (node:26159) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<target> is not specified and it doesn't parse as CommonJS.
+ERR Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+ERR To eliminate this warning, add "type": "module" to <repo>/package.json.
+ERR (Use `node --trace-warnings ...` to show where the warning was created)
+ERR {"ev":1,"pid":26159,"what":"child-start","ppid":26127,"hasSend":"function","connected":true}
+ERR {"ev":1,"pid":26127,"what":"ready-received","childPid":26159,"msg":{"kind":"ready"}}
+OUT {"kind":"status","state":"ready","services":[{"id":"x","status":"ready","pid":26159,"restarts":1}]}
+ERR {"ev":1,"pid":26127,"what":"echo-result","serialization":"advanced","tag":"small","sentLen":256,"childIsU8":true,"childCtor":"Uint8Array","childLen":256,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":26127,"what":"echo-result","serialization":"advanced","tag":"big","sentLen":1048576,"childIsU8":true,"childCtor":"Uint8Array","childLen":1048576,"parentIsU8":true,"parentCtor":"Uint8Array","equal":true}
+ERR {"ev":1,"pid":26127,"what":"shutdown","why":"stdin-command"}
+OUT {"kind":"status","state":"stopping","services":[{"id":"x","status":"stopping","restarts":1}]}
+ERR {"ev":1,"pid":26159,"what":"child-shutdown-msg"}
+ERR {"ev":1,"pid":26127,"what":"parent-saw-disconnect","childPid":26159}
+ERR {"ev":1,"pid":26127,"what":"child-exit","childPid":26159,"code":0,"signal":null,"exitCode":0,"signalCode":null}
+ERR {"ev":1,"pid":26127,"what":"supervisor-exit-0"}
+EXIT supervisor code=0 signal=null
+
+===== node SUMMARY
+non-status stdout lines across all runs: 0
+leftover processes killed by driver: 0
+pass    G3.1[advanced]
+partial G3.1[json]
+fail    G3.1[literal-args]
+pass    G3.2
+pass    G3.3
+pass    G3.4[command]
+pass    G3.4[eof]
+pass    G3.4[stdin=/dev/null, informational]
+pass    G3.5

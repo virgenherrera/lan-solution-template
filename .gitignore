@@ -35,3 +35,6 @@ dist/
 
 # Personal agent model routing (Pi); not shared.
 /.pi/
+
+# bun build --compile leaves an ~88 MB temp file in the build cwd (spike rule R3).
+.*.bun-build

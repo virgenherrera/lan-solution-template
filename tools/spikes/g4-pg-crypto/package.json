@@ -1,0 +1,16 @@
+{
+  "name": "@lan-solution-template/spike-g4-pg-crypto",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Throwaway T6 gate spike G4 (TLS, Nest HTTPS, pg). Not product code.",
+  "dependencies": {
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/platform-express": "catalog:",
+    "@nestjs/platform-node": "catalog:",
+    "pg": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:"
+  }
+}
