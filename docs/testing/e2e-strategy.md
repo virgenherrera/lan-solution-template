@@ -12,7 +12,7 @@ Suite file: `apps/api-gateway-e2e/src/gateway.e2e.test.ts`. Runner: `bun test`.
 |---|---|
 | Subject | The compiled binary `dist/api-gateway`, copied into a fresh temp base dir per test. |
 | Environment | `/usr/bin/env -i`: empty, plus only the variables a test passes. |
-| Config | `<base>/config/config.json`, written by the test with a free port from `freePort()`. |
+| Config | `<base>/config/config.json`, written by the test with a free port from `freePort()` and `db` `{engine: sqlite, file: app.sqlite}`. |
 | Working directory | An unrelated temp dir, so the cwd is not the base. |
 | Cleanup | `finally` kills the process and removes the temp dirs. |
 | Build | None by hand: the Nx target `api-gateway-e2e:e2e` depends on `api-gateway:compile`, which depends on `web:build`. |
@@ -28,7 +28,8 @@ Reproduce: `pnpm nx show project api-gateway-e2e --json | jq -c '.targets.e2e | 
 | Helper | Use |
 |---|---|
 | `withGateway(act, env?)` | Starts the binary with a valid config, waits for `/api/health`, runs `act(baseUrl)`, always cleans up. |
-| `startupFailure(config, env?)` | Runs the binary with the given config text (`null` = no file) and returns exit code and stderr. |
+| `startupFailure(config, env?)` | Runs the binary with the given config text (`null` = no file) and returns exit code, stderr and whether `data` and `config` exist. |
+| `makeGatewayBase(db?)` / `runGateway(dir, port, act)` | Prepare a base with a valid config, then start the binary in it; call `runGateway` twice on one base to test a restart. |
 | `makeBase(config)` | Creates the temp base dir with the binary and optional config. |
 | `freePort()` | Asks the OS for a free port. |
 
@@ -47,8 +48,8 @@ Only a system edge: the clock, the network beyond the app, the OS process table,
 
 | Engine | Rule | Status |
 |---|---|---|
-| SQLite | A real SQLite file in a temp base dir. | not built (no database code exists) |
-| PostgreSQL | A real server in a container. | not built (no database code exists) |
+| SQLite | A real SQLite file in a temp base dir (`<base>/data/app.sqlite`); tests read it with `bun:sqlite` only to tamper with or inspect it. | in use |
+| PostgreSQL | A real server in a container. | not built (no PostgreSQL adapter exists) |
 
 Docker is not used by any current test.
 
@@ -58,7 +59,7 @@ Docker is not used by any current test.
 pnpm nx run api-gateway-e2e:e2e --skip-nx-cache
 ```
 
-Observed on 2026-11-28 (macOS arm64, Bun 1.4.5): exit 0, `10 pass`, `0 fail`, `27 expect() calls`.
+Observed on 2026-11-28 (macOS arm64, Bun 1.4.5): exit 0, `20 pass`, `0 fail`, `51 expect() calls`.
 
 ## Current tests
 
@@ -74,6 +75,16 @@ From the run above:
 8. a config with an unknown key exits 78
 9. an httpPort out of range exits 78
 10. a PORT env different from the config is ignored
+11. first boot creates data, logs and certs with mode 0700 and the database file, and never config
+12. a missing config directory is not created by the boot
+13. a second boot applies no migration again
+14. a tampered migration checksum exits 70 with a db line and never listens
+15. a db.file with a separator exits 78 and creates no data dir
+16. GET /api/health?db=1 answers ok for the database
+17. a vector inserted persists across a restart and is found nearest
+18. nearest ranks by cosine without assuming unit length
+19. a rejected insert answers 400 and leaves stored data unchanged
+20. nearest answers 400 on bad query input
 
 ## Not verified
 

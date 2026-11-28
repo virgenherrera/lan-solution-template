@@ -1,0 +1,48 @@
+import { createHash } from 'node:crypto';
+import type { DbAdapter } from './db-adapter.js';
+import { MIGRATIONS } from './migrations/manifest.js';
+
+const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
+
+// Applies pending migrations, one transaction each. Throws on any checksum drift.
+export function migrate(db: DbAdapter): void {
+  for (const m of MIGRATIONS) {
+    if (sha256(m.sql) !== m.sha256) throw new Error(`migration ${m.name}: embedded file differs from the manifest`);
+  }
+  db.run(
+    `CREATE TABLE IF NOT EXISTS schema_migrations (
+      version INTEGER NOT NULL PRIMARY KEY,
+      name TEXT NOT NULL,
+      checksum TEXT NOT NULL,
+      applied_at TEXT NOT NULL,
+      runtime_version TEXT NOT NULL,
+      duration_ms INTEGER NOT NULL
+    )`,
+    [],
+  );
+  const applied = db.all('SELECT version, name, checksum FROM schema_migrations ORDER BY version', []) as {
+    version: number;
+    name: string;
+    checksum: string;
+  }[];
+  const byVersion = new Map(MIGRATIONS.map((m) => [m.version, m]));
+  for (const row of applied) {
+    const file = byVersion.get(row.version);
+    if (file === undefined) throw new Error(`applied migration ${row.version} is not shipped`);
+    if (file.name !== row.name || file.sha256 !== row.checksum) {
+      throw new Error(`migration ${row.version} ${row.name}: checksum differs from the applied history`);
+    }
+  }
+  const done = new Set(applied.map((r) => r.version));
+  for (const m of [...MIGRATIONS].sort((a, b) => a.version - b.version)) {
+    if (done.has(m.version)) continue;
+    const started = performance.now();
+    db.transaction(() => {
+      db.run(m.sql, []);
+      db.run(
+        'INSERT INTO schema_migrations (version, name, checksum, applied_at, runtime_version, duration_ms) VALUES (?, ?, ?, ?, ?, ?)',
+        [m.version, m.name, m.sha256, new Date().toISOString(), Bun.version, Math.round(performance.now() - started)],
+      );
+    });
+  }
+}

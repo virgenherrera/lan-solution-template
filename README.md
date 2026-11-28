@@ -27,4 +27,11 @@ Before `api-gateway:serve`, copy the example (the `config/` directory is git-ign
 mkdir -p apps/api-gateway/config && cp apps/api-gateway/config.example.json apps/api-gateway/config/config.json
 ```
 
-Block `net`: `bind` (IP literal) and `httpPort` (integer 1-65535). Unknown keys are rejected.
+Block `net`: `bind` (IP literal) and `httpPort` (integer 1-65535). Block `db`: `{ "engine": "sqlite", "file": "<plain file name>" }`; the file lives in `<base>/data/` and a name with a separator is rejected. Unknown keys are rejected.
+
+## Data
+
+At startup the gateway creates `<base>/data`, `<base>/logs` and `<base>/certs` (mode 0700) when missing; it never creates `config`. It then opens the SQLite file, applies the embedded migrations, checks the live schema and only then listens. Any failure there prints `db: <reason>` on stderr and exits with code 70.
+
+- `GET /api/health?db=1` answers `{"status":"ok","db":"ok"}` after a `SELECT 1`.
+- `POST /api/vectors` with `{"id":<integer>,"embedding":[<numbers>]}` stores a vector; `GET /api/vectors/nearest?q=<comma list>&k=<1-100>` returns the k nearest by exact cosine (TypeScript scan, ADR-001).

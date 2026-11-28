@@ -59,6 +59,9 @@ Source: `apps/api-gateway/src/root.module.ts`, `serve-blob/serve-blob.provider.t
 | `GET /main-<hash>.js` | 200, `text/javascript`, `Cache-Control` contains `immutable` | a hashed JS asset named by the index is served as JavaScript |
 | `GET /missing.js` (Accept `text/html`) | 404, not HTML | a missing asset answers 404 |
 | `GET /some/route` (Accept `text/html`) | 200, the index (SPA fallback) | an unknown route with Accept text/html falls back to the index |
+| `GET /api/health?db=1` | 200, `{"status":"ok","db":"ok"}` after `SELECT 1` | GET /api/health?db=1 answers ok for the database |
+| `POST /api/vectors` | 201 `{id,dimensions}`; 400 on bad input, 409 on a duplicate id | a rejected insert answers 400 and leaves stored data unchanged |
+| `GET /api/vectors/nearest?q=<list>&k=<n>` | 200 `{results:[{id,score}]}`, exact cosine, best first; 400 on bad input (k 1-100) | a vector inserted persists across a restart and is found nearest |
 | `GET /api/nope` | 404, Nest JSON body with `statusCode` 404 | GET /api/nope answers the Nest JSON 404 |
 
 Rules read from `serve-blob.provider.ts` (the tests above cover only the rows in the table; the other rules have no test: not verified by a test):
@@ -74,7 +77,7 @@ Reproduce: `pnpm nx run api-gateway-e2e:e2e --skip-nx-cache`, excerpt:
 ```
 ✓ GET /api/health answers 200 with JSON status ok
 ✓ GET / serves the Angular index
- 10 pass
+ 20 pass
  0 fail
 ```
 
@@ -86,6 +89,7 @@ Source: `apps/api-gateway/src/config/{app-config,load-config,base-dir}.ts`, `app
 |---|---|
 | The file is `<base>/config/config.json`, read once at startup, never created by the app. | `load-config.ts`; test: missing config exits 78, names the path on stderr and never listens |
 | Schema: `net.bind` (IPv4 or IPv6 literal), `net.httpPort` (integer 1-65535). Unknown keys are rejected. | `app-config.ts`; tests: a config with an unknown key exits 78, an httpPort out of range exits 78 |
+| Block `db`: `{"engine":"sqlite","file":"<plain file name>"}` (discriminated on `engine`); a name with a separator is rejected. | `app-config.ts`; test: a db.file with a separator exits 78 and creates no data dir |
 | Any read, JSON or schema failure prints one line `config: <path>: <reason>` on stderr and exits 78. | tests above |
 | The environment is not read: `PORT` is ignored. | test: a PORT env different from the config is ignored |
 
@@ -97,7 +101,18 @@ config: /private/var/folders/.../config/config.json: cannot read file (ENOENT)
 exit 78
 ```
 
-Example file (`apps/api-gateway/config.example.json`): `{"net":{"bind":"127.0.0.1","httpPort":3000}}` (formatted over several lines in the file).
+Example file (`apps/api-gateway/config.example.json`): `{"net":{"bind":"127.0.0.1","httpPort":3000},"db":{"engine":"sqlite","file":"app.sqlite"}}` (formatted over several lines in the file).
+
+## Persistence
+
+Source: `apps/api-gateway/src/db/*`, `src/vectors/vectors.controller.ts`.
+
+- Layout: `<base>/{config,data,logs,certs}`. `data`, `logs`, `certs` are created at startup when missing, mode 0700; `config` is never created. Test: first boot creates data, logs and certs with mode 0700 and the database file, and never config.
+- `DbAdapter` is an abstract class used as the injection token (`run`, `all`, `transaction`, `vector`, `introspect`, `close`; `?` placeholders). The only implementation is `SqliteAdapter` on `bun:sqlite`; transactions start with `BEGIN IMMEDIATE`. No extension is loaded.
+- Vectors: Float32 BLOB in `vectors(id, e)`; nearest-k is an exact cosine scan in TypeScript (norms computed, unit length not assumed). Test: nearest ranks by cosine without assuming unit length.
+- Migrations: raw `.sql` files imported as text, so the bundler embeds them in the binary. The manifest (`src/db/migrations/manifest.ts`) holds a sha256 per file. History table `schema_migrations(version,name,checksum,applied_at,runtime_version,duration_ms)`; one transaction per migration; a changed applied file aborts startup. Tests: a second boot applies no migration again; a tampered migration checksum exits 70 with a db line and never listens.
+- Schema gate: `src/db/schema-gate.ts` compares a shipped descriptor with `introspect()` (missing table or column, or a type, nullable or pk difference, fails; extras are tolerated). No test tampers with the schema: not verified by a test.
+- Boot order: config, dirs, adapter, migrations, schema gate, `app_meta` upsert of `runtime_version`, then listen. A failure closes the DB, prints one line `db: <reason>` and exits 70.
 
 ## Base dir rule
 
