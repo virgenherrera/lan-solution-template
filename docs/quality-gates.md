@@ -78,7 +78,7 @@ Reproduce the graph: `pnpm nx show project api-gateway-e2e --json | jq -c '.targ
 | Pre-push | `.husky/pre-push` | `pnpm run test:static && pnpm run test:types` | whole workspace | both exit 0 on 2026-11-30 |
 | Manual | none | `test:doctor`, `test:e2e`, `test:e2e:pg`, `securityCheck` | whole workspace, needs Rust, a window server, Docker | see the results table |
 
-The hooks are installed by `husky` through `prepare`. Hook scripts are executable (`chmod +x`). `core.hooksPath` points to `.husky/_`. The pre-commit hook ran in a real commit on 2026-11-30 (oxlint and prettier on the staged files passed; prettier rewrote one staged test file in full, so a first commit of an unformatted file carries formatting noise). The pre-push hook was not run through a real push: not verified.
+The hooks are installed by `husky` through `prepare`. Hook scripts are executable (`chmod +x`). `core.hooksPath` points to `.husky/_`. The pre-commit hook ran in a real commit on 2026-11-30 (oxlint and prettier on the staged files passed; prettier rewrote one staged test file in full, so a first commit of an unformatted file carries formatting noise). The pre-push hook ran in a real push on 2026-11-30 (test:static and test:types passed).
 
 Pre-push does not run `test:e2e`: the E2E suites need a compiled binary and, for the desktop suite, Rust and a window server.
 
