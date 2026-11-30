@@ -54,7 +54,7 @@ Each rule comes from a spike result.
 
 Decision 2 holds only while the evidence supports it. Revisit if a consumer needs more than about 100,000 vectors per SQLite database, a query p95 below what G5 measured at its size, or if any item under "Not verified" for the TypeScript scan fails when measured.
 
-Rule set by the human on 2026-11-28: if vector search on SQLite turns out not to be viable under Bun, record the failing evidence in a new ADR and return to Node SEA, whose `node:sqlite` has `loadExtension` built in. Shipping a `libsqlite3` with the Bun binary (the G1 route) is not the fallback; it stays a rejected option.
+Fallback rule, in force since 2026-11-28: if vector search on SQLite turns out not to be viable under Bun, record the failing evidence in a new ADR and return to Node SEA, whose `node:sqlite` has `loadExtension` built in. Shipping a `libsqlite3` with the Bun binary (the G1 route) is not the fallback; it stays a rejected option.
 
 ## Not verified
 

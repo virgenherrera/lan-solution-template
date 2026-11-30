@@ -8,7 +8,7 @@ Greenfield rebuild of a LAN solution template. Previous tree: git tag `archive/p
 2. The pre-reset findings and the Bun POC brief were folded into `docs/` and removed. `git show 736363e:FINDINGS.md` still reads the findings.
 3. `odd/tasks/bun-nx-greenfield.md` (local, git-ignored): plan, specs S1-S11 and the user's verbatim requests.
 
-## Direction (decided by the human, 2026-11-27)
+## Direction (in force since 2026-11-27)
 
 - Nx is the monorepo tool; running the project must not require a prior build step.
 - Runtime and single-binary target: Bun `build --compile`, accepted on 2026-11-28 after gates G1-G4 passed. Decision, build rules and what is not verified: `docs/architecture/adr/ADR-001-bun-compile-runtime.md`.
