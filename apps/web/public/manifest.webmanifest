@@ -1,7 +1,9 @@
 {
-  "name": "web",
-  "short_name": "web",
+  "name": "LAN solution template",
+  "short_name": "LAN solution template",
   "display": "standalone",
+  "theme_color": "#1f2937",
+  "background_color": "#ffffff",
   "scope": "./",
   "start_url": "./",
   "icons": [

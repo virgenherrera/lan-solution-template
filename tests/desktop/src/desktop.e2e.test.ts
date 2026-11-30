@@ -46,7 +46,7 @@ async function freePort(): Promise<number> {
 }
 
 // Same layout as an installed app: host, sidecar and config side by side. Real realpath (macOS /var is a symlink).
-async function makeLayout(): Promise<Layout> {
+async function makeLayout(bind = '127.0.0.1'): Promise<Layout> {
   const dir = mkdtempSync(join(realpathSync(tmpdir()), 'lan-desktop-e2e-'));
   scratch.push(dir);
   const host = join(dir, 'lan-desktop');
@@ -59,7 +59,7 @@ async function makeLayout(): Promise<Layout> {
   writeFileSync(
     join(dir, 'config', 'config.json'),
     JSON.stringify({
-      net: { bind: '127.0.0.1', httpPort, httpsPort },
+      net: { bind, httpPort, httpsPort },
       tls: { extraNames: [] },
       db: { engine: 'sqlite', file: 'app.sqlite' },
       supervisor: {
@@ -130,6 +130,47 @@ function sidecarRunning(layout: Layout): boolean {
   );
 }
 
+// The host uses a single-instance guard (identifier com.lansolution.desktop): a second copy exits at once
+// without starting anything. Fail early with a clear message instead of a misleading exit code.
+function assertNoRunningHost(): void {
+  const running =
+    Bun.spawnSync(['pgrep', '-x', 'lan-desktop'], {
+      stdout: 'ignore',
+      stderr: 'ignore',
+    }).exitCode === 0;
+  if (running)
+    throw new Error(
+      'a lan-desktop process is already running: the single-instance guard would make this E2E host exit at once; quit it and rerun',
+    );
+}
+
+// Starts the host from the layout, waits for /api/health over HTTPS, sends SIGTERM and records what is observable.
+async function runLifecycle(layout: Layout) {
+  assertNoRunningHost();
+  generateCerts(layout);
+  const caPem = readFileSync(join(layout.dir, 'certs', 'ca.crt'), 'utf8');
+  const host = Bun.spawn([layout.host], {
+    cwd: layout.dir,
+    stdout: 'ignore',
+    stderr: 'inherit',
+  });
+
+  const deadline = Date.now() + CHECK_TIMEOUT_MS;
+  while (!(await healthOk(layout, caPem)) && Date.now() < deadline) {
+    await Bun.sleep(250);
+  }
+  const healthyBeforeStop = await healthOk(layout, caPem);
+  host.kill('SIGTERM');
+  const exitCode = await host.exited;
+
+  return {
+    healthyBeforeStop,
+    exitCode,
+    healthyAfterStop: await healthOk(layout, caPem),
+    sidecarRunning: sidecarRunning(layout),
+  };
+}
+
 describe('desktop CA check (--check-ca)', () => {
   test('refuses a symlink that points at a valid CA', async () => {
     const layout = await makeLayout();
@@ -190,6 +231,40 @@ describe('desktop CA check (--check-ca)', () => {
     expect(result.exitCode).toBe(0);
     expect(result.json).toEqual({ ok: true, sha256: fingerprint });
   });
+
+  test('refuses a valid CA followed by a second PEM block', async () => {
+    const layout = await makeLayout();
+    generateCerts(layout);
+    const twoBlocks = join(layout.dir, 'two-blocks.crt');
+    writeFileSync(
+      twoBlocks,
+      readFileSync(join(layout.dir, 'certs', 'ca.crt'), 'utf8') +
+        readFileSync(join(layout.dir, 'certs', 'leaf.crt'), 'utf8'),
+    );
+
+    const result = checkCa(layout.host, twoBlocks);
+
+    expect(result.exitCode).toBe(1);
+    expect(result.json.ok).toBe(false);
+    expect(result.json.reason).toContain('exactly one PEM certificate');
+  });
+
+  test('refuses a valid CA followed by garbage', async () => {
+    const layout = await makeLayout();
+    generateCerts(layout);
+    const trailing = join(layout.dir, 'trailing-garbage.crt');
+    writeFileSync(
+      trailing,
+      readFileSync(join(layout.dir, 'certs', 'ca.crt'), 'utf8') +
+        'not a certificate\n',
+    );
+
+    const result = checkCa(layout.host, trailing);
+
+    expect(result.exitCode).toBe(1);
+    expect(result.json.ok).toBe(false);
+    expect(result.json.reason).toContain('exactly one PEM certificate');
+  });
 });
 
 describe('desktop host and sidecar lifecycle', () => {
@@ -197,26 +272,28 @@ describe('desktop host and sidecar lifecycle', () => {
     'starts the sidecar, serves /api/health over HTTPS, and stops the sidecar on SIGTERM',
     async () => {
       const layout = await makeLayout();
-      generateCerts(layout);
-      const caPem = readFileSync(join(layout.dir, 'certs', 'ca.crt'), 'utf8');
-      const host = Bun.spawn([layout.host], {
-        cwd: layout.dir,
-        stdout: 'ignore',
-        stderr: 'pipe',
-      });
 
-      const deadline = Date.now() + CHECK_TIMEOUT_MS;
-      while (!(await healthOk(layout, caPem)) && Date.now() < deadline) {
-        await Bun.sleep(250);
-      }
-      const healthyBeforeStop = await healthOk(layout, caPem);
-      host.kill('SIGTERM');
-      const exitCode = await host.exited;
+      const observed = await runLifecycle(layout);
 
-      expect(healthyBeforeStop).toBe(true);
-      expect(exitCode).toBe(0);
-      expect(await healthOk(layout, caPem)).toBe(false);
-      expect(sidecarRunning(layout)).toBe(false);
+      expect(observed.healthyBeforeStop).toBe(true);
+      expect(observed.exitCode).toBe(0);
+      expect(observed.healthyAfterStop).toBe(false);
+      expect(observed.sidecarRunning).toBe(false);
+    },
+    CHECK_TIMEOUT_MS + 30_000,
+  );
+
+  test(
+    'derives the window host from a 0.0.0.0 bind: the gateway answers on 127.0.0.1 and stops on SIGTERM',
+    async () => {
+      const layout = await makeLayout('0.0.0.0');
+
+      const observed = await runLifecycle(layout);
+
+      expect(observed.healthyBeforeStop).toBe(true);
+      expect(observed.exitCode).toBe(0);
+      expect(observed.healthyAfterStop).toBe(false);
+      expect(observed.sidecarRunning).toBe(false);
     },
     CHECK_TIMEOUT_MS + 30_000,
   );
@@ -225,6 +302,7 @@ describe('desktop host and sidecar lifecycle', () => {
     'refuses to spawn the sidecar when the HTTPS port is busy',
     async () => {
       const layout = await makeLayout();
+      assertNoRunningHost();
       const holder = Bun.listen({
         hostname: '127.0.0.1',
         port: layout.httpsPort,

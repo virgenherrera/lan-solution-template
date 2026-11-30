@@ -25,7 +25,10 @@ case "${1:-}" in
   build)
     cargo build --manifest-path "$app/Cargo.toml"
     echo "target dir: $CARGO_TARGET_DIR $(du -sh "$CARGO_TARGET_DIR" | cut -f1)"
-    echo "binary: $CARGO_TARGET_DIR/debug/lan-desktop $(du -h "$CARGO_TARGET_DIR/debug/lan-desktop" | cut -f1)"
+    bin="$CARGO_TARGET_DIR/debug/lan-desktop"
+    real="$(cd "$(dirname "$bin")" && pwd -P)/$(basename "$bin")"
+    echo "binary: $real $(du -h "$real" | cut -f1)"
+    echo "run by hand: copy lan-desktop, api-gateway (dist/api-gateway) and config/config.json into one real directory (no symlinked path component), then run that copy of lan-desktop; it refuses symlinked paths"
     ;;
   *)
     echo "usage: desktop.sh sidecar|check|build" >&2

@@ -18,6 +18,8 @@ static TERMINATE: AtomicBool = AtomicBool::new(false);
 struct HostInfo {
     dir: PathBuf,
     https_port: u16,
+    gateway_host: String,
+    stop_grace: Duration,
 }
 
 #[derive(Default)]
@@ -68,17 +70,24 @@ pub fn run() {
 
 fn setup(app: &mut App) {
     let dir = sidecar::host_dir().unwrap_or_else(|e| fail(EXIT_UNAVAILABLE, &e));
-    let net = sidecar::read_net_config(&dir).unwrap_or_else(|e| fail(EXIT_CONFIG, &e));
+    let (net, stop_grace) = sidecar::read_config(&dir).unwrap_or_else(|e| fail(EXIT_CONFIG, &e));
     sidecar::pre_bind(&net).unwrap_or_else(|e| fail(EXIT_UNAVAILABLE, &e));
     let https_port = net.https_port;
+    let gateway_host = sidecar::gateway_host(&net.bind).unwrap_or_else(|e| fail(EXIT_CONFIG, &e));
+    let nav_host = gateway_host.clone();
 
-    app.manage(HostInfo { dir, https_port });
+    app.manage(HostInfo {
+        dir,
+        https_port,
+        gateway_host,
+        stop_grace,
+    });
     app.manage(SidecarSlot::default());
 
     WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
         .title("LAN Solution")
         .inner_size(800.0, 600.0)
-        .on_navigation(move |url| navigation_allowed(url, https_port))
+        .on_navigation(move |url| navigation_allowed(url, &nav_host, https_port))
         .build()
         .unwrap_or_else(|e| fail(EXIT_UNAVAILABLE, &format!("window: {e}")));
 
@@ -99,21 +108,21 @@ fn setup(app: &mut App) {
     start_sidecar(app.handle().clone());
 }
 
-// Only the splash (tauri: scheme) and the gateway origin may load. New windows are never created.
-fn navigation_allowed(url: &Url, https_port: u16) -> bool {
+// Only the splash (tauri: scheme) and the gateway origin (host derived from net.bind) may load. New windows are never created.
+fn navigation_allowed(url: &Url, gateway_host: &str, https_port: u16) -> bool {
     match url.scheme() {
         "tauri" => true,
-        "https" => url.host_str() == Some("127.0.0.1") && url.port_or_known_default() == Some(https_port),
+        "https" => url.host_str() == Some(gateway_host) && url.port_or_known_default() == Some(https_port),
         _ => false,
     }
 }
 
 fn start_sidecar(app: AppHandle) {
-    let (dir, https_port) = {
+    let (dir, https_port, gateway_host, stop_grace) = {
         let info = app.state::<HostInfo>();
-        (info.dir.clone(), info.https_port)
+        (info.dir.clone(), info.https_port, info.gateway_host.clone(), info.stop_grace)
     };
-    let (child, stdout) = match sidecar::spawn(&dir) {
+    let (child, stdout) = match sidecar::spawn(&dir, stop_grace) {
         Ok(spawned) => spawned,
         Err(e) => fail(EXIT_UNAVAILABLE, &e),
     };
@@ -124,7 +133,8 @@ fn start_sidecar(app: AppHandle) {
             eprintln!("host: sidecar state {state}");
             if state == "running" {
                 let handle = app.clone();
-                let _ = app.run_on_main_thread(move || show_gateway(&handle, https_port));
+                let host = gateway_host.clone();
+                let _ = app.run_on_main_thread(move || show_gateway(&handle, &host, https_port));
             }
         });
         // No auto-restart by the host: the supervisor owns restarts.
@@ -132,9 +142,9 @@ fn start_sidecar(app: AppHandle) {
     });
 }
 
-fn show_gateway(app: &AppHandle, https_port: u16) {
+fn show_gateway(app: &AppHandle, gateway_host: &str, https_port: u16) {
     let Some(window) = app.get_webview_window("main") else { return };
-    match format!("https://127.0.0.1:{https_port}/").parse::<Url>() {
+    match format!("https://{gateway_host}:{https_port}/").parse::<Url>() {
         Ok(url) => {
             let _ = window.navigate(url);
         }
@@ -164,7 +174,11 @@ fn build_tray(app: &App) -> tauri::Result<()> {
     let menu = Menu::with_items(app, &[&show, &trust, &quit])?;
     let mut tray = TrayIconBuilder::new().menu(&menu).on_menu_event(|app, event| match event.id.as_ref() {
         "show" => show_main(app),
-        "trust" => trust_ca(app),
+        // Off the event loop: security may wait for a keychain prompt.
+        "trust" => {
+            let handle = app.clone();
+            std::thread::spawn(move || trust_ca(&handle));
+        }
         "quit" => app.exit(0),
         _ => {}
     });
@@ -194,8 +208,8 @@ fn trust_ca(app: &AppHandle) {
     }
     let keychain = std::env::var("HOME").map(|home| format!("{home}/Library/Keychains/login.keychain-db"));
     let result = match keychain {
-        Ok(path) => std::process::Command::new("security")
-            .args(["add-trusted-cert", "-r", "trustRoot", "-k", &path])
+        Ok(path) => std::process::Command::new("/usr/bin/security")
+            .args(["add-trusted-cert", "-r", "trustRoot", "-p", "ssl", "-k", &path])
             .arg(&staged)
             .status(),
         Err(e) => Err(std::io::Error::other(e)),
