@@ -1,5 +1,7 @@
 # G5 result: exact top-k cosine in plain TypeScript (no SQLite extension)
 
+> M1 note: the spike code (`tools/spikes/g5-ts-cosine`) was removed in M1. Every `tools/spikes/...` path and command in this file refers to commit `d23d2d6`: `git show d23d2d6:tools/spikes/g5-ts-cosine/<file>`.
+
 Question: can the SQLite side drop the `sqlite-vector` loadable extension (and with it the macOS `libsqlite3` that G1 requires) by scoring BLOB columns in TypeScript? The old query was `vector_full_scan`, an exact brute-force scan, so the semantics are the same.
 
 ## Environment

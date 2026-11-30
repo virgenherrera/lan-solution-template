@@ -6,7 +6,7 @@ What the pre-reset design had or specified that the current tree does not have, 
 
 | Item | Status | Spike |
 |---|---|---|
-| `trust-ca` command (the gateway only prints the macOS trust command and the desktop tray item runs `security add-trusted-cert` itself, not verified; Windows and Linux steps do not exist) | not built | `tools/spikes/g4-pg-crypto` |
+| `trust-ca` command (the gateway only prints the macOS trust command and the desktop tray item runs `security add-trusted-cert` itself, not verified; Windows and Linux steps do not exist) | not built | `docs/evidence/g4-pg-crypto.md` (spike code removed in M1) |
 | Desktop GUI checks: tray items, close to tray, navigation filter, splash, Trust CA keychain action, autostart toggle | not verified: needs GUI automation (no UI driver in the repo; the upstream WebDriver feature is not built) | none |
 | Installers (macOS `.pkg`, trust package), code signing | not built; delivery work outside this proof of concept, see [product-scope.md](product-scope.md) | none |
 | CI and release pipeline | not built by design: the template documents the gates in [ci-guide.md](ci-guide.md) and each implementer writes the pipeline | none |
@@ -18,4 +18,4 @@ What the pre-reset design had or specified that the current tree does not have, 
 | First-run admin bootstrap, authentication and roles | not built, never built in the old tree ([product-scope.md](product-scope.md)) | none |
 | `tools-cli` commands: `db-parity`, `verify-platform`, `stage-sidecar`, `pack-migrations`, smoke checks | not built | none |
 | Aggregate degraded and error states of the supervised services | not built | none |
-| `sqlite-vector` extension | rejected by ADR-001 decision 2 (exact TypeScript scan instead) | `tools/spikes/g1-sqlite-vector` |
+| `sqlite-vector` extension | rejected by ADR-001 decision 2 (exact TypeScript scan instead) | `docs/evidence/g1-sqlite-vector.md` (spike code removed in M1) |

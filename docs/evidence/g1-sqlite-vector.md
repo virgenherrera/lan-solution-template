@@ -1,5 +1,7 @@
 # G1 result: sqlite-vector 1.1.2 under Bun on macOS arm64
 
+> M1 note: the spike code (`tools/spikes/g1-sqlite-vector`) was removed in M1. Every `tools/spikes/...` path and command in this file refers to commit `d23d2d6`: `git show d23d2d6:tools/spikes/g1-sqlite-vector/<file>`.
+
 Date: 2026-11-27. Spike code in this directory is throwaway. Nothing was committed.
 
 ## Gate verdict

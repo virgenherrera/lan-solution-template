@@ -14,18 +14,15 @@ api-gateway
 web
 desktop
 desktop-e2e
-g2-compile-nest-spike
-@lan-solution-template/spike-g4-pg-crypto
 ```
 
 | Project | Path | Role |
 |---|---|---|
 | `api-gateway` | `apps/api-gateway` | Nest application on Bun. Serves `/api/*` and the embedded Angular assets. |
 | `web` | `apps/web` | Angular application. Built into `apps/web/dist/web/browser`. |
-| `api-gateway-e2e` | `apps/api-gateway-e2e` | Black-box tests against the compiled binary. |
+| `api-gateway-e2e` | `tests/api-gateway` | Black-box tests against the compiled binary. |
 | `desktop` | `apps/desktop` | Tauri 2 host (Rust) for the sidecar; `src-tauri/`. |
-| `desktop-e2e` | `apps/desktop-e2e` | Black-box tests of the host binary and its sidecar. |
-| `g2-compile-nest-spike`, `@lan-solution-template/spike-g4-pg-crypto` | `tools/spikes/*` | Throwaway gate spikes, not product code. |
+| `desktop-e2e` | `tests/desktop` | Black-box tests of the host binary and its sidecar. |
 
 ## Nx targets
 
@@ -61,7 +58,7 @@ Reproduce typecheck of all projects: `pnpm nx run-many -t typecheck --skip-nx-ca
 
 Source: `apps/api-gateway/src/root.module.ts`, `serve-blob/serve-blob.provider.ts`, `serve-blob/serve-blob.controller.ts`. The API sits under `/api` through `RouterModule`; there is no global prefix, so the asset controller owns every other path.
 
-| Request | Result | Test name (`apps/api-gateway-e2e/src/gateway.e2e.test.ts`) |
+| Request | Result | Test name (`tests/api-gateway/src/gateway.e2e.test.ts`) |
 |---|---|---|
 | `GET /api/health` | 200, `{"status":"ok"}`, JSON | GET /api/health answers 200 with JSON status ok |
 | `GET /` | 200, the embedded `index.html` | GET / serves the Angular index |

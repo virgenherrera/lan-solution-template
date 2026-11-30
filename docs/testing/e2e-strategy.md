@@ -6,7 +6,7 @@ Rules come from [AGENTS.md](../../AGENTS.md). The only tests are app-level black
 
 ## What the suite starts
 
-Suite files: `apps/api-gateway-e2e/src/gateway.e2e.test.ts` (target `e2e`, SQLite) and `apps/api-gateway-e2e/src-pg/gateway-pg.e2e.test.ts` (target `e2e-pg`, PostgreSQL). Runner: `bun test`.
+Suite files: `tests/api-gateway/src/gateway.e2e.test.ts` (target `e2e`, SQLite) and `tests/api-gateway/src-pg/gateway-pg.e2e.test.ts` (target `e2e-pg`, PostgreSQL). Runner: `bun test`.
 
 | Item | Value |
 |---|---|

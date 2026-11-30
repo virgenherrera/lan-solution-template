@@ -16,11 +16,11 @@ The gate rule was written before any result: Bun is accepted only if gates G1-G4
 
 | Gate | Verdict | Evidence |
 |---|---|---|
-| G1 `sqlite-vector` under `bun:sqlite` | pass with a workaround that costs a shipped `libsqlite3` on macOS | `tools/spikes/g1-sqlite-vector/RESULT.md` |
-| G2 compile Nest with embedded assets | pass | `tools/spikes/g2-compile-nest/RESULT.md` |
-| G3 self-spawn, IPC, process group | pass | `tools/spikes/g3-spawn-ipc/RESULT.md` |
-| G4 `node:crypto` X.509, Nest HTTPS, `pg` with `pgvector` | pass | `tools/spikes/g4-pg-crypto/RESULT.md` |
-| G5 exact top-k cosine in TypeScript | measured | `tools/spikes/g5-ts-cosine/RESULT.md` |
+| G1 `sqlite-vector` under `bun:sqlite` | pass with a workaround that costs a shipped `libsqlite3` on macOS | `docs/evidence/g1-sqlite-vector.md` |
+| G2 compile Nest with embedded assets | pass | `docs/evidence/g2-compile-nest.md` |
+| G3 self-spawn, IPC, process group | pass | `docs/evidence/g3-spawn-ipc.md` |
+| G4 `node:crypto` X.509, Nest HTTPS, `pg` with `pgvector` | pass | `docs/evidence/g4-pg-crypto.md` |
+| G5 exact top-k cosine in TypeScript | measured | `docs/evidence/g5-ts-cosine.md` |
 
 G1 is the only cost Bun brought: on macOS `bun:sqlite` uses Apple's SQLite, which cannot load extensions, so `sqlite-vector` needs a `libsqlite3` we would ship and maintain. Decision 2 removes that cost instead of paying it:
 

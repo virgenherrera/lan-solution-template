@@ -13,6 +13,7 @@ Every doc states a fact only when a command or test in this repository reproduce
 5. [architecture/adr/ADR-002-desktop-csp-and-sidecar.md](architecture/adr/ADR-002-desktop-csp-and-sidecar.md): desktop CSP, sidecar slot and host contract.
 6. [testing/e2e-strategy.md](testing/e2e-strategy.md): how the black-box suite works and how to add a test.
 7. [roadmap.md](roadmap.md): what the old design had that this tree does not have yet.
+8. [evidence/](evidence/): measured gate results G1-G5 that ADR-001 cites. Reference only, read after the ADRs.
 
 ## Index
 
@@ -28,7 +29,7 @@ Every doc states a fact only when a command or test in this repository reproduce
 | [testing/e2e-strategy.md](testing/e2e-strategy.md) | E2E rules, the current 48 SQLite tests and 9 pg tests, how to add one, how to run. |
 | [ci-guide.md](ci-guide.md) | Commands a pipeline can call, their requirements, and what the implementer decides. |
 | [roadmap.md](roadmap.md) | What the old design had that is not built, and checks never run. |
-| [../tools/spikes/](../tools/spikes/) | Throwaway gate spikes G1-G5; each directory has a `RESULT.md` with measured evidence. |
+| [evidence/](evidence/) | Gate results G1-G5 (`g1-sqlite-vector.md` to `g5-ts-cosine.md`). The spike code was removed in M1; each file says where it is still readable. |
 
 ## Not built
 

@@ -1,5 +1,7 @@
 # G3 result: self-spawn and process contract under Bun
 
+> M1 note: the spike code (`tools/spikes/g3-spawn-ipc`) was removed in M1. Every `tools/spikes/...` path and command in this file refers to commit `d23d2d6`: `git show d23d2d6:tools/spikes/g3-spawn-ipc/<file>`.
+
 Gate: T6 / G3 (`odd/tasks/bun-nx-greenfield.md`). Date: 2026-11-27. Spike code is throwaway.
 
 ## Verdict

@@ -1,5 +1,7 @@
 # G4 result: TLS, Nest HTTPS adapter, pg under Bun
 
+> M1 note: the spike code (`tools/spikes/g4-pg-crypto`, workspace member `@lan-solution-template/spike-g4-pg-crypto`) was removed in M1, together with its catalog-only pin `@nestjs/platform-node`. Every `tools/spikes/...` path and command in this file refers to commit `d23d2d6`: `git show d23d2d6:tools/spikes/g4-pg-crypto/<file>`.
+
 Gate: T6 / G4 (`odd/tasks/bun-nx-greenfield.md`, section "T6 gate acceptance"). Run on 2026-11-27.
 Spike code is throwaway. Nothing here is product code.
 

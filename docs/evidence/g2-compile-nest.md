@@ -1,5 +1,7 @@
 # G2 result: compile Nest with `bun build --compile` plus embedded static fixture
 
+> M1 note: the spike code (`tools/spikes/g2-compile-nest`) was removed in M1. Every `tools/spikes/...` path and command in this file refers to commit `d23d2d6`: `git show d23d2d6:tools/spikes/g2-compile-nest/<file>`.
+
 Date: 2026-11-27. Spike code is throwaway. Nothing here was committed.
 
 ## Verdict summary
