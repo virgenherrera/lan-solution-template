@@ -880,7 +880,7 @@ test('a stable run resets the restart counter', async () => {
 
 test('a child that never reports ready is killed at readyTimeoutMs and ends in failed', async () => {
   const outcome = await withSupervisor(
-    { readyTimeoutMs: 50, maxRestarts: 1 },
+    { readyTimeoutMs: 5, maxRestarts: 1 },
     async ({ proc, statuses, stderr }) => {
       const code = await proc.exited;
       return { code, states: statuses().map((s) => s.state), stderr: stderr() };
@@ -892,7 +892,7 @@ test('a child that never reports ready is killed at readyTimeoutMs and ends in f
   );
   expect(outcome.code).toBe(75);
   expect(outcome.states).toEqual(['starting', 'restarting', 'failed']);
-  expect(outcome.stderr).toContain('ready timeout after 50 ms');
+  expect(outcome.stderr).toContain('ready timeout after 5 ms');
 });
 
 test('killing the supervisor with SIGKILL makes the child exit', async () => {
