@@ -20,6 +20,9 @@ import { certificateNames, createCa, issueLeaf, needsReissue } from './x509.js';
 const CA_YEARS = 10;
 const LEAF_DAYS = 397;
 const RENEW_BEFORE_DAYS = 30;
+const DAY_MS = 86_400_000;
+// The CA warning starts this many days before the CA expires.
+const CA_WARNING_DAYS = 90;
 
 // Any failure to create or load the certificate material. Its message is one line of plain text.
 export class CertError extends Error {
@@ -45,6 +48,10 @@ export interface CertMaterial {
   readonly names: string[];
   // Lowercase hex SHA-256 of the DER of the CA certificate.
   readonly caSha256: string;
+  // notAfter of the CA certificate, as Node prints it (the same text the CA errors use).
+  readonly caValidTo: string;
+  // Lines the boot must print on stderr (a recovered orphan CA key). Empty when nothing was recovered.
+  readonly notices: string[];
 }
 
 export function certFiles(base: string): CertFiles {
@@ -90,7 +97,13 @@ function leafIsUsable(
       leaf.checkIssued(ca) &&
       leaf.verify(ca.publicKey) &&
       leaf.checkPrivateKey(key) &&
-      !needsReissue(leafPem, names, now, RENEW_BEFORE_DAYS).reissue
+      !needsReissue(
+        leafPem,
+        names,
+        now,
+        RENEW_BEFORE_DAYS,
+        new Date(ca.validTo),
+      ).reissue
     );
   } catch {
     return false;
@@ -98,7 +111,7 @@ function leafIsUsable(
 }
 
 // The public material and the leaf key. The CA key is never opened here.
-function readMaterial(files: CertFiles): CertMaterial {
+function readMaterial(files: CertFiles, notices: string[] = []): CertMaterial {
   const leafCertPem = readFileSync(files.leafCert, 'utf8');
   const leafKeyPem = readFileSync(files.leafKey, 'utf8');
   const leaf = new X509Certificate(leafCertPem);
@@ -112,6 +125,8 @@ function readMaterial(files: CertFiles): CertMaterial {
     leafKeyPem,
     names: certificateNames(leaf),
     caSha256: createHash('sha256').update(ca.raw).digest('hex'),
+    caValidTo: ca.validTo,
+    notices,
   };
 }
 
@@ -125,6 +140,16 @@ export function loadCerts(base: string): CertMaterial {
       `cannot load the certificates from ${files.dir}: ${messageOf(error)}`,
     );
   }
+}
+
+// The CA warning line when the CA expires within 90 days of `now`, else undefined. Same text on every call for the same CA and day count.
+export function caExpiryWarning(
+  material: CertMaterial,
+  now = new Date(),
+): string | undefined {
+  const left = new Date(material.caValidTo).getTime() - now.getTime();
+  if (left > CA_WARNING_DAYS * DAY_MS) return undefined;
+  return `tls: CA expires on ${material.caValidTo} (${Math.floor(left / DAY_MS)} days left); plan the CA rotation`;
 }
 
 // Creates <base>/certs and what is missing in it. The CA is created only when both of its files are absent and is never replaced;
@@ -141,12 +166,19 @@ export function ensureCerts(
 
     const hasCert = existsSync(files.caCert);
     const hasKey = existsSync(files.caKey);
-    if (hasCert !== hasKey) {
+    // An orphan CA private key (a run stopped after writing it) was never trusted by anyone: a new pair replaces it.
+    // A CA certificate without its private key cannot be recovered, so it is never replaced automatically.
+    const notices: string[] = [];
+    if (hasCert && !hasKey) {
       throw new CertError(
-        `CA incomplete: only one of ${files.caCert} and ${files.caKey} exists (a previous run may have stopped half-way); restore the missing file or remove both to create a new CA`,
+        `the CA private key ${files.caKey} is missing, so the CA certificate ${files.caCert} cannot be recovered; move the certificate out of ${files.dir} to create a new CA`,
       );
     }
     if (!hasCert) {
+      if (hasKey)
+        notices.push(
+          'orphan CA private key without a CA certificate: created a new CA pair',
+        );
       const created = createCa({
         commonName: 'LAN Solution Private CA',
         years: CA_YEARS,
@@ -194,7 +226,7 @@ export function ensureCerts(
       writeAtomic(files.leafCert, leaf.certPem, 0o644);
     }
 
-    return readMaterial(files);
+    return readMaterial(files, notices);
   } catch (error) {
     if (error instanceof CertError) throw error;
     throw new CertError(messageOf(error));

@@ -162,6 +162,7 @@ const supervisorDefaults = {
   maxRestarts: 5,
   stableResetMs: 60000,
   stopGraceMs: 5000,
+  certCheckIntervalMs: 86400000,
 };
 
 interface Base {

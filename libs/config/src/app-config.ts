@@ -53,6 +53,7 @@ export const configSchema = z.strictObject({
     maxRestarts: z.int().min(0).max(1000),
     stableResetMs: positiveMs,
     stopGraceMs: positiveMs,
+    certCheckIntervalMs: positiveMs,
   }),
 });
 

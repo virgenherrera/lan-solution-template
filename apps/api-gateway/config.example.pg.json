@@ -21,6 +21,7 @@
     "restartWindowMs": 300000,
     "maxRestarts": 5,
     "stableResetMs": 60000,
-    "stopGraceMs": 10000
+    "stopGraceMs": 10000,
+    "certCheckIntervalMs": 86400000
   }
 }

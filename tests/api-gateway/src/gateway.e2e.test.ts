@@ -1,5 +1,5 @@
 import { Database } from 'bun:sqlite';
-import { X509Certificate, createHash } from 'node:crypto';
+import { X509Certificate, createHash, createPrivateKey } from 'node:crypto';
 import { expect, test } from 'bun:test';
 import {
   chmod,
@@ -13,8 +13,10 @@ import {
 } from 'node:fs/promises';
 import { request as httpsRequest } from 'node:https';
 import { type AddressInfo, type Server, createServer } from 'node:net';
-import { tmpdir } from 'node:os';
+import { hostname as machineHostname, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { connect } from 'node:tls';
+import { createCa, issueLeaf, wantedNames } from '@lan-solution-template/tls';
 
 const binary = resolve(import.meta.dir, '../../../dist/api-gateway');
 
@@ -79,6 +81,7 @@ const supervisorDefaults = {
   maxRestarts: 5,
   stableResetMs: 60000,
   stopGraceMs: 5000,
+  certCheckIntervalMs: 86400000,
 };
 
 const netConfig = (
@@ -179,8 +182,13 @@ async function withGateway<T>(
 }
 
 // Runs the binary with a given config file content (null = no file) and returns how it ended.
-async function startupFailure(config: string | null, env: string[] = []) {
+async function startupFailure(
+  config: string | null,
+  env: string[] = [],
+  prepare: (dir: string) => Promise<void> = async () => {},
+) {
   const dir = await makeBase(config);
+  await prepare(dir);
   const child = Bun.spawn(
     ['/usr/bin/env', '-i', ...env, join(dir, 'api-gateway')],
     { cwd: dir, stdout: 'ignore', stderr: 'pipe' },
@@ -778,6 +786,7 @@ type Status = {
   state: string;
   childPid?: number;
   restarts?: number;
+  reason?: string;
 };
 
 const alive = (pid: number) => {
@@ -1403,3 +1412,345 @@ test('--generate-certs prints a trust command whose quoted CA path survives a sh
     await rm(parent, { recursive: true, force: true });
   }
 });
+
+// ---- Certificate lifecycle (S5) ----
+
+const DAY_MS = 86_400_000;
+type Pem = { certPem: string; keyPem: string };
+type CertName = 'caCert' | 'caKey' | 'leafCert' | 'leafKey';
+
+// A CA built with the lib; `daysLeft` from now (negative: already expired). Its lifetime is one year, so any `daysLeft` in that range is reachable.
+function caWithDaysLeft(daysLeft: number): Pem {
+  const notAfter = new Date(Date.now() + daysLeft * DAY_MS);
+  const now = new Date(notAfter);
+  now.setUTCFullYear(now.getUTCFullYear() - 1);
+  return createCa({ commonName: 'Test CA', years: 1, now });
+}
+
+const freshCa = (): Pem =>
+  createCa({ commonName: 'Test CA', years: 10, now: new Date() });
+
+// A leaf for the names the gateway wants (localhost, loopback, the machine hostname), issued at `now` for `days`.
+function leafFor(ca: Pem, days: number, now = new Date()): Pem {
+  const wanted = wantedNames(machineHostname(), []);
+  return issueLeaf({
+    ca,
+    commonName: 'LAN Solution Gateway',
+    dnsNames: wanted.dnsNames,
+    ipAddresses: wanted.ipAddresses,
+    days,
+    now,
+  });
+}
+
+// Writes the given files into <base>/certs before the binary starts: private keys 0600, certificates 0644.
+async function writeCertFiles(
+  dir: string,
+  files: Partial<Record<CertName, string>>,
+): Promise<void> {
+  await mkdir(join(dir, 'certs'), { recursive: true, mode: 0o700 });
+  const paths: Record<CertName, string> = {
+    caCert: caPath(dir),
+    caKey: keyPaths(dir)[0]!,
+    leafCert: leafPath(dir),
+    leafKey: keyPaths(dir)[1]!,
+  };
+  for (const name of Object.keys(files) as CertName[]) {
+    await writeFile(paths[name], files[name]!);
+    await chmod(paths[name], name.endsWith('Key') ? 0o600 : 0o644);
+  }
+}
+
+const pemText = (path: string) => Bun.file(path).text();
+const sha256Of = (pem: string) =>
+  createHash('sha256').update(new X509Certificate(pem).raw).digest('hex');
+
+// SHA-256 of the leaf the gateway serves on the HTTPS port, read from the handshake; the CA is the only trust root.
+function servedLeafSha256(httpsPort: number, caPem: string): Promise<string> {
+  return new Promise((done, fail) => {
+    const socket = connect(
+      {
+        host: '127.0.0.1',
+        port: httpsPort,
+        ca: caPem,
+        servername: 'localhost',
+      },
+      () => {
+        const der = socket.getPeerCertificate().raw;
+        socket.end();
+        done(createHash('sha256').update(der).digest('hex'));
+      },
+    );
+    socket.on('error', fail);
+  });
+}
+
+test('an expired CA exits 70, names its expiry date and file, and never listens', async () => {
+  // Arrange: an expired CA and nothing else.
+  const port = await freePort();
+  const ca = caWithDaysLeft(-2);
+  const validTo = new X509Certificate(ca.certPem).validTo;
+  // Act.
+  const { dir, code, stderr } = await startupFailure(
+    netConfig(port),
+    [],
+    (base) => writeCertFiles(base, { caCert: ca.certPem, caKey: ca.keyPem }),
+  );
+  const reachable = await redirectListenerReady(port);
+  // Assert.
+  expect(code).toBe(70);
+  expect(stderr).toContain(validTo);
+  expect(stderr).toContain(caPath(dir));
+  expect(reachable).toBe(false);
+});
+
+test('a CA expiring in less than 90 days boots and warns on stderr with its expiry date and the days left', async () => {
+  // Arrange: a CA with 60 days left.
+  const ca = caWithDaysLeft(60);
+  const validTo = new X509Certificate(ca.certPem).validTo;
+  // Act: the supervisor boots with it.
+  const outcome = await withSupervisor(
+    {},
+    async ({ statuses, stderr }) => {
+      const running = await until(() => runningCount(statuses) >= 1);
+      await until(() => stderr().includes('days left'));
+      return { running, stderr: stderr() };
+    },
+    (ctx) => writeCertFiles(ctx.dir, { caCert: ca.certPem, caKey: ca.keyPem }),
+  );
+  // Assert.
+  expect(outcome.running).toBe(true);
+  expect(outcome.stderr).toContain(validTo);
+  expect(outcome.stderr).toMatch(/\((5[89]|60) days left\)/);
+});
+
+test('an orphan CA private key is recovered: a new CA pair is created, logged, and the gateway reaches running', async () => {
+  // Arrange: a CA private key with no CA certificate.
+  const orphan = freshCa();
+  // Act.
+  const outcome = await withSupervisor(
+    {},
+    async ({ dir, statuses, stderr }) => {
+      const running = await until(() => runningCount(statuses) >= 1);
+      await until(() => stderr().includes('orphan CA private key'));
+      const caPem = await pemText(caPath(dir));
+      const keyPem = await pemText(keyPaths(dir)[0]!);
+      return {
+        running,
+        stderr: stderr(),
+        keyReplaced: keyPem !== orphan.keyPem,
+        pairMatches: new X509Certificate(caPem).checkPrivateKey(
+          createPrivateKey(keyPem),
+        ),
+      };
+    },
+    (ctx) => writeCertFiles(ctx.dir, { caKey: orphan.keyPem }),
+  );
+  // Assert.
+  expect(outcome.running).toBe(true);
+  expect(outcome.stderr).toContain('orphan CA private key');
+  expect(outcome.keyReplaced).toBe(true);
+  expect(outcome.pairMatches).toBe(true);
+});
+
+test('an orphan CA certificate without its private key exits 70 and names the missing file as unrecoverable', async () => {
+  // Arrange: a CA certificate with no private key.
+  const ca = freshCa();
+  const port = await freePort();
+  // Act.
+  const { dir, code, stderr } = await startupFailure(
+    netConfig(port),
+    [],
+    (base) => writeCertFiles(base, { caCert: ca.certPem }),
+  );
+  // Assert.
+  expect(code).toBe(70);
+  expect(stderr).toContain(keyPaths(dir)[0]!);
+  expect(stderr).toContain('cannot be recovered');
+  expect(stderr.trim().split('\n')).toHaveLength(1);
+});
+
+test('an expired leaf under a live CA is reissued and the new leaf verifies against the CA', async () => {
+  const { dir } = await makeGatewayBase();
+  try {
+    // Arrange: a 30-day leaf issued 60 days ago, so it expired 30 days ago.
+    const ca = freshCa();
+    const expired = leafFor(ca, 30, new Date(Date.now() - 60 * DAY_MS));
+    await writeCertFiles(dir, {
+      caCert: ca.certPem,
+      caKey: ca.keyPem,
+      leafCert: expired.certPem,
+      leafKey: expired.keyPem,
+    });
+    // Act: the certificate boot.
+    const run = await generateCerts(dir);
+    // Assert.
+    const leafPem = await pemText(leafPath(dir));
+    const leaf = new X509Certificate(leafPem);
+    const issuer = new X509Certificate(await pemText(caPath(dir)));
+    expect(run.code).toBe(0);
+    expect(sha256Of(leafPem)).not.toBe(sha256Of(expired.certPem));
+    expect(new Date(leaf.validTo).getTime()).toBeGreaterThan(Date.now());
+    expect(leaf.checkIssued(issuer) && leaf.verify(issuer.publicKey)).toBe(
+      true,
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('a leaf expiring in less than 30 days is reissued', async () => {
+  const { dir } = await makeGatewayBase();
+  try {
+    // Arrange: a leaf with 20 days left under a live CA.
+    const ca = freshCa();
+    const soon = leafFor(ca, 20);
+    await writeCertFiles(dir, {
+      caCert: ca.certPem,
+      caKey: ca.keyPem,
+      leafCert: soon.certPem,
+      leafKey: soon.keyPem,
+    });
+    // Act.
+    const run = await generateCerts(dir);
+    // Assert.
+    const leafPem = await pemText(leafPath(dir));
+    const leaf = new X509Certificate(leafPem);
+    expect(run.code).toBe(0);
+    expect(sha256Of(leafPem)).not.toBe(sha256Of(soon.certPem));
+    expect(new Date(leaf.validTo).getTime() - Date.now()).toBeGreaterThan(
+      300 * DAY_MS,
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('a leaf whose key does not match its certificate is reissued with a matching key', async () => {
+  const { dir } = await makeGatewayBase();
+  try {
+    // Arrange: the leaf certificate of one pair with the key of another.
+    const ca = freshCa();
+    const leaf = leafFor(ca, 397);
+    const other = leafFor(ca, 397);
+    await writeCertFiles(dir, {
+      caCert: ca.certPem,
+      caKey: ca.keyPem,
+      leafCert: leaf.certPem,
+      leafKey: other.keyPem,
+    });
+    // Act.
+    const run = await generateCerts(dir);
+    // Assert.
+    const served = new X509Certificate(await pemText(leafPath(dir)));
+    const key = createPrivateKey(await pemText(keyPaths(dir)[1]!));
+    expect(run.code).toBe(0);
+    expect(sha256Of(await pemText(leafPath(dir)))).not.toBe(
+      sha256Of(leaf.certPem),
+    );
+    expect(served.checkPrivateKey(key)).toBe(true);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('a leaf issued when the CA has 20 days left ends with the CA and the next boot keeps its bytes', async () => {
+  const { dir } = await makeGatewayBase();
+  try {
+    // Arrange: a CA with 20 days left and a leaf the lib issued for 397 days.
+    const ca = caWithDaysLeft(20);
+    const leaf = leafFor(ca, 397);
+    await writeCertFiles(dir, {
+      caCert: ca.certPem,
+      caKey: ca.keyPem,
+      leafCert: leaf.certPem,
+      leafKey: leaf.keyPem,
+    });
+    // Act: two certificate boots.
+    await generateCerts(dir);
+    const validToAfterFirst = new X509Certificate(await pemText(leafPath(dir)))
+      .validTo;
+    const firstBytes = await Bun.file(leafPath(dir)).bytes();
+    await generateCerts(dir);
+    const secondBytes = await Bun.file(leafPath(dir)).bytes();
+    // Assert.
+    expect(validToAfterFirst).toBe(new X509Certificate(ca.certPem).validTo);
+    expect(secondBytes).toEqual(firstBytes);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('a leaf that turns near expiry while the supervisor runs is reissued by a planned restart that does not use the restart budget', async () => {
+  const outcome = await withSupervisor(
+    { certCheckIntervalMs: 300, maxRestarts: 1 },
+    async ({ dir, httpsPort, proc, statuses }) => {
+      // Arrange: running with the boot leaf.
+      await until(() => runningCount(statuses) >= 1);
+      const caPem = await pemText(caPath(dir));
+      const caPair = {
+        certPem: caPem,
+        keyPem: await pemText(keyPaths(dir)[0]!),
+      };
+      const before = await servedLeafSha256(httpsPort, caPem);
+      const renewals = () =>
+        statuses().filter(
+          (s) => s.state === 'restarting' && s.reason === 'leaf renewed',
+        ).length;
+      // Act: two near-expiry leaves, each signed by the same CA while the supervisor runs.
+      for (let round = 1; round <= 2; round += 1) {
+        const near = leafFor(caPair, 10);
+        await writeCertFiles(dir, {
+          leafCert: near.certPem,
+          leafKey: near.keyPem,
+        });
+        await until(() => renewals() >= round);
+        await until(() => runningCount(statuses) >= round + 1);
+      }
+      const after = await servedLeafSha256(httpsPort, caPem);
+      const onDisk = await pemText(leafPath(dir));
+      return {
+        before,
+        after,
+        onDisk: sha256Of(onDisk),
+        validDays:
+          (new Date(new X509Certificate(onDisk).validTo).getTime() -
+            Date.now()) /
+          DAY_MS,
+        exited: proc.exitCode,
+        renewals: renewals(),
+        states: statuses().map((s) => s.state),
+      };
+    },
+  );
+  // Assert: the planned restarts ran, the supervisor is still up, the served leaf is the fresh one.
+  expect(outcome.exited).toBeNull();
+  expect(outcome.renewals).toBeGreaterThanOrEqual(2);
+  expect(outcome.states).not.toContain('failed');
+  expect(outcome.after).not.toBe(outcome.before);
+  expect(outcome.after).toBe(outcome.onDisk);
+  expect(outcome.validDays).toBeGreaterThan(300);
+});
+
+test.each([
+  ['missing', undefined],
+  ['a string', '300'],
+  ['zero', 0],
+  ['a fraction', 1.5],
+])(
+  'supervisor.certCheckIntervalMs (%s) exits 78 and names the field',
+  async (_label, value) => {
+    // Arrange: the example config with the field changed.
+    const port = await freePort();
+    const config = JSON.parse(netConfig(port)) as {
+      supervisor: Record<string, unknown>;
+    };
+    if (value === undefined) delete config.supervisor.certCheckIntervalMs;
+    else config.supervisor.certCheckIntervalMs = value;
+    // Act.
+    const { code, stderr } = await startupFailure(JSON.stringify(config));
+    // Assert.
+    expect(code).toBe(78);
+    expect(stderr).toContain('supervisor.certCheckIntervalMs');
+  },
+);

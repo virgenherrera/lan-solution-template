@@ -8,6 +8,8 @@ import {
 } from '@lan-solution-template/config';
 import {
   CertError,
+  type CertMaterial,
+  caExpiryWarning,
   createRedirectServer,
   ensureCerts,
   loadCerts,
@@ -102,12 +104,29 @@ async function gateway(): Promise<void> {
   process.send?.({ kind: 'ready' });
 }
 
+// Certificate lines on stderr: the recovery notices (boot only) and the CA warning (boot and every check).
+function reportCerts(certs: CertMaterial): void {
+  for (const notice of certs.notices) process.stderr.write(`tls: ${notice}\n`);
+  const warning = caExpiryWarning(certs);
+  if (warning !== undefined) process.stderr.write(`${warning}\n`);
+}
+
 // Default mode: config, dirs, certs, database, migrations, schema gate, then supervise the gateway child. Listens on nothing.
+// Every supervisor.certCheckIntervalMs the certificate check runs again; a reissued leaf becomes a planned restart of the child.
 async function supervise(): Promise<void> {
   const config = loadConfig();
   await (await openDatabase(baseDir(), config.db)).close();
-  ensureCerts(baseDir(), config.tls.extraNames);
-  process.exit(await runSupervisor(config.supervisor));
+  const boot = ensureCerts(baseDir(), config.tls.extraNames);
+  reportCerts(boot);
+  let knownLeaf = boot.leafCertPem;
+  const checkCerts = (): string | undefined => {
+    const certs = ensureCerts(baseDir(), config.tls.extraNames);
+    reportCerts(certs);
+    if (certs.leafCertPem === knownLeaf) return undefined;
+    knownLeaf = certs.leafCertPem;
+    return 'leaf renewed';
+  };
+  process.exit(await runSupervisor(config.supervisor, checkCerts));
 }
 
 try {

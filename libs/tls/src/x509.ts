@@ -264,6 +264,13 @@ export function issueLeaf(input: IssueLeafInput): PemPair {
   if (issuerName === undefined)
     throw new Error('The CA certificate has no subject');
 
+  // A leaf never outlives its CA: notAfter is the wanted lifetime, clamped to the CA notAfter.
+  const caNotAfter = new Date(caCertificate.validTo);
+  const wantedNotAfter = new Date(parsed.now.getTime() + parsed.days * DAY_MS);
+  const notAfter =
+    wantedNotAfter.getTime() < caNotAfter.getTime()
+      ? wantedNotAfter
+      : caNotAfter;
   const { publicKey, privateKey } = generateKeyPair();
   const der = buildCertificate({
     subjectCommonName: parsed.commonName,
@@ -271,7 +278,7 @@ export function issueLeaf(input: IssueLeafInput): PemPair {
     subjectPublicKey: publicKey,
     signingKey: caPrivateKey,
     notBefore: new Date(parsed.now.getTime() - CLOCK_SKEW_MS),
-    notAfter: new Date(parsed.now.getTime() + parsed.days * DAY_MS),
+    notAfter,
     extensions: [
       extension(OID_BASIC_CONSTRAINTS, true, derSequence()),
       keyUsageExtension(KEY_USAGE_DIGITAL_SIGNATURE),
@@ -312,11 +319,13 @@ export function certificateNames(certificate: X509Certificate): string[] {
     .filter((entry) => entry !== '');
 }
 
+// caNotAfter: the CA notAfter. A leaf that already ends with its CA is not renewed for the window (it cannot last longer).
 export function needsReissue(
   certPem: string,
   wantedNames: readonly string[],
   now: Date,
   renewBeforeDays: number,
+  caNotAfter?: Date,
 ): ReissueDecision {
   const parsed = { certPem, wantedNames, now, renewBeforeDays };
   const certificate = new X509Certificate(parsed.certPem);
@@ -339,7 +348,8 @@ export function needsReissue(
     reasons.push('expired');
   } else if (
     notAfter.getTime() - parsed.now.getTime() <=
-    parsed.renewBeforeDays * DAY_MS
+      parsed.renewBeforeDays * DAY_MS &&
+    notAfter.getTime() !== caNotAfter?.getTime()
   ) {
     reasons.push(`expires within ${parsed.renewBeforeDays} days`);
   }

@@ -475,6 +475,9 @@ importers:
 
   tests/api-gateway:
     devDependencies:
+      '@lan-solution-template/tls':
+        specifier: workspace:*
+        version: link:../../libs/tls
       '@types/bun':
         specifier: 'catalog:'
         version: 1.4.5

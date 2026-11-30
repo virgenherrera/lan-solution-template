@@ -69,6 +69,7 @@ async function makeLayout(bind = '127.0.0.1'): Promise<Layout> {
         maxRestarts: 5,
         stableResetMs: 60000,
         stopGraceMs: 10000,
+        certCheckIntervalMs: 86400000,
       },
     }),
   );
