@@ -15,7 +15,7 @@
       "desktop"
     ],
     "targets": {
-      "typecheck": {
+      "test:types": {
         "executor": "nx:run-commands",
         "cache": true,
         "dependsOn": [],
@@ -25,11 +25,11 @@
           "cwd": "{projectRoot}"
         }
       },
-      "e2e": {
+      "test:e2e": {
         "executor": "nx:run-commands",
         "cache": false,
         "dependsOn": [
-          "desktop:compile"
+          "desktop:build"
         ],
         "options": {
           "command": "bun test ./src/",

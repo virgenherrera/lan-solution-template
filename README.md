@@ -10,15 +10,19 @@ All commands run from the repository root after `pnpm install`.
 pnpm nx run api-gateway:serve        # API alone under bun --watch, ports from config/config.json (HTTPS 3443 in the example, HTTP 3000 only redirects); no build step
 pnpm nx run web:serve                # Angular dev server, proxies /api to https://localhost:3443 (start it with NODE_EXTRA_CA_CERTS=<repo>/apps/api-gateway/certs/ca.crt)
 pnpm nx run web:build                # Angular production build (with the PWA service worker) into apps/web/dist/web/browser
-pnpm nx run api-gateway:compile      # web:build, then bun build --compile into dist/api-gateway
-pnpm nx run api-gateway-e2e:e2e      # compile, then black-box bun test against the binary (SQLite)
-pnpm nx run api-gateway-e2e:e2e-pg   # compile, then the same binary against a pgvector/pgvector:pg17 container (Docker must run; the suite fails loudly without it)
-pnpm nx run desktop:compile          # Tauri host: copies the gateway into the sidecar slot, then cargo build (needs Rust; target in $TMPDIR/lan-desktop-target)
-pnpm nx run desktop-e2e:e2e          # compile, then black-box bun test of the host and its sidecar (macOS, needs a window server)
-pnpm nx run-many -t typecheck        # typecheck every project
+pnpm nx run api-gateway:build        # web:build, then bun build --compile into dist/api-gateway
+pnpm nx run api-gateway-e2e:test:e2e # build, then black-box bun test against the binary (SQLite)
+pnpm run test:e2e:pg                 # build, then the same binary against a pgvector/pgvector:pg17 container (Docker must run; the suite fails loudly without it)
+pnpm nx run desktop:build            # Tauri host: copies the gateway into the sidecar slot, then cargo build (needs Rust; target in $TMPDIR/lan-desktop-target)
+pnpm nx run desktop-e2e:test:e2e     # build, then black-box bun test of the host and its sidecar (macOS, needs a window server)
+pnpm run test:types                  # typecheck every project (nx run-many -t test:types)
+pnpm run test:static                 # oxlint (api-gateway)
+pnpm run test:e2e                    # SQLite gateway suite + desktop suite (needs Rust, a window server)
+pnpm run test:doctor                 # cleanup, test:static, test:types, test:e2e
+pnpm run securityCheck               # pnpm audit --audit-level high
 ```
 
-The two desktop commands were run and passed on 2026-11-30, the others on 2026-11-28 (macOS arm64), except `api-gateway:serve` through Nx: not verified. `web:serve` was run with `api-gateway:serve`: with the CA trusted through `NODE_EXTRA_CA_CERTS`, `curl http://localhost:4200/api/health` returned `{"status":"ok"}` (evidence in [docs/architecture/overview.md](docs/architecture/overview.md)). Start `api-gateway:serve` first: it needs the config file below.
+The root gates (`test:static`, `test:types`, `test:e2e`, `cleanup`, `securityCheck`) were run on 2026-11-30 with their exit codes in [docs/quality-gates.md](docs/quality-gates.md); the other commands were run on 2026-11-28 (macOS arm64), except `api-gateway:serve` through Nx: not verified. `web:serve` was run with `api-gateway:serve`: with the CA trusted through `NODE_EXTRA_CA_CERTS`, `curl http://localhost:4200/api/health` returned `{"status":"ok"}` (evidence in [docs/architecture/overview.md](docs/architecture/overview.md)). Start `api-gateway:serve` first: it needs the config file below.
 
 ## Configuration
 

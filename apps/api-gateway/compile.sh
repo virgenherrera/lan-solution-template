@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compiles the gateway plus the Angular build into one binary: dist/api-gateway.
-# Usage: compile.sh (run through `nx run api-gateway:compile`; web:build must have run first).
+# Usage: compile.sh (run through `nx run api-gateway:build`; web:build must have run first).
 # Rules: ADR-001 R1 (optional Nest packages external), R3 (scratch cwd outside the repo),
 # R4 (--bytecode needs --format=esm), R5 (no --minify), R6 (--asset=<dir> keeps nested names).
 set -euo pipefail

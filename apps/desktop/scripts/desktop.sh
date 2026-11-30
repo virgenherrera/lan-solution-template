@@ -14,7 +14,7 @@ case "${1:-}" in
   sidecar)
     triple="$(rustc -vV | sed -n 's/^host: //p')"
     src="$repo/dist/api-gateway"
-    [ -f "$src" ] || { echo "missing $src: run nx run api-gateway:compile first" >&2; exit 1; }
+    [ -f "$src" ] || { echo "missing $src: run nx run api-gateway:build first" >&2; exit 1; }
     mkdir -p "$app/binaries"
     cp "$src" "$app/binaries/api-gateway-$triple"
     echo "sidecar: src-tauri/binaries/api-gateway-$triple $(du -h "$app/binaries/api-gateway-$triple" | cut -f1)"

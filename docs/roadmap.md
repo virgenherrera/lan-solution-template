@@ -14,7 +14,7 @@ What the pre-reset design had or specified that the current tree does not have, 
 | PWA on real phones: Add to Home Screen, behavior after an IP change | not verified (the old tree only tested emulators) | none |
 | Cold-start benchmark of the compiled binary | not measured. Method to follow: time from `spawn` to `/api/health` answering 200, at least 30 starts per variant on one machine, report median, p95 and spread, with peak RSS and binary size as separate metrics | none |
 | Lockstep versioning of `package.json`, `Cargo.toml` and `tauri.conf.json` by branch prefix | not built | none |
-| `pnpm audit` gate | not built | none |
+| `pnpm audit` gate in a pipeline | not built: `pnpm run securityCheck` exists (exit 0 on 2026-11-30) but no pipeline calls it | none |
 | First-run admin bootstrap, authentication and roles | not built, never built in the old tree ([product-scope.md](product-scope.md)) | none |
 | `tools-cli` commands: `db-parity`, `verify-platform`, `stage-sidecar`, `pack-migrations`, smoke checks | not built | none |
 | Aggregate degraded and error states of the supervised services | not built | none |

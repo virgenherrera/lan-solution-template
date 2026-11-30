@@ -18,7 +18,7 @@
 
 ## Evidence
 
-- Reproduced: `pnpm nx run desktop-e2e:e2e --skip-nx-cache`, 7 pass, 0 fail (macOS arm64, real window server present). Covers: sidecar start and HTTPS `/api/health` 200 with the generated CA; SIGTERM exit 0 with the sidecar gone; busy HTTPS port exit 70 with no sidecar; `--check-ca` refusals (symlink, oversized, private key block, non-CA) and acceptance with the same SHA-256 that `--generate-certs` prints.
+- Reproduced: `pnpm nx run desktop-e2e:test:e2e --skip-nx-cache`, 7 pass, 0 fail (macOS arm64, real window server present). Covers: sidecar start and HTTPS `/api/health` 200 with the generated CA; SIGTERM exit 0 with the sidecar gone; busy HTTPS port exit 70 with no sidecar; `--check-ca` refusals (symlink, oversized, private key block, non-CA) and acceptance with the same SHA-256 that `--generate-certs` prints.
 - Code only, not run by a test: the symlink refusal for `current_exe`, the Quit and SIGINT/SIGHUP paths, the sidecar-closed path, the grace-expiry kill of descendants.
 - Not verified: needs GUI automation. Tray items, close-to-tray, navigation filter on a real navigation, new-window denial, splash rendering, the keychain prompt of Trust CA, the autostart toggle, the CSP effect on the splash.
 

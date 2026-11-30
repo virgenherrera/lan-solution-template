@@ -37,30 +37,30 @@ Reproduce, per project: `pnpm nx show project <name> --json | jq -c '.targets | 
 | Project | Target | Command | dependsOn | Continuous |
 |---|---|---|---|---|
 | `api-gateway` | `serve` | `bun --watch src/main.ts` | none | yes |
-| `api-gateway` | `compile` | `bash compile.sh` | `web:build` | no |
-| `api-gateway` | `typecheck` | `tsc --noEmit -p tsconfig.json` | none | no |
+| `api-gateway` | `build` | `bash compile.sh` | `web:build` | no |
+| `api-gateway` | `test:types` | `tsc --noEmit -p tsconfig.json` | none | no |
 | `web` | `serve` | `ng serve --proxy-config proxy.conf.json` | none | yes |
 | `web` | `build` | `ng build` | none | no |
-| `web` | `typecheck` | `ngc --noEmit -p tsconfig.app.json` | none | no |
-| `api-gateway-e2e` | `e2e` | `bun test ./src/` | `api-gateway:compile` | no |
-| `api-gateway-e2e` | `e2e-pg` | `bun test ./src-pg/` | `api-gateway:compile` | no |
-| `api-gateway-e2e` | `typecheck` | `tsc --noEmit -p tsconfig.json` | none | no |
-| `desktop` | `typecheck` | `bash scripts/desktop.sh sidecar && bash scripts/desktop.sh check` | `api-gateway:compile` | no |
-| `desktop` | `compile` | `bash scripts/desktop.sh sidecar && bash scripts/desktop.sh build` | `api-gateway:compile` | no |
-| `desktop-e2e` | `e2e` | `bun test ./src/` | `desktop:compile` | no |
-| `desktop-e2e` | `typecheck` | `tsc --noEmit -p tsconfig.json` | none | no |
-| `config` | `typecheck` | `tsc --noEmit -p tsconfig.json` | none | no |
-| `tls` | `typecheck` | `tsc --noEmit -p tsconfig.json` | none | no |
+| `web` | `test:types` | `ngc --noEmit -p tsconfig.app.json` | none | no |
+| `api-gateway-e2e` | `test:e2e` | `bun test ./src/` | `api-gateway:build` | no |
+| `api-gateway-e2e` | `e2e-pg` | `bun test ./src-pg/` | `api-gateway:build` | no |
+| `api-gateway-e2e` | `test:types` | `tsc --noEmit -p tsconfig.json` | none | no |
+| `desktop` | `test:types` | `bash scripts/desktop.sh sidecar && bash scripts/desktop.sh check` | `api-gateway:build` | no |
+| `desktop` | `build` | `bash scripts/desktop.sh sidecar && bash scripts/desktop.sh build` | `api-gateway:build` | no |
+| `desktop-e2e` | `test:e2e` | `bun test ./src/` | `desktop:build` | no |
+| `desktop-e2e` | `test:types` | `tsc --noEmit -p tsconfig.json` | none | no |
+| `config` | `test:types` | `tsc --noEmit -p tsconfig.json` | none | no |
+| `tls` | `test:types` | `tsc --noEmit -p tsconfig.json` | none | no |
 
 Excerpt (`api-gateway-e2e`):
 
 ```
-{"t":"e2e","dependsOn":["api-gateway:compile"],"cmd":"bun test ./src/"}
+{"t":"test:e2e","dependsOn":["api-gateway:build"],"cmd":"bun test ./src/"}
 ```
 
-Running the project needs no build: `api-gateway:serve` and `web:serve` have `dependsOn: []`. Reproduce: `pnpm nx run api-gateway:serve` (see "Dev loop" below). The `api-gateway` project also lists `format` and `lint` targets from `package.json` scripts; they were not run: not verified.
+Running the project needs no build: `api-gateway:serve` and `web:serve` have `dependsOn: []`. Reproduce: `pnpm nx run api-gateway:serve` (see "Dev loop" below). The `api-gateway` project also lists `format` and `test:static` targets from `package.json` scripts. `test:static` exits 0 (`pnpm run test:static`, 2026-11-30); `format` was not run: not verified.
 
-Reproduce typecheck of all projects: `pnpm nx run-many -t typecheck --skip-nx-cache` exits 0 (7 projects, run 2026-11-30 with the desktop slice).
+Reproduce typecheck of all projects: `pnpm run test:types` exits 0 (7 projects, run 2026-11-30 with the desktop slice).
 
 ## Request routing
 
@@ -91,7 +91,7 @@ Rules read from `serve-blob.provider.ts` (the tests above cover only the rows in
 - Paths with `\`, `%2f`, `%5c`, `%00`, `.` or `..` segments answer 400.
 - GET and HEAD only; an `If-None-Match` equal to the ETag answers 304.
 
-Reproduce: `pnpm nx run api-gateway-e2e:e2e --skip-nx-cache`, excerpt:
+Reproduce: `pnpm nx run api-gateway-e2e:test:e2e --skip-nx-cache`, excerpt:
 
 ```
 ✓ GET /api/health answers 200 with JSON status ok
@@ -113,7 +113,7 @@ Source: `libs/config/src/{app-config,load-config,base-dir}.ts`, `apps/api-gatewa
 | Any read, JSON or schema failure prints one line `config: <path>: <reason>` on stderr and exits 78. | tests above |
 | The environment is not read: `PORT` is ignored. | test: a PORT env different from the config is ignored |
 
-Reproduce the exit code with the compiled binary (after `pnpm nx run api-gateway:compile`), from a directory with no config:
+Reproduce the exit code with the compiled binary (after `pnpm nx run api-gateway:build`), from a directory with no config:
 
 ```
 $ cd "$(mktemp -d)" && cp <repo>/dist/api-gateway . && env -i ./api-gateway; echo "exit $?"
@@ -165,9 +165,9 @@ Source: `apps/api-gateway/src/main.ts`, `src/supervisor/{supervisor,restart-poli
 
 Source: `apps/desktop/src-tauri/src/{main,lib,sidecar,ca_check}.rs`, `tauri.conf.json`, `capabilities/default.json`, `scripts/desktop.sh`. Decisions: [ADR-002](adr/ADR-002-desktop-csp-and-sidecar.md).
 
-Build: `pnpm nx run desktop:compile` runs `api-gateway:compile`, copies `dist/api-gateway` to `src-tauri/binaries/api-gateway-<host triple>` (git-ignored) and runs `cargo build` with `CARGO_TARGET_DIR=$TMPDIR/lan-desktop-target`, outside the repo. Measured 2026-11-30 (macOS arm64, Tauri 2.12.7): the target dir is 1.5 GB after the first build; the binary is 23 MB.
+Build: `pnpm nx run desktop:build` runs `api-gateway:build`, copies `dist/api-gateway` to `src-tauri/binaries/api-gateway-<host triple>` (git-ignored) and runs `cargo build` with `CARGO_TARGET_DIR=$TMPDIR/lan-desktop-target`, outside the repo. Measured 2026-11-30 (macOS arm64, Tauri 2.12.7): the target dir is 1.5 GB after the first build; the binary is 23 MB.
 
-Verified by `pnpm nx run desktop-e2e:e2e --skip-nx-cache` (7 pass, 0 fail, real window server):
+Verified by `pnpm nx run desktop-e2e:test:e2e --skip-nx-cache` (7 pass, 0 fail, real window server):
 
 - The host spawns the sidecar with no arguments from its own directory, pre-binds both ports, reads the status lines and loads `https://127.0.0.1:<httpsPort>/` once `running`. Test: HTTPS `/api/health` answers 200 `{"status":"ok"}` with the generated CA.
 - SIGTERM to the host: exit 0, HTTPS health stops answering, no sidecar process left (`pgrep`).
@@ -194,7 +194,7 @@ Under `nx run api-gateway:serve` the cwd is `apps/api-gateway` (target option `c
 
 ## Compile pipeline
 
-Reproduce: `pnpm nx run api-gateway:compile`. Source: `apps/api-gateway/compile.sh`.
+Reproduce: `pnpm nx run api-gateway:build`. Source: `apps/api-gateway/compile.sh`.
 
 1. Nx runs `web:build` first (`ng build` into `apps/web/dist/web/browser`).
 2. `compile.sh` stops with `missing .../index.html: run web:build first` if the build output is absent.
@@ -221,6 +221,6 @@ Both processes were stopped afterwards; `pgrep` found no `ng serve`, `bun --watc
 ## Not verified
 
 - Any platform other than macOS arm64.
-- `format` and `lint` targets of `api-gateway`.
+- `format` target of `api-gateway`. The script names are in [quality-gates.md](../quality-gates.md).
 - The binary on a machine without Bun and Node (ADR-001, "Not verified").
 - Behavior of HEAD, 304 and the 400 path rules: no E2E test covers them.

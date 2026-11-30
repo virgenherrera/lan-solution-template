@@ -1,0 +1,4 @@
+{
+  "*.ts": ["pnpm run oxlintStaged --"],
+  "*.{ts,json}": ["pnpm run prettierFix --"]
+}

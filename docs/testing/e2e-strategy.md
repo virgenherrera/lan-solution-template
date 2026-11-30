@@ -6,7 +6,7 @@ Rules come from [AGENTS.md](../../AGENTS.md). The only tests are app-level black
 
 ## What the suite starts
 
-Suite files: `tests/api-gateway/src/gateway.e2e.test.ts` (target `e2e`, SQLite) and `tests/api-gateway/src-pg/gateway-pg.e2e.test.ts` (target `e2e-pg`, PostgreSQL). Runner: `bun test`.
+Suite files: `tests/api-gateway/src/gateway.e2e.test.ts` (target `test:e2e`, SQLite) and `tests/api-gateway/src-pg/gateway-pg.e2e.test.ts` (target `e2e-pg`, PostgreSQL). Runner: `bun test`.
 
 | Item | Value |
 |---|---|
@@ -16,12 +16,12 @@ Suite files: `tests/api-gateway/src/gateway.e2e.test.ts` (target `e2e`, SQLite) 
 | Config | `<base>/config/config.json`, written by the test with a free port from `freePort()` and `db` `{engine: sqlite, file: app.sqlite}` and a `supervisor` block with shrunken timings (backoff base 50 ms, grace 5 s); the shipped example keeps the values of the old supervisor. |
 | Working directory | An unrelated temp dir, so the cwd is not the base. |
 | Cleanup | `finally` kills the process and removes the temp dirs. |
-| Build | None by hand: the Nx targets `api-gateway-e2e:e2e` and `api-gateway-e2e:e2e-pg` depend on `api-gateway:compile`, which depends on `web:build`. |
+| Build | None by hand: the Nx targets `api-gateway-e2e:test:e2e` and `api-gateway-e2e:e2e-pg` depend on `api-gateway:build`, which depends on `web:build`. |
 
-Reproduce: `pnpm nx show project api-gateway-e2e --json | jq -c '.targets.e2e | {dependsOn, command: .options.command}'` (same for `.targets["e2e-pg"]`)
+Reproduce: `pnpm nx show project api-gateway-e2e --json | jq -c '.targets["test:e2e"] | {dependsOn, command: .options.command}'` (same for `.targets["e2e-pg"]`)
 
 ```
-{"dependsOn":["api-gateway:compile"],"command":"bun test ./src/"}
+{"dependsOn":["api-gateway:build"],"command":"bun test ./src/"}
 ```
 
 ## Helpers in the suite
@@ -58,7 +58,7 @@ Docker is used by `e2e-pg` only. If `docker info` fails, the suite throws in `be
 ## Run
 
 ```bash
-pnpm nx run api-gateway-e2e:e2e --skip-nx-cache
+pnpm nx run api-gateway-e2e:test:e2e --skip-nx-cache
 pnpm nx run api-gateway-e2e:e2e-pg --skip-nx-cache
 ```
 
@@ -142,7 +142,7 @@ From the run above:
 
 ## Desktop host (`desktop-e2e`)
 
-Run with `pnpm nx run desktop-e2e:e2e`. It builds the desktop host (Cargo target outside the repo) and drives the real binary; the host opens a real window, so it needs a window server (macOS). 7 tests pass in the last run:
+Run with `pnpm nx run desktop-e2e:test:e2e` (or `pnpm run test:e2e` for both suites). It builds the desktop host (Cargo target outside the repo) and drives the real binary; the host opens a real window, so it needs a window server (macOS). 7 tests pass in the last run:
 
 1. `--check-ca` refuses a symlink that points at a valid CA
 2. `--check-ca` refuses a file larger than 64 KiB

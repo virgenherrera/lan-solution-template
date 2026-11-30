@@ -9,11 +9,11 @@
       "api-gateway"
     ],
     "targets": {
-      "typecheck": {
+      "test:types": {
         "executor": "nx:run-commands",
         "cache": true,
         "dependsOn": [
-          "api-gateway:compile"
+          "api-gateway:build"
         ],
         "outputs": [],
         "options": {
@@ -21,15 +21,25 @@
           "cwd": "{projectRoot}"
         }
       },
-      "compile": {
+      "build": {
         "executor": "nx:run-commands",
         "cache": false,
         "dependsOn": [
-          "api-gateway:compile"
+          "api-gateway:build"
         ],
         "outputs": [],
         "options": {
           "command": "bash scripts/desktop.sh sidecar && bash scripts/desktop.sh build",
+          "cwd": "{projectRoot}"
+        }
+      },
+      "cleanup": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "dependsOn": [],
+        "outputs": [],
+        "options": {
+          "command": "pnpm dlx rimraf@6.1.4 src-tauri/binaries \"${TMPDIR:-/tmp}/lan-desktop-target\"",
           "cwd": "{projectRoot}"
         }
       }

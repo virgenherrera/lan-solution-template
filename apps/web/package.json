@@ -8,6 +8,16 @@
   "nx": {
     "name": "web",
     "targets": {
+      "cleanup": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "dependsOn": [],
+        "outputs": [],
+        "options": {
+          "command": "pnpm dlx rimraf@6.1.4 dist",
+          "cwd": "{projectRoot}"
+        }
+      },
       "serve": {
         "executor": "nx:run-commands",
         "continuous": true,
@@ -28,7 +38,7 @@
           "cwd": "{projectRoot}"
         }
       },
-      "typecheck": {
+      "test:types": {
         "executor": "nx:run-commands",
         "cache": true,
         "dependsOn": [],

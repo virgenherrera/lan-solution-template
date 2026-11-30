@@ -9,17 +9,18 @@ This template ships no pipeline: there is no `.github/` directory on purpose. Ea
 | Gate | Command | Needs | Notes |
 |---|---|---|---|
 | Install | `pnpm install --frozen-lockfile` | pnpm 12.23.0 (`packageManager` in `package.json`), Node | `strictDepBuilds` fails the install on an unlisted build script |
-| Typecheck | `pnpm nx run-many -t typecheck --skip-nx-cache` | Bun; Rust toolchain for `desktop:typecheck` (`cargo check`) | `desktop:typecheck` took about 37 s on the last run |
-| Lint | `pnpm nx run api-gateway:lint` | nothing extra | defined on `api-gateway` only; exit 0 on the last run |
+| Typecheck | `pnpm run test:types` (`nx run-many -t test:types`) | Bun; Rust toolchain for `desktop:test:types` (`cargo check`) | exit 0 on 2026-11-30 (7 projects) |
+| Static | `pnpm run test:static` (`nx run-many -t test:static`) | nothing extra | oxlint, defined on `api-gateway` only; exit 0 on 2026-11-30 |
 | Format | not a gate | none | `api-gateway:format` runs `prettier --write` and rewrites files; the current sources are not Prettier-formatted (running it changed 25 files), so no check gate exists: not built |
-| E2E, SQLite | `pnpm nx run api-gateway-e2e:e2e --skip-nx-cache` | Bun; compiles the binary first | 48 tests; the compiled binary is platform specific |
-| E2E, PostgreSQL | `pnpm nx run api-gateway-e2e:e2e-pg --skip-nx-cache` | Docker and the `pgvector/pgvector:pg17` image | 9 tests; fails loudly without Docker; `LAN_E2E_SKIP_PG=1` is the only skip |
-| E2E, desktop | `pnpm nx run desktop-e2e:e2e --skip-nx-cache` | Rust toolchain, a window server | 7 tests; a headless runner without a window server: not verified |
+| E2E, SQLite and desktop | `pnpm run test:e2e` | Bun; builds the binary first; desktop also needs Rust and a window server | SQLite: 48 tests, exit 0 on 2026-11-30; the compiled binary is platform specific. Desktop: exit 0 on 2026-11-30 (7 tests, real window); a headless runner without a window server: not verified |
+| E2E, PostgreSQL | `pnpm run test:e2e:pg` | Docker and the `pgvector/pgvector:pg17` image | 9 tests; fails loudly without Docker; `LAN_E2E_SKIP_PG=1` is the only skip |
+| Cleanup | `pnpm run cleanup` | `pnpm dlx rimraf@6.1.4` | removes build output; exit 0 on 2026-11-30 |
+| Security audit | `pnpm run securityCheck` | network access to the npm registry | `pnpm audit --audit-level high`; exit 0 on 2026-11-30 ("No known vulnerabilities found"); not wired into any pipeline |
 
 ## Decisions left to the implementer
 
 - Runner OS. Everything measured is macOS arm64. A Linux or Windows runner is a new finding to verify, not a given ([roadmap](roadmap.md)).
-- Which gates block a merge. The cheap gates (install, typecheck, lint) need no Docker or window server.
+- Which gates block a merge. The cheap gates (install, `test:types`, `test:static`) need no Docker or window server. Script taxonomy and hook split: [quality-gates.md](quality-gates.md).
 - Caching. Nx runs with the local cache only; the template uses no Nx Cloud ([engineering rules](engineering-rules.md)). The E2E commands above pass `--skip-nx-cache` because a cache hit would skip the run.
 - Supply chain. Pin third-party actions or plugins by commit SHA, give the pipeline read-only repository permissions, and keep credentials out of pull request runs.
 - Releases, installers and signing. Out of scope here ([product-scope.md](product-scope.md)).
@@ -42,5 +43,6 @@ jobs:
       - uses: actions/setup-node@<pin a full commit sha>
       - uses: oven-sh/setup-bun@<pin a full commit sha>
       - run: pnpm install --frozen-lockfile
-      - run: pnpm nx run-many -t typecheck lint --skip-nx-cache
+      - run: pnpm run test:types
+      - run: pnpm run test:static
 ```

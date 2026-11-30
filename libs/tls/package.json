@@ -10,7 +10,7 @@
   "nx": {
     "name": "tls",
     "targets": {
-      "typecheck": {
+      "test:types": {
         "executor": "nx:run-commands",
         "cache": true,
         "dependsOn": [],

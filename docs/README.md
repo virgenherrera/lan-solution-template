@@ -11,7 +11,7 @@ Every doc states a fact only when a command or test in this repository reproduce
 3. [architecture/overview.md](architecture/overview.md): what exists today, each fact with its reproducing command.
 4. [architecture/adr/ADR-001-bun-compile-runtime.md](architecture/adr/ADR-001-bun-compile-runtime.md): why Bun `build --compile`, and the build rules.
 5. [architecture/adr/ADR-002-desktop-csp-and-sidecar.md](architecture/adr/ADR-002-desktop-csp-and-sidecar.md): desktop CSP, sidecar slot and host contract.
-6. [testing/e2e-strategy.md](testing/e2e-strategy.md): how the black-box suite works and how to add a test.
+6. [testing/e2e-strategy.md](testing/e2e-strategy.md): how the black-box suite works and how to add a test. [quality-gates.md](quality-gates.md) covers the script names that run it.
 7. [roadmap.md](roadmap.md): what the old design had that this tree does not have yet.
 8. [evidence/](evidence/): measured gate results G1-G5 that ADR-001 cites. Reference only, read after the ADRs.
 
@@ -27,6 +27,7 @@ Every doc states a fact only when a command or test in this repository reproduce
 | [architecture/adr/ADR-001-bun-compile-runtime.md](architecture/adr/ADR-001-bun-compile-runtime.md) | Runtime decision, vector search decision, build rules R1-R8, not verified list. |
 | [architecture/adr/ADR-002-desktop-csp-and-sidecar.md](architecture/adr/ADR-002-desktop-csp-and-sidecar.md) | Desktop CSP, sidecar slot, host exit codes and what is verified. |
 | [testing/e2e-strategy.md](testing/e2e-strategy.md) | E2E rules, the current 48 SQLite tests and 9 pg tests, how to add one, how to run. |
+| [quality-gates.md](quality-gates.md) | Echo script system, script taxonomy, workspace matrix, pipeline order, pre-commit and pre-push split. |
 | [ci-guide.md](ci-guide.md) | Commands a pipeline can call, their requirements, and what the implementer decides. |
 | [roadmap.md](roadmap.md) | What the old design had that is not built, and checks never run. |
 | [evidence/](evidence/) | Gate results G1-G5 (`g1-sqlite-vector.md` to `g5-ts-cosine.md`). The spike code was removed in M1; each file says where it is still readable. |

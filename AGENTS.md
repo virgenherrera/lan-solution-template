@@ -19,6 +19,7 @@ Greenfield rebuild of a LAN solution template. Previous tree: git tag `archive/p
 
 - Evidence before docs. A doc states a fact only if a command or test in the repo reproduces it. Anything unmeasured is written "not verified". No "maybe".
 - Docs and code change in the same commit. A drift between them is a defect.
+- Scripts follow the echo system in `docs/quality-gates.md`: the root forwards through Nx, each project defines the same target name, hooks and lint-staged call `pnpm run <name>` only. The type check target is `test:types`, not `typecheck`.
 - Generate every project file with its official CLI via `pnpm dlx` (`nx`, `@nestjs/cli`, `@angular/cli`, `@tauri-apps/cli`). Run `--help` when a CLI is unknown. Hand-edit only where no CLI exists, and list that edit in the slice result. Delete generated `*.spec.ts` in the same commit.
 - Allowed tooling is a whitelist: the project's own tools (`bun`, `node`, `pnpm`, `nx`), `bash`, and packages run through `pnpm dlx`; plus, only for the desktop shell and installer slices, the Rust toolchain (`cargo`, `rustc`), `pkgbuild`, `productbuild`, `codesign` and `docker` (PostgreSQL container). Added 2026-11-28 by the human decision to finish the whole template. Nothing else, for scripts, one-offs and checks alike (no Python, Perl, Ruby or similar).
 - Use `pnpm` and `pnpm dlx` only. Pin every dependency to an exact version (no `^` or `~`). Brotli stays banned (gzip if compression is needed).

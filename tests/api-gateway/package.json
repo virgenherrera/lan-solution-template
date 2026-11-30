@@ -5,9 +5,11 @@
   "type": "module",
   "nx": {
     "name": "api-gateway-e2e",
-    "implicitDependencies": ["api-gateway"],
+    "implicitDependencies": [
+      "api-gateway"
+    ],
     "targets": {
-      "typecheck": {
+      "test:types": {
         "executor": "nx:run-commands",
         "cache": true,
         "dependsOn": [],
@@ -17,9 +19,12 @@
           "cwd": "{projectRoot}"
         }
       },
-      "e2e": {
+      "test:e2e": {
         "executor": "nx:run-commands",
-        "dependsOn": ["api-gateway:compile"],
+        "cache": false,
+        "dependsOn": [
+          "api-gateway:build"
+        ],
         "options": {
           "command": "bun test ./src/",
           "cwd": "{projectRoot}"
@@ -27,7 +32,9 @@
       },
       "e2e-pg": {
         "executor": "nx:run-commands",
-        "dependsOn": ["api-gateway:compile"],
+        "dependsOn": [
+          "api-gateway:build"
+        ],
         "options": {
           "command": "bun test ./src-pg/",
           "cwd": "{projectRoot}"
