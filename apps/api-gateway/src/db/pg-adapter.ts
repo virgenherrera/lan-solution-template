@@ -16,6 +16,8 @@ export interface PgSettings {
   readonly database: string;
   readonly user: string;
   readonly password: string;
+  // true: TLS with the server certificate verified against the system CAs (self-signed servers are refused).
+  readonly ssl: boolean;
 }
 
 // `?` -> `$n`, leaving single-quoted literals alone.
@@ -50,22 +52,46 @@ class PgQueries implements Queryable {
 
   readonly vector: VectorStore = {
     insert: async (id, embedding) => {
-      await this.exec.query('INSERT INTO vectors (id, e) VALUES ($1, $2::vector)', [id, literal(embedding)]);
+      await this.exec.query(
+        'INSERT INTO vectors (id, e) VALUES ($1, $2::vector)',
+        [id, literal(embedding)],
+      );
     },
     // `<=>` is the cosine distance; 1 - distance is the similarity the SQLite adapter returns.
     nearest: async (query, k): Promise<NearestHit[]> => {
-      if (!Number.isInteger(k) || k < 1) throw new Error('k must be a positive integer');
+      if (!Number.isInteger(k) || k < 1)
+        throw new Error('k must be a positive integer');
       const result = await this.exec.query(
         'SELECT id, 1 - (e <=> $1::vector) AS score FROM vectors ORDER BY e <=> $1::vector, id LIMIT $2',
         [literal(query), k],
       );
-      return result.rows.map((r: { id: number; score: number }) => ({ id: r.id, score: r.score }));
+      return result.rows.map((r: { id: number; score: number }) => ({
+        id: r.id,
+        score: r.score,
+      }));
+    },
+    lockWriters: async () => {
+      await this.exec.query(
+        "SELECT pg_advisory_xact_lock(hashtext('lan-solution-template:vectors'))",
+      );
     },
     dimensions: async () => {
-      const result = await this.exec.query('SELECT vector_dims(e) AS dims FROM vectors LIMIT 1');
-      return result.rows[0] === undefined ? null : Number((result.rows[0] as { dims: number }).dims);
+      const result = await this.exec.query(
+        'SELECT vector_dims(e) AS dims FROM vectors LIMIT 1',
+      );
+      return result.rows[0] === undefined
+        ? null
+        : Number((result.rows[0] as { dims: number }).dims);
     },
   };
+}
+
+// A client is discarded unless the error carries a SQLSTATE (5 characters with at least one digit). Socket errors such as ECONNRESET or EPIPE leave it unusable.
+function connectionError(error: unknown): Error | undefined {
+  const code = (error as { code?: unknown } | null)?.code;
+  if (typeof code === 'string' && /^(?=.*[0-9])[0-9A-Z]{5}$/.test(code))
+    return undefined;
+  return error instanceof Error ? error : new Error(String(error));
 }
 
 const LOCK_NAME = 'lan-solution-template:migrations';
@@ -76,14 +102,21 @@ export class PgAdapter extends DbAdapter {
 
   constructor(settings: PgSettings) {
     super();
+    const { ssl, ...connection } = settings;
     this.pool = new pg.Pool({
-      ...settings,
+      ...connection,
+      ssl: ssl ? { rejectUnauthorized: true } : false,
       max: 10,
       connectionTimeoutMillis: 5000,
       // BIGINT ids come back as JS numbers (the API accepts safe integers only).
       types: {
         getTypeParser: ((oid: number, format?: 'text' | 'binary') =>
-          oid === 20 ? Number : pg.types.getTypeParser(oid, format as 'text')) as typeof pg.types.getTypeParser,
+          oid === 20
+            ? Number
+            : pg.types.getTypeParser(
+                oid,
+                format as 'text',
+              )) as typeof pg.types.getTypeParser,
       },
     });
     // An idle connection that dies must not crash the process; the next query reports the failure.
@@ -103,6 +136,7 @@ export class PgAdapter extends DbAdapter {
     insert: (id, embedding) => this.main.vector.insert(id, embedding),
     nearest: (query, k) => this.main.vector.nearest(query, k),
     dimensions: () => this.main.vector.dimensions(),
+    lockWriters: () => this.main.vector.lockWriters(),
   };
 
   async transaction<T>(fn: (tx: Queryable) => Promise<T>): Promise<T> {
@@ -121,7 +155,7 @@ export class PgAdapter extends DbAdapter {
         throw error;
       }
     } catch (error) {
-      broken ??= error instanceof Error && !('code' in error) ? error : undefined;
+      broken ??= connectionError(error);
       throw error;
     } finally {
       client.release(broken);
@@ -137,12 +171,14 @@ export class PgAdapter extends DbAdapter {
       try {
         return await fn();
       } finally {
-        await client.query('SELECT pg_advisory_unlock(hashtext($1))', [LOCK_NAME]).catch((e: Error) => {
-          broken = e;
-        });
+        await client
+          .query('SELECT pg_advisory_unlock(hashtext($1))', [LOCK_NAME])
+          .catch((e: Error) => {
+            broken = e;
+          });
       }
     } catch (error) {
-      broken ??= error instanceof Error && !('code' in error) ? error : undefined;
+      broken ??= connectionError(error);
       throw error;
     } finally {
       client.release(broken);
@@ -155,8 +191,12 @@ export class PgAdapter extends DbAdapter {
     } catch (error) {
       const { message, code } = error as { message?: string; code?: string };
       const hint =
-        code === '42501' ? ' (insufficient privilege: a superuser must run CREATE EXTENSION vector once)' : '';
-      throw new Error(`cannot create the pgvector extension: ${message || code || 'unknown error'}${hint}`);
+        code === '42501'
+          ? ' (insufficient privilege: a superuser must run CREATE EXTENSION vector once)'
+          : '';
+      throw new Error(
+        `cannot create the pgvector extension: ${message || code || 'unknown error'}${hint}`,
+      );
     }
   }
 
@@ -179,8 +219,18 @@ export class PgAdapter extends DbAdapter {
         WHERE c.table_schema = current_schema()`,
     );
     const out: Record<string, Record<string, ColumnInfo>> = {};
-    for (const r of result.rows as { table: string; column: string; type: string; nullable: string; pk: boolean }[]) {
-      (out[r.table] ??= {})[r.column] = { type: r.type.toUpperCase(), notNull: r.nullable === 'NO', pk: r.pk };
+    for (const r of result.rows as {
+      table: string;
+      column: string;
+      type: string;
+      nullable: string;
+      pk: boolean;
+    }[]) {
+      (out[r.table] ??= {})[r.column] = {
+        type: r.type.toUpperCase(),
+        notNull: r.nullable === 'NO',
+        pk: r.pk,
+      };
     }
     return out;
   }

@@ -14,8 +14,17 @@ const MEDIA_TYPES: Readonly<Record<string, string>> = {
   svg: 'image/svg+xml',
   png: 'image/png',
   jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  avif: 'image/avif',
   ico: 'image/x-icon',
   woff2: 'font/woff2',
+  woff: 'font/woff',
+  ttf: 'font/ttf',
+  map: 'application/json; charset=utf-8',
+  xml: 'application/xml; charset=utf-8',
+  wasm: 'application/wasm',
   txt: 'text/plain; charset=utf-8',
 };
 
@@ -29,7 +38,9 @@ function mediaTypeOf(url: string): string {
  * blob `<basename(dir)>/<relative path>`; the first segment is dropped to obtain the public URL.
  * No filesystem access: only `blob.name` and `blob.size` are read.
  */
-export function buildAssetIndex(blobs: readonly Blob[]): ReadonlyMap<string, AssetDescriptor> {
+export function buildAssetIndex(
+  blobs: readonly Blob[],
+): ReadonlyMap<string, AssetDescriptor> {
   const index = new Map<string, AssetDescriptor>();
   for (const blob of blobs) {
     const name = (blob as Blob & { readonly name?: string }).name;
@@ -40,7 +51,11 @@ export function buildAssetIndex(blobs: readonly Blob[]): ReadonlyMap<string, Ass
     if (index.has(url)) {
       throw new Error(`duplicate embedded asset url: ${url}`);
     }
-    index.set(url, { mediaType: mediaTypeOf(url), byteLength: blob.size, blob });
+    index.set(url, {
+      mediaType: mediaTypeOf(url),
+      byteLength: blob.size,
+      blob,
+    });
   }
   return index;
 }

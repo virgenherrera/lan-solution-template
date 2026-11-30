@@ -13,11 +13,17 @@ const log = (message: string): void => {
 
 // stdout carries only these lines.
 const emit = (state: State, extra: Record<string, unknown> = {}): void => {
-  process.stdout.write(`${JSON.stringify({ kind: 'status', state, ...extra })}\n`);
+  process.stdout.write(
+    `${JSON.stringify({ kind: 'status', state, ...extra })}\n`,
+  );
 };
 
 // R8 (ADR-001): under `bun run` execPath is bun, so the script path comes first; the compiled binary takes the role flag directly.
-const childArgs = (): string[] => [...(isCompiled() ? [] : [Bun.main]), '--service', 'gateway'];
+const childArgs = (): string[] => [
+  ...(isCompiled() ? [] : [Bun.main]),
+  '--service',
+  'gateway',
+];
 
 const killGroup = (child: ChildProcess): void => {
   if (child.pid === undefined) return;
@@ -51,8 +57,8 @@ export function runSupervisor(cfg: ConfigData['supervisor']): Promise<number> {
       process.stdout.write('', () => resolve(code));
     };
 
-    const onExit = (exited: ChildProcess, detail: string): void => {
-      if (exited !== child) return;
+    // One path for a child that ended: exit, error or a spawn that threw. Stops, or counts the failure and schedules a restart.
+    const childGone = (pid: number | undefined, detail: string): void => {
       child = undefined;
       clearTimeout(readyTimer);
       clearTimeout(stableTimer);
@@ -61,26 +67,50 @@ export function runSupervisor(cfg: ConfigData['supervisor']): Promise<number> {
         emit('stopped');
         return finish(0);
       }
-      log(`child ${exited.pid ?? '?'} ${detail}`);
+      log(`child ${pid ?? '?'} ${detail}`);
       const now = Date.now();
       if (budget.exhausted(now)) {
         emit('failed', { restarts: budget.count(now) });
         return finish(EXIT_FAILED);
       }
-      const delayMs = backoffMs(budget.count(now), cfg.restartBackoffBaseMs, Math.random());
+      const delayMs = backoffMs(
+        budget.count(now),
+        cfg.restartBackoffBaseMs,
+        Math.random(),
+      );
       budget.record(now);
-      emit('restarting', { restarts: budget.count(now), delayMs, reason: detail });
+      emit('restarting', {
+        restarts: budget.count(now),
+        delayMs,
+        reason: detail,
+      });
       restartTimer = setTimeout(start, delayMs);
+    };
+
+    const onExit = (exited: ChildProcess, detail: string): void => {
+      if (exited !== child) return;
+      childGone(exited.pid, detail);
     };
 
     function start(): void {
       if (stopping) return;
-      const c = spawn(process.execPath, childArgs(), {
-        shell: false,
-        stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
-        serialization: 'advanced',
-        detached: true,
-      });
+      let c: ChildProcess;
+      try {
+        c = spawn(process.execPath, childArgs(), {
+          shell: false,
+          stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
+          serialization: 'advanced',
+          detached: true,
+        });
+      } catch (error) {
+        // A synchronous spawn failure takes the same path as an asynchronous 'error' before 'exit'.
+        const message = error instanceof Error ? error.message : String(error);
+        log(`child error: ${message}`);
+        if (first) emit('starting');
+        first = false;
+        childGone(undefined, `spawn failed: ${message}`);
+        return;
+      }
       child = c;
       let ready = false;
       let exitSeen = false;
@@ -92,7 +122,9 @@ export function runSupervisor(cfg: ConfigData['supervisor']): Promise<number> {
       if (first) emit('starting', { childPid: c.pid });
       first = false;
       readyTimer = setTimeout(() => {
-        log(`ready timeout after ${cfg.readyTimeoutMs} ms, killing child ${c.pid}`);
+        log(
+          `ready timeout after ${cfg.readyTimeoutMs} ms, killing child ${c.pid}`,
+        );
         killGroup(c);
       }, cfg.readyTimeoutMs);
       c.on('message', (message: { kind?: string } | null) => {
@@ -100,14 +132,21 @@ export function runSupervisor(cfg: ConfigData['supervisor']): Promise<number> {
         ready = true;
         clearTimeout(readyTimer);
         if (stopping) return;
-        emit('running', { childPid: c.pid, restarts: budget.count(Date.now()) });
+        emit('running', {
+          childPid: c.pid,
+          restarts: budget.count(Date.now()),
+        });
         stableTimer = setTimeout(() => budget.reset(), cfg.stableResetMs);
       });
       c.on('error', (error) => {
         log(`child error: ${error.message}`);
         if (c.pid === undefined) settle(`spawn failed: ${error.message}`);
       });
-      c.on('exit', (code, signal) => settle(`exited code=${code} signal=${signal}${ready ? '' : ' before ready'}`));
+      c.on('exit', (code, signal) =>
+        settle(
+          `exited code=${code} signal=${signal}${ready ? '' : ' before ready'}`,
+        ),
+      );
     }
 
     const stop = (why: string): void => {
@@ -128,12 +167,15 @@ export function runSupervisor(cfg: ConfigData['supervisor']): Promise<number> {
         // The channel is gone: the grace timer ends the child.
       }
       graceTimer = setTimeout(() => {
-        log(`child ${c.pid} ignored shutdown for ${cfg.stopGraceMs} ms, killing its process group`);
+        log(
+          `child ${c.pid} ignored shutdown for ${cfg.stopGraceMs} ms, killing its process group`,
+        );
         killGroup(c);
       }, cfg.stopGraceMs);
     };
 
-    for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP'] as const) process.on(signal, () => stop(signal));
+    for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP'] as const)
+      process.on(signal, () => stop(signal));
     process.stdout.on('error', () => stop('stdout closed'));
 
     let buffered = '';

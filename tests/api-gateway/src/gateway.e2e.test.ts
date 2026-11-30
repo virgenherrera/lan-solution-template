@@ -11,6 +11,7 @@ import {
   stat,
   writeFile,
 } from 'node:fs/promises';
+import { request as httpsRequest } from 'node:https';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -1129,5 +1130,220 @@ test('an unknown argument exits 2 with a usage line', async () => {
     expect(await new Response(child.stdout).text()).toBe('');
   } finally {
     await rm(dir, { recursive: true, force: true });
+  }
+});
+
+// ---- Review fixes (R1): serve-blob, boot, TLS, config and supervisor ----
+
+// Sends the path exactly as written: fetch would normalise `..` and turn a backslash into `/`.
+function rawRequest(
+  base: string,
+  path: string,
+): Promise<{ status: number; body: string }> {
+  const { hostname, port } = new URL(base);
+  return new Promise((done, fail) => {
+    const req = httpsRequest(
+      {
+        host: hostname,
+        port: Number(port),
+        path,
+        method: 'GET',
+        ca: trustedCa.get(base),
+      },
+      (res) => {
+        let body = '';
+        res.setEncoding('utf8');
+        res.on('data', (chunk: string) => {
+          body += chunk;
+        });
+        res.on('end', () => done({ status: res.statusCode ?? 0, body }));
+      },
+    );
+    req.on('error', fail);
+    req.end();
+  });
+}
+
+test.each([
+  ['%2f', '/a%2fb'],
+  ['%5c', '/a%5cb'],
+  ['%00', '/a%00b'],
+  ['a backslash', '/a\\b'],
+  ['a .. segment', '/a/../b'],
+])('a path with %s answers 400', async (_label, path) => {
+  const res = await withGateway((base) => rawRequest(base, path));
+  expect(res.status).toBe(400);
+});
+
+test('HEAD on the index answers the GET headers with no body', async () => {
+  const outcome = await withGateway(async (base) => {
+    const get = await tfetch(`${base}/`);
+    const getBody = await get.arrayBuffer();
+    const head = await tfetch(`${base}/`, { method: 'HEAD' });
+    return {
+      getLength: getBody.byteLength,
+      getEtag: get.headers.get('etag'),
+      status: head.status,
+      type: head.headers.get('content-type'),
+      length: head.headers.get('content-length'),
+      etag: head.headers.get('etag'),
+      body: await head.text(),
+    };
+  });
+  expect(outcome.status).toBe(200);
+  expect(outcome.type).toContain('text/html');
+  expect(outcome.length).toBe(String(outcome.getLength));
+  expect(outcome.etag).toBe(outcome.getEtag);
+  expect(outcome.body).toBe('');
+});
+
+test.each([
+  ['an equal entity tag', (etag: string) => etag, 304],
+  ['a list that holds it', (etag: string) => `"0000", ${etag}`, 304],
+  ['*', () => '*', 304],
+  ['a weak tag of it', (etag: string) => `W/${etag}`, 304],
+  ['another tag only', () => '"0000"', 200],
+])(
+  'If-None-Match with %s answers %d on the index',
+  async (_label, header, status) => {
+    const outcome = await withGateway(async (base) => {
+      const first = await tfetch(`${base}/`);
+      await first.arrayBuffer();
+      const etag = first.headers.get('etag') ?? '';
+      const res = await tfetch(`${base}/`, {
+        headers: { 'If-None-Match': header(etag) },
+      });
+      return { status: res.status, body: await res.text() };
+    });
+    expect(outcome.status).toBe(status);
+    expect(outcome.body === '').toBe(status === 304);
+  },
+);
+
+test('the CA key becomes unreadable after the first boot and the supervised gateway still reaches running', async () => {
+  const outcome = await withSupervisor(
+    {},
+    async ({ dir, statuses, stderr }) => {
+      await until(() => runningCount(statuses) >= 1);
+      await chmod(keyPaths(dir)[0]!, 0o000);
+      process.kill(lastRunningPid(statuses), 'SIGKILL');
+      const again = await until(() => runningCount(statuses) >= 2);
+      return {
+        again,
+        states: statuses().map((s) => s.state),
+        stderr: stderr(),
+      };
+    },
+  );
+  expect(outcome.again).toBe(true);
+  expect(outcome.states).toEqual([
+    'starting',
+    'running',
+    'restarting',
+    'running',
+  ]);
+  expect(outcome.stderr).not.toContain('tls:');
+});
+
+test('a busy HTTP port makes the child exit before ready: the supervisor ends failed with 75 and never reports running', async () => {
+  const outcome = await withSupervisor(
+    { maxRestarts: 1 },
+    async ({ proc, statuses, stderr }) => {
+      const code = await proc.exited;
+      return { code, states: statuses().map((s) => s.state), stderr: stderr() };
+    },
+    async ({ port }) => {
+      const blocker = Bun.listen({
+        hostname: '127.0.0.1',
+        port,
+        socket: { data() {} },
+      });
+      return () => blocker.stop(true);
+    },
+  );
+  expect(outcome.code).toBe(75);
+  expect(outcome.states).toEqual(['starting', 'restarting', 'failed']);
+  expect(outcome.stderr).toContain('before ready');
+});
+
+test('existing data and logs directories left at mode 0755 become 0700 on boot', async () => {
+  const { dir, port } = await makeGatewayBase();
+  try {
+    await mkdir(join(dir, 'data'));
+    await mkdir(join(dir, 'logs'));
+    await chmod(join(dir, 'data'), 0o755);
+    await chmod(join(dir, 'logs'), 0o755);
+    await runGateway(dir, port, async () => {});
+    const modes = await Promise.all(
+      ['data', 'logs'].map(
+        async (n) => (await stat(join(dir, n))).mode & 0o777,
+      ),
+    );
+    expect(modes).toEqual([0o700, 0o700]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('a tls.extraNames entry with an IPv6 zone id exits 78 and names the field', async () => {
+  const port = await freePort();
+  const { code, stderr } = await startupFailure(
+    netConfig(port, {}, undefined, { extraNames: ['fe80::1%eth0'] }),
+  );
+  expect(code).toBe(78);
+  expect(stderr).toContain('tls.extraNames');
+  expect(stderr).toContain('zone id');
+});
+
+test('a pg config whose ssl is not a boolean exits 78 naming db.ssl', async () => {
+  const port = await freePort();
+  const { code, stderr } = await startupFailure(
+    netConfig(
+      port,
+      {},
+      {
+        engine: 'pg',
+        host: '127.0.0.1',
+        port: 5432,
+        database: 'lan',
+        user: 'lan',
+        passwordFile: 'pg-password',
+        ssl: 'yes',
+      },
+    ),
+  );
+  expect(code).toBe(78);
+  expect(stderr).toContain('db.ssl');
+});
+
+test('--generate-certs prints a trust command whose quoted CA path survives a shell round trip', async () => {
+  const parent = await mkdtemp(join(await realpath(tmpdir()), 'gateway-e2e-'));
+  const dir = join(parent, "base dir's");
+  try {
+    await mkdir(dir);
+    await copyFile(binary, join(dir, 'api-gateway'));
+    await chmod(join(dir, 'api-gateway'), 0o755);
+    await mkdir(join(dir, 'config'));
+    await writeFile(
+      join(dir, 'config', 'config.json'),
+      netConfig(await freePort()),
+    );
+    const run = await generateCerts(dir);
+    const line = JSON.parse(run.stdout) as {
+      caCertPath: string;
+      trustCommandMacos: string;
+    };
+    const prefix =
+      'security add-trusted-cert -r trustRoot -p ssl -k "$HOME/Library/Keychains/login.keychain-db" ';
+    const echoed = Bun.spawnSync([
+      '/bin/sh',
+      '-c',
+      `printf '%s' ${line.trustCommandMacos.slice(prefix.length)}`,
+    ]).stdout.toString();
+    expect(run.code).toBe(0);
+    expect(line.trustCommandMacos.startsWith(prefix)).toBe(true);
+    expect(echoed).toBe(line.caCertPath);
+  } finally {
+    await rm(parent, { recursive: true, force: true });
   }
 });

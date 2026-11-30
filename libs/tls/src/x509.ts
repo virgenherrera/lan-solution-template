@@ -111,7 +111,10 @@ function extension(oid: string, critical: boolean, value: Buffer): Buffer {
   );
 }
 
-function keyUsageExtension(usage: { byte: number; unusedBits: number }): Buffer {
+function keyUsageExtension(usage: {
+  byte: number;
+  unusedBits: number;
+}): Buffer {
   return extension(
     OID_KEY_USAGE,
     true,
@@ -122,7 +125,9 @@ function keyUsageExtension(usage: { byte: number; unusedBits: number }): Buffer 
 // RFC 5280 method 1: SHA-1 of the subjectPublicKey bits (not of the whole SPKI), only an identifier, not a security hash.
 function keyIdentifier(publicKey: KeyObject): Buffer {
   const spki = publicKey.export({ type: 'spki', format: 'der' });
-  const algorithmAndKey = derChildren(derChildren(spki)[0]?.value ?? Buffer.alloc(0));
+  const algorithmAndKey = derChildren(
+    derChildren(spki)[0]?.value ?? Buffer.alloc(0),
+  );
   const bitString = algorithmAndKey[1]?.value ?? Buffer.alloc(0);
   // Drop the leading "unused bits" byte of the BIT STRING.
   return createHash('sha1').update(bitString.subarray(1)).digest();
@@ -155,11 +160,7 @@ function buildCertificate(input: BuildCertificateInput): Buffer {
     key: input.signingKey,
     dsaEncoding: 'der',
   });
-  return derSequence(
-    toBeSigned,
-    signatureAlgorithm,
-    derBitString(signature),
-  );
+  return derSequence(toBeSigned, signatureAlgorithm, derBitString(signature));
 }
 
 function generateKeyPair(): { publicKey: KeyObject; privateKey: KeyObject } {
@@ -186,7 +187,11 @@ function ipToBytes(address: string): Buffer {
   const headGroups = toGroups(head);
   const tailGroups = tail === undefined ? [] : toGroups(tail);
   const zeroCount = 8 - headGroups.length - tailGroups.length;
-  const groups = [...headGroups, ...new Array<number>(zeroCount).fill(0), ...tailGroups];
+  const groups = [
+    ...headGroups,
+    ...new Array<number>(zeroCount).fill(0),
+    ...tailGroups,
+  ];
   const bytes = Buffer.alloc(16);
   groups.forEach((group, index) => bytes.writeUInt16BE(group, index * 2));
   return bytes;
@@ -197,8 +202,12 @@ function subjectAltNameExtension(
   ipAddresses: readonly string[],
 ): Buffer {
   const entries = [
-    ...dnsNames.map((name) => derContextPrimitive(GENERAL_NAME_DNS, Buffer.from(name, 'ascii'))),
-    ...ipAddresses.map((address) => derContextPrimitive(GENERAL_NAME_IP, ipToBytes(address))),
+    ...dnsNames.map((name) =>
+      derContextPrimitive(GENERAL_NAME_DNS, Buffer.from(name, 'ascii')),
+    ),
+    ...ipAddresses.map((address) =>
+      derContextPrimitive(GENERAL_NAME_IP, ipToBytes(address)),
+    ),
   ];
   return extension(OID_SUBJECT_ALT_NAME, false, derSequence(...entries));
 }
@@ -236,17 +245,24 @@ export function createCa(input: CreateCaInput): PemPair {
 export function issueLeaf(input: IssueLeafInput): PemPair {
   const parsed = input;
   if (parsed.dnsNames.length + parsed.ipAddresses.length === 0) {
-    throw new Error('A leaf certificate needs at least one DNS name or IP address');
+    throw new Error(
+      'A leaf certificate needs at least one DNS name or IP address',
+    );
   }
   const caCertificate = new X509Certificate(parsed.ca.certPem);
   const caPrivateKey = createPrivateKey(parsed.ca.keyPem);
   const caPublicKey = createPublicKey(caPrivateKey);
   // Reuse the CA subject bytes as the leaf issuer so the names match bit for bit.
-  const certificateFields = derChildren(derChildren(caCertificate.raw)[0]?.value ?? Buffer.alloc(0));
-  const tbsChildren = derChildren(certificateFields[0]?.value ?? Buffer.alloc(0));
+  const certificateFields = derChildren(
+    derChildren(caCertificate.raw)[0]?.value ?? Buffer.alloc(0),
+  );
+  const tbsChildren = derChildren(
+    certificateFields[0]?.value ?? Buffer.alloc(0),
+  );
   const subjectIndex = tbsChildren[0]?.tag === 0xa0 ? 5 : 4;
   const issuerName = tbsChildren[subjectIndex]?.raw;
-  if (issuerName === undefined) throw new Error('The CA certificate has no subject');
+  if (issuerName === undefined)
+    throw new Error('The CA certificate has no subject');
 
   const { publicKey, privateKey } = generateKeyPair();
   const der = buildCertificate({
@@ -267,7 +283,9 @@ export function issueLeaf(input: IssueLeafInput): PemPair {
       extension(
         OID_AUTHORITY_KEY_IDENTIFIER,
         false,
-        derSequence(derContextPrimitive(TAG_AUTHORITY_KEY_ID, keyIdentifier(caPublicKey))),
+        derSequence(
+          derContextPrimitive(TAG_AUTHORITY_KEY_ID, keyIdentifier(caPublicKey)),
+        ),
       ),
     ],
   });
@@ -279,6 +297,8 @@ export function issueLeaf(input: IssueLeafInput): PemPair {
 
 // One comparable key per SAN entry: DNS names are case-insensitive, IPs compare by bytes (so ::1 equals 0:0:0:0:0:0:0:1).
 export function nameKey(name: string): string {
+  if (name.includes('%'))
+    throw new Error(`an IPv6 zone id cannot be a certificate name: ${name}`);
   return isIP(name) !== 0
     ? `ip:${ipToBytes(name).toString('hex')}`
     : `dns:${name.toLowerCase()}`;
@@ -317,7 +337,10 @@ export function needsReissue(
     reasons.push('not valid yet');
   } else if (parsed.now >= notAfter) {
     reasons.push('expired');
-  } else if (notAfter.getTime() - parsed.now.getTime() <= parsed.renewBeforeDays * DAY_MS) {
+  } else if (
+    notAfter.getTime() - parsed.now.getTime() <=
+    parsed.renewBeforeDays * DAY_MS
+  ) {
     reasons.push(`expires within ${parsed.renewBeforeDays} days`);
   }
 

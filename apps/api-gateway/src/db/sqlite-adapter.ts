@@ -48,26 +48,40 @@ export class SqliteAdapter extends DbAdapter {
     // Float32 BLOB; the view covers exactly the vector bytes.
     this.db
       .query('INSERT INTO vectors (id, e) VALUES (?, ?)')
-      .run(id, new Uint8Array(embedding.buffer, embedding.byteOffset, embedding.byteLength));
+      .run(
+        id,
+        new Uint8Array(
+          embedding.buffer,
+          embedding.byteOffset,
+          embedding.byteLength,
+        ),
+      );
   }
 
   private dimensionsNow(): number | null {
-    const row = this.allNow('SELECT length(e) AS bytes FROM vectors LIMIT 1', [])[0] as { bytes: number } | undefined;
+    const row = this.allNow(
+      'SELECT length(e) AS bytes FROM vectors LIMIT 1',
+      [],
+    )[0] as { bytes: number } | undefined;
     return row === undefined ? null : row.bytes / 4;
   }
 
   private nearestNow(query: Float32Array, k: number): NearestHit[] {
-    if (!Number.isInteger(k) || k < 1) throw new Error('k must be a positive integer');
+    if (!Number.isInteger(k) || k < 1)
+      throw new Error('k must be a positive integer');
     const qNorm = norm(query);
     const top: NearestHit[] = [];
-    const rows = this.db.query('SELECT id, e FROM vectors ORDER BY id').iterate() as Iterable<{
+    const rows = this.db
+      .query('SELECT id, e FROM vectors ORDER BY id')
+      .iterate() as Iterable<{
       id: number;
       e: Uint8Array;
     }>;
     for (const row of rows) {
       // BLOBs are not guaranteed 4-byte aligned: copy before viewing as Float32.
       const f = new Float32Array(row.e.slice().buffer);
-      if (f.length !== query.length) throw new Error(`vector ${row.id} has ${f.length} dimensions`);
+      if (f.length !== query.length)
+        throw new Error(`vector ${row.id} has ${f.length} dimensions`);
       let dot = 0;
       for (let i = 0; i < f.length; i++) dot += f[i]! * query[i]!;
       const denom = norm(f) * qNorm;
@@ -97,6 +111,7 @@ export class SqliteAdapter extends DbAdapter {
         insert: async (id, embedding) => this.insertNow(id, embedding),
         nearest: async (query, k) => this.nearestNow(query, k),
         dimensions: async () => this.dimensionsNow(),
+        lockWriters: async () => undefined,
       };
       const tx: Queryable = {
         run: async (sql, params) => this.runNow(sql, params),
@@ -115,7 +130,7 @@ export class SqliteAdapter extends DbAdapter {
     });
   }
 
-  // BEGIN IMMEDIATE plus busy_timeout already serialize writers across processes.
+  // No cross-process lock here: BEGIN IMMEDIATE and busy_timeout serialize writers inside each transaction (migrator.ts re-checks inside its own).
   exclusive<T>(fn: () => Promise<T>): Promise<T> {
     return fn();
   }
@@ -126,6 +141,7 @@ export class SqliteAdapter extends DbAdapter {
     insert: (id, embedding) => this.serial(() => this.insertNow(id, embedding)),
     nearest: (query, k) => this.serial(() => this.nearestNow(query, k)),
     dimensions: () => this.serial(() => this.dimensionsNow()),
+    lockWriters: async () => undefined,
   };
 
   introspect(): Promise<SchemaInfo> {
@@ -137,14 +153,21 @@ export class SqliteAdapter extends DbAdapter {
       );
       for (const { name } of tables as { name: string }[]) {
         const columns: Record<string, ColumnInfo> = {};
-        const info = this.allNow(`PRAGMA table_info("${name.replaceAll('"', '""')}")`, []) as {
+        const info = this.allNow(
+          `PRAGMA table_info("${name.replaceAll('"', '""')}")`,
+          [],
+        ) as {
           name: string;
           type: string;
           notnull: number;
           pk: number;
         }[];
         for (const c of info) {
-          columns[c.name] = { type: c.type.toUpperCase(), notNull: c.notnull === 1, pk: c.pk > 0 };
+          columns[c.name] = {
+            type: c.type.toUpperCase(),
+            notNull: c.notnull === 1,
+            pk: c.pk > 0,
+          };
         }
         out[name] = columns;
       }

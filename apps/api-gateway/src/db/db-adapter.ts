@@ -6,7 +6,9 @@ export interface ColumnInfo {
   readonly notNull: boolean;
   readonly pk: boolean;
 }
-export type SchemaInfo = Readonly<Record<string, Readonly<Record<string, ColumnInfo>>>>;
+export type SchemaInfo = Readonly<
+  Record<string, Readonly<Record<string, ColumnInfo>>>
+>;
 
 export interface NearestHit {
   readonly id: number;
@@ -19,6 +21,8 @@ export interface VectorStore {
   nearest(query: Float32Array, k: number): Promise<NearestHit[]>;
   /** Dimension of the stored vectors, taken from any stored row; null while the table is empty. */
   dimensions(): Promise<number | null>;
+  /** Serializes the check-then-insert of concurrent writers until the enclosing transaction ends (pg: transaction advisory lock; sqlite: BEGIN IMMEDIATE already serializes). */
+  lockWriters(): Promise<void>;
 }
 
 /** What a statement can be run against: the adapter itself or one open transaction. `?` is the only placeholder. */
