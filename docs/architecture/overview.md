@@ -264,5 +264,5 @@ Found by the review of 2026-11-30 and documented, not changed:
 - PostgreSQL without `ssl: true` on a non-loopback host sends the password and the data in clear text (A14).
 - stdin EOF stops the supervisor (A22, Supervisor section): a footgun for `api-gateway:serve` without an open stdin.
 - The desktop CSP port is a constant `3443` (ADR-002, decision 2).
-- Rust crates are not audited: `securityCheck` covers npm only (`src-tauri/Cargo.lock`, 496 packages). See [quality-gates.md](../quality-gates.md).
+- Rust crates are audited by `desktop:securityCheck` (`cargo deny`, 4 unmaintained advisories accepted with a reason each, no vulnerability) and pinned exactly; see [quality-gates.md](../quality-gates.md). A minimum release age for crates does not exist: not verified.
 - Pre-push runs `nx run-many -t test:types --exclude=desktop`: the desktop host is typechecked only by `pnpm run test:types` and `pnpm run test:doctor`.

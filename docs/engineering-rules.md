@@ -19,7 +19,11 @@ Source: `pnpm-workspace.yaml`.
 - `minimumReleaseAge: 1440`: a version must be at least one day old before it installs.
 - `strictDepBuilds: true` with an explicit `allowBuilds` list: install scripts run only for packages listed there.
 - Brotli is banned. Use gzip when compression is needed.
-- `pnpm run securityCheck` runs `pnpm audit --audit-level high` (exit 0 on 2026-11-30). It covers npm packages only. Not verified: Rust crates are not audited. `apps/desktop/src-tauri/Cargo.lock` lists 496 packages (`grep -c '^name = '`), and no `cargo audit` or equivalent is in the toolchain or any script. Not built: a pipeline that runs `securityCheck`, and an automated check for the other rules in this section.
+- `pnpm run securityCheck` runs `pnpm audit --audit-level high`, then `nx run-many -t securityCheck`. The desktop target runs `apps/desktop/scripts/security.sh` (exit 0 on 2026-11-30, `pnpm run securityCheck`).
+- Rust crates, exact pins: every direct dependency in `apps/desktop/src-tauri/Cargo.toml` (`dependencies`, `build-dependencies`, `dev-dependencies`) uses `=`. `security.sh` fails and prints the line when a requirement does not start with `=` (measured: 9 requirements checked; a non-exact `serde_json` line made it exit 1). The desktop `check` and `build` run with `--locked`: `Cargo.lock` is the pin for every transitive crate (496 packages, `grep -c '^name = '`).
+- Rust crates, advisories: `cargo deny` 0.19.4 (`cargo deny --version`) runs `check advisories` with `apps/desktop/src-tauri/deny.toml`. A vulnerability, and any unmaintained or unsound advisory not listed there, fails the gate. Four advisories are accepted, each with a reason in `deny.toml`, all "unmaintained, no safe upgrade" (measured 2026-11-30): `RUSTSEC-2024-0370` (proc-macro-error 1.0.4, Tauri tray GTK stack), `RUSTSEC-2026-0370` (zvariant 5.15.1), `RUSTSEC-2026-0371` (zbus_names 4.3.5) and `RUSTSEC-2026-0372` (zvariant_derive 5.15.1); the three zbus-family ones come through `tauri-plugin-single-instance`. Review them when Tauri or that plugin moves.
+- Rust crates, release age: not verified: no minimum release age for Rust crates. pnpm's `minimumReleaseAge` has no Cargo equivalent in this tree.
+- Not verified: `cargo deny` licenses, bans and sources checks are not run. Not built: a pipeline that runs `securityCheck`, and an automated check for the other rules in this section.
 
 ## TypeScript
 

@@ -28,7 +28,7 @@ Root scripts (`package.json`):
 | `test:e2e:pg` | single target | `nx run api-gateway-e2e:e2e-pg --skip-nx-cache` (Docker suite) | manual, not in `test` |
 | `test:doctor` | composite | `cleanup`, `test:static`, `test:types`, `test:e2e` in that order | manual |
 | `test` | composite | same chain as `test:doctor` | manual |
-| `securityCheck` | atomic | `pnpm audit --audit-level high` | manual, outside `test:static` |
+| `securityCheck` | forwarder + root audit | `pnpm audit --audit-level high`, then `nx run-many -t securityCheck` (desktop: `scripts/security.sh`, see the matrix) | manual, outside `test:static` |
 | `bumpDependencies` | atomic | `pnpm dlx npm-check-updates@23.1.1 --target minor` (lists updates, writes nothing) | manual |
 | `updatePnpm` | atomic | `corepack up` | manual |
 | `prepare` | atomic | `husky` (installs the git hooks; runs on `pnpm install`) | automatic |
@@ -42,15 +42,15 @@ Why `test` and `test:doctor` are separate names with the same chain: `test` is t
 
 Seven Nx projects. Derived from each project's `package.json` (`nx` block and scripts).
 
-| Project | `build` | `cleanup` | `test:static` | `test:types` | `test:e2e` |
-|---|---|---|---|---|---|
-| `api-gateway` | `bash compile.sh` (depends on `web:build`) | `pnpm dlx rimraf@6.1.4 ../../dist/api-gateway` | `oxlint --type-aware src/` | `tsc --noEmit -p tsconfig.json` | |
-| `web` | `ng build` | `pnpm dlx rimraf@6.1.4 dist` | | `ngc --noEmit -p tsconfig.app.json` | |
-| `desktop` | `scripts/desktop.sh sidecar` + `build` (cargo build; depends on `api-gateway:build`) | `pnpm dlx rimraf@6.1.4 src-tauri/binaries "${TMPDIR:-/tmp}/lan-desktop-target"` | | `scripts/desktop.sh sidecar` + `check` (cargo check; depends on `api-gateway:build`) | |
-| `config` (libs) | | | `oxlint --type-aware src/` | `tsc --noEmit -p tsconfig.json` | |
-| `tls` (libs) | | | `oxlint --type-aware src/` | `tsc --noEmit -p tsconfig.json` | |
-| `api-gateway-e2e` (tests) | | | | `tsc --noEmit -p tsconfig.json` | `bun test --timeout 60000 ./src/` (depends on `api-gateway:build`) |
-| `desktop-e2e` (tests) | | | | `tsc --noEmit -p tsconfig.json` | `bun test ./src/` (depends on `desktop:build`, no cache) |
+| Project | `build` | `cleanup` | `test:static` | `test:types` | `test:e2e` | `securityCheck` |
+|---|---|---|---|---|---|---|
+| `api-gateway` | `bash compile.sh` (depends on `web:build`) | `pnpm dlx rimraf@6.1.4 ../../dist/api-gateway` | `oxlint --type-aware src/` | `tsc --noEmit -p tsconfig.json` | | |
+| `web` | `ng build` | `pnpm dlx rimraf@6.1.4 dist` | | `ngc --noEmit -p tsconfig.app.json` | | |
+| `desktop` | `scripts/desktop.sh sidecar` + `build` (cargo build --locked; depends on `api-gateway:build`) | `pnpm dlx rimraf@6.1.4 src-tauri/binaries "${TMPDIR:-/tmp}/lan-desktop-target"` | | `scripts/desktop.sh sidecar` + `check` (cargo check --locked; depends on `api-gateway:build`) | | `bash scripts/security.sh` (exact-pin check of `src-tauri/Cargo.toml`, then `cargo deny --locked ... check advisories`, then `cargo deny --version`) |
+| `config` (libs) | | | `oxlint --type-aware src/` | `tsc --noEmit -p tsconfig.json` | | |
+| `tls` (libs) | | | `oxlint --type-aware src/` | `tsc --noEmit -p tsconfig.json` | | |
+| `api-gateway-e2e` (tests) | | | | `tsc --noEmit -p tsconfig.json` | `bun test --timeout 60000 ./src/` (depends on `api-gateway:build`) | |
+| `desktop-e2e` (tests) | | | | `tsc --noEmit -p tsconfig.json` | `bun test ./src/` (depends on `desktop:build`, no cache) | |
 
 Also in the same projects, not echo names: `serve` (continuous, no dependencies), `format` (api-gateway, `prettier --write`), `ng` (web), `e2e-pg` (api-gateway-e2e, `bun test ./src-pg/`, depends on `api-gateway:build`).
 
@@ -103,7 +103,13 @@ Commands run from the repository root, one at a time.
 | `pnpm run test:e2e` | 0 | 2026-11-30, before the review fixes: `api-gateway-e2e:test:e2e` and `desktop-e2e:test:e2e` successful. Not re-run as a root command after the fixes (the two Nx calls above ran the same suites) |
 | `bun test ./src/` in `tests/api-gateway` | 0 | 2026-11-30, before the review fixes: 49 pass, 0 fail, 132 expect() calls. The current suite is 78 tests (see the `nx run` row above) |
 | `pnpm run cleanup` | 0 | removed `dist`, `apps/web/dist`, `apps/desktop/src-tauri/binaries` |
-| `pnpm run securityCheck` | 0 | "No known vulnerabilities found" |
+| `pnpm run securityCheck` | 0 | 2026-11-30: `$ pnpm audit --audit-level high && nx run-many -t securityCheck`, then `No known vulnerabilities found`, then `nx run desktop:securityCheck` succeeded (the output of the desktop task is shown in the next row) |
+| `pnpm nx run desktop:securityCheck --skip-nx-cache --output-style=static` | 0 | `exact pins: 9 direct version requirements checked`, `cargo-deny 0.19.4`, `advisories ok`. Run 2026-11-30. `cargo deny --version` prints `cargo-deny 0.19.4` on this machine |
+| gate experiment 1: `serde_json` requirement in `apps/desktop/src-tauri/Cargo.toml` changed from `=1.0.154` to `1.0.154`, then `bash scripts/security.sh` (run in `apps/desktop`) | 1 | `exact pins: 9 direct version requirements checked`, `security: direct dependency requirements must start with '=' (exact pin)`, and the offending line `.../apps/desktop/scripts/../src-tauri/Cargo.toml:24: serde_json = { version = "1.0.154" }`. File restored; `git diff` on it empty |
+| gate experiment 2: `RUSTSEC-2026-0372` entry removed from `apps/desktop/src-tauri/deny.toml`, then `bash scripts/security.sh` | 1 | `error[unmaintained]: \`zvariant_derive\` is unmaintained`, `ID: RUSTSEC-2026-0372`, `advisories FAILED`. Entry restored; `bash scripts/security.sh` then exit 0 with `advisories ok` |
+| `pnpm run test:static` | 0 | `Successfully ran target test:static for 3 projects` (2026-11-30, after the C1 change) |
+| `pnpm run test:types:quick` | 0 | `Successfully ran target test:types for 6 projects` (2026-11-30, after the C1 change) |
+| `pnpm nx run desktop:test:types --skip-nx-cache` | 0 | `cargo check --locked` finished; `Successfully ran target test:types for project desktop and 2 tasks it depends on` (2026-11-30). `Cargo.lock` was current: no lock update was needed |
 | `pnpm nx run api-gateway:test:static` | 0 | colon-named target resolves |
 | `pnpm exec lint-staged` | 0 | no staged files; config parsed |
 | `pnpm run test:doctor` | 0 | one run on 2026-11-30, before the review fixes, 1m 11s: `cleanup` (desktop, api-gateway, web), `test:static` (tls, config, api-gateway), `test:types` (all tasks successful), `test:e2e` (`api-gateway-e2e` and `desktop-e2e` successful, real window). Nx hides the output of successful tasks, so per-suite counts are not shown by this run; the counts are in [e2e-strategy.md](testing/e2e-strategy.md) |
@@ -115,7 +121,7 @@ Not run in this pass: `pnpm run build` as a root command (its targets ran as dep
 
 ## Desktop requirements
 
-`desktop:test:types` (run by `pnpm run test:types`, not by pre-push), `desktop:build`, and `desktop-e2e:test:e2e` need the Rust toolchain (`cargo`, `rustc`). `desktop-e2e` opens a real window and needs a window server; a headless runner: not verified. The Cargo target dir is `$TMPDIR/lan-desktop-target`, outside the repository.
+`desktop:test:types` (run by `pnpm run test:types`, not by pre-push), `desktop:build`, `desktop:securityCheck` and `desktop-e2e:test:e2e` need the Rust toolchain (`cargo`, `rustc`). `desktop:securityCheck` also needs `cargo-deny` on the PATH (measured: `cargo-deny 0.19.4`, `cargo deny --version`) and network access to the RustSec advisory database. The desktop Cargo commands run with `--locked`. `desktop-e2e` opens a real window and needs a window server; a headless runner: not verified. The Cargo target dir is `$TMPDIR/lan-desktop-target`, outside the repository.
 
 ## Adding a script
 
@@ -129,7 +135,7 @@ Not run in this pass: `pnpm run build` as a root command (its targets ran as dep
 ## Not built
 
 - A Prettier check gate. The sources are not Prettier-formatted; `prettierFix` is a helper only.
-- Rust crate audit: not built. Not verified: Rust crates are not audited. `securityCheck` runs `pnpm audit` on npm packages only, and `apps/desktop/src-tauri/Cargo.lock` lists 496 packages (`grep -c '^name = ' apps/desktop/src-tauri/Cargo.lock`).
+- Rust checks beyond advisories: not built. `cargo deny` licenses, bans and sources checks are not run by `securityCheck`; not verified. Minimum release age for Rust crates: not verified (no equivalent of pnpm's `minimumReleaseAge`; `Cargo.lock` is the pin). `apps/desktop/src-tauri/Cargo.lock` lists 496 packages (`grep -c '^name = ' apps/desktop/src-tauri/Cargo.lock`, 2026-11-30).
 - Per-project `test:doctor`. The full check is root-only.
 - A CI pipeline that calls these scripts. See [ci-guide.md](ci-guide.md).
 - An automated check that the hooks run on a real commit or push.

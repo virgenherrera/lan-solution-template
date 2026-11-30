@@ -12,7 +12,7 @@
     "test:e2e:pg": "nx run api-gateway-e2e:e2e-pg --skip-nx-cache",
     "test:doctor": "pnpm run cleanup && pnpm run test:static && pnpm run test:types && pnpm run test:e2e",
     "test": "pnpm run cleanup && pnpm run test:static && pnpm run test:types && pnpm run test:e2e",
-    "securityCheck": "pnpm audit --audit-level high",
+    "securityCheck": "pnpm audit --audit-level high && nx run-many -t securityCheck",
     "bumpDependencies": "pnpm dlx npm-check-updates@23.1.1 --target minor",
     "updatePnpm": "corepack up",
     "prepare": "husky",

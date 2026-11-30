@@ -33,6 +33,16 @@
           "cwd": "{projectRoot}"
         }
       },
+      "securityCheck": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "dependsOn": [],
+        "outputs": [],
+        "options": {
+          "command": "bash scripts/security.sh",
+          "cwd": "{projectRoot}"
+        }
+      },
       "cleanup": {
         "executor": "nx:run-commands",
         "cache": false,

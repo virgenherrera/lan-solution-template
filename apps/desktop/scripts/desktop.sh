@@ -20,10 +20,10 @@ case "${1:-}" in
     echo "sidecar: src-tauri/binaries/api-gateway-$triple $(du -h "$app/binaries/api-gateway-$triple" | cut -f1)"
     ;;
   check)
-    cargo check --manifest-path "$app/Cargo.toml"
+    cargo check --locked --manifest-path "$app/Cargo.toml"
     ;;
   build)
-    cargo build --manifest-path "$app/Cargo.toml"
+    cargo build --locked --manifest-path "$app/Cargo.toml"
     echo "target dir: $CARGO_TARGET_DIR $(du -sh "$CARGO_TARGET_DIR" | cut -f1)"
     bin="$CARGO_TARGET_DIR/debug/lan-desktop"
     real="$(cd "$(dirname "$bin")" && pwd -P)/$(basename "$bin")"
