@@ -2,6 +2,16 @@
 
 Nest on Bun plus an Angular app, compiled into one binary. Decision and rules: `docs/architecture/adr/ADR-001-bun-compile-runtime.md`. All docs: [docs/README.md](docs/README.md).
 
+## Toolchain
+
+Each tool has one job:
+
+- **Bun** is the runtime and the single-binary compiler: it runs the gateway (`bun --watch`) and builds it with `bun build --compile`. It is also the test runner of the E2E suites ([ADR-001](docs/architecture/adr/ADR-001-bun-compile-runtime.md)).
+- **Nx** runs the targets across the projects, with no build step needed to run the project.
+- **pnpm** installs and links the workspace and runs the Nx CLI (`pnpm nx ...`, `pnpm dlx ...`). It stays the package manager by the rule in [AGENTS.md](AGENTS.md); the supply-chain settings (exact pins, catalogs, `minimumReleaseAge`, `strictDepBuilds`) live in `pnpm-workspace.yaml`. Replacing it with `bun install` was not evaluated: not verified.
+
+Layout: `apps/` the products (api-gateway, web, desktop), `libs/` reusable commons (config, tls), `tests/` the E2E suites. Docker appears only as the fixture of the PostgreSQL E2E suite; the gateway itself talks to any reachable PostgreSQL through the `db` config block, or to SQLite.
+
 ## Commands
 
 All commands run from the repository root after `pnpm install`.
@@ -16,7 +26,7 @@ pnpm run test:e2e:pg                 # build, then the same binary against a pgv
 pnpm nx run desktop:build            # Tauri host: copies the gateway into the sidecar slot, then cargo build (needs Rust; target in $TMPDIR/lan-desktop-target)
 pnpm nx run desktop-e2e:test:e2e     # build, then black-box bun test of the host and its sidecar (macOS, needs a window server)
 pnpm run test:types                  # typecheck every project (nx run-many -t test:types)
-pnpm run test:static                 # oxlint (api-gateway)
+pnpm run test:static                 # oxlint (api-gateway, config, tls)
 pnpm run test:e2e                    # SQLite gateway suite + desktop suite (needs Rust, a window server)
 pnpm run test:doctor                 # cleanup, test:static, test:types, test:e2e
 pnpm run securityCheck               # pnpm audit --audit-level high
