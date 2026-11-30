@@ -13,7 +13,7 @@ Suite files: `apps/api-gateway-e2e/src/gateway.e2e.test.ts` (target `e2e`, SQLit
 | Subject | The compiled binary `dist/api-gateway`, copied into a fresh temp base dir per test. |
 | Environment | `/usr/bin/env -i`: empty, plus only the variables a test passes. |
 | Stdin | `pipe`, kept open: the supervisor treats stdin EOF as a shutdown command, so a closed stdin would stop it at once. |
-| Config | `<base>/config/config.json`, written by the test with a free port from `freePort()` and `db` `{engine: sqlite, file: app.sqlite}` and a `supervisor` block with shrunken timings (backoff base 50 ms, grace 5 s); the shipped example keeps the FINDINGS values. |
+| Config | `<base>/config/config.json`, written by the test with a free port from `freePort()` and `db` `{engine: sqlite, file: app.sqlite}` and a `supervisor` block with shrunken timings (backoff base 50 ms, grace 5 s); the shipped example keeps the values of the old supervisor. |
 | Working directory | An unrelated temp dir, so the cwd is not the base. |
 | Cleanup | `finally` kills the process and removes the temp dirs. |
 | Build | None by hand: the Nx targets `api-gateway-e2e:e2e` and `api-gateway-e2e:e2e-pg` depend on `api-gateway:compile`, which depends on `web:build`. |

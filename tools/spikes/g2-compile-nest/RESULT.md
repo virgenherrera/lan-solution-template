@@ -7,7 +7,7 @@ Date: 2026-11-27. Spike code is throwaway. Nothing here was committed.
 | Check | Verdict | One-line evidence |
 |---|---|---|
 | G2.1 Nest DI by class in the binary | pass (2 build failures, both with a workaround) | `/api/di-probe` returns the injected instances and `design:paramtypes` are the classes in plain, `--minify`, `--bytecode`, `--minify --bytecode` |
-| G2.2 KT section 8 items 1-8 | pass | 39/39 assertions in each of the 4 variants, 12/12 in the 0-asset binary |
+| G2.2 KT section 8 items 1-8 (the KT task brief, no longer in the repo) | pass | 39/39 assertions in each of the 4 variants, 12/12 in the 0-asset binary |
 | G2.3 `blob.name` keeps nested paths | pass with `--asset=<dir>`; fail with extra entrypoints | `fixture/assets/logo.svg` and `fixture/icons/logo.svg` are both present |
 | G2.4 no fixture read, no temp write while serving | pass | sandbox profile denying every file write and every read of the fixture: 39/39 still pass |
 | G2.5 codesign, `otool -L`, size, build time, cold start | pass | ad-hoc signed by Bun at build; 4 system dylibs; 90.7-97.9 MB; cold start median 45 ms (bytecode) and 101-109 ms (no bytecode) |
@@ -143,7 +143,7 @@ Command: `bun build --compile apps/api-gateway/src/main.ts --outfile $T/bin/gw-<
 
 Verdict: pass (with F1 and F2 flags). Without them: fail, see F1 and F2.
 
-## G2.2 KT section 8 items 1-8
+## G2.2 KT section 8 items 1-8 (the KT task brief, no longer in the repo)
 
 Command per variant: `start spike-<variant> <port>` then `bun src/verify.ts http://127.0.0.1:<port> assets $T/expected.json`. Bodies are compared by sha256 and length against `expected.json`, written at fixture creation.
 
@@ -366,11 +366,11 @@ Readings: the first run of a freshly built binary is slower in three of five pas
 ## Not verified
 
 - A machine with no Bun and no Node installed (the run used `env -i` without `PATH` on a developer machine).
-- Autoload of `.env` and `bunfig.toml` from the cwd by the compiled binary. `bun build --help` documents `--compile-autoload-dotenv` and `--compile-autoload-bunfig` as default true, and `--no-compile-autoload-dotenv` / `--no-compile-autoload-bunfig` to turn them off. The runtime test was blocked by a safety policy on `.env` paths. This matters for the "reads no env, no `.env`" rule in FINDINGS 2.4.
+- Autoload of `.env` and `bunfig.toml` from the cwd by the compiled binary. `bun build --help` documents `--compile-autoload-dotenv` and `--compile-autoload-bunfig` as default true, and `--no-compile-autoload-dotenv` / `--no-compile-autoload-bunfig` to turn them off. The runtime test was blocked by a safety policy on `.env` paths. This matters for the "reads no env, no `.env`" rule of the old tree.
 - Typecheck of the spike sources with `tsc` (see G2.2).
 - `x64`, Linux, Windows, cross-compilation.
 - Large asset sets (the fixture is 614 bytes): startup cost, memory and per-request `blob.arrayBuffer()` cost with a real Angular `dist`.
-- Nest logs go to stdout in the compiled binary (observed in every run). The sidecar contract in FINDINGS 2.3 wants stdout to carry only status lines; routing Nest logs to stderr was not tested here.
+- Nest logs go to stdout in the compiled binary (observed in every run). The sidecar contract of the old tree wants stdout to carry only status lines; routing Nest logs to stderr was not tested here.
 
 ## Disk and cleanup
 

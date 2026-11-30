@@ -1,4 +1,4 @@
-// Validation of the CA certificate before the tray may trust it (FINDINGS 2.8).
+// Validation of the CA certificate before the tray may trust it (docs/architecture/adr/ADR-002-desktop-csp-and-sidecar.md).
 // Reads only the certificate file. Never opens ca.key. Refuses symlinks, files over 64 KiB,
 // anything containing a private key block, and certificates that are not CA certificates.
 

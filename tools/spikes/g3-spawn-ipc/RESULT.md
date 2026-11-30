@@ -129,7 +129,7 @@ ERR {"ev":1,"pid":25847,"what":"echo-result","serialization":"advanced","tag":"b
 ```
 
 - Verdict: **pass**. The workaround only affects the dev path; the shipped binary keeps the literal call, so the product requirement (single self-contained binary, no Bun on the target) is untouched.
-- This also removes the old limitation "dev mode spawns nothing" (FINDINGS 2.2): the supervisor spawns real children under `bun run` with no build step.
+- This also removes the old limitation "dev mode spawns nothing" (old tree): the supervisor spawns real children under `bun run` with no build step.
 - `/$bunfs/` is the macOS value. The compiled-binary marker on Windows and Linux: not verified.
 
 ### G3.1d `serialization: 'json'` (asked only as a fallback): partial
@@ -172,7 +172,7 @@ PS after
 - The detached child (own process group, reparented to pid 1) receives `disconnect` and exits.
 - Time from SIGKILL until `ps` no longer lists the child, 12 runs: 3 ms or 21 to 22 ms (15 ms poll step).
 - Verdict: **pass** in both modes.
-- Not tested: a child with no `disconnect` handler; a grandchild surviving this path (FINDINGS 2.2 known gap "a crashed child's descendants are not swept"): not verified.
+- Not tested: a child with no `disconnect` handler; a grandchild surviving this path (old tree known gap "a crashed child's descendants are not swept"): not verified.
 
 ## G3.3 `process.kill(-pid,'SIGKILL')` kills the whole group
 
@@ -250,7 +250,7 @@ non-status stdout lines across all runs: 0
 - `{"kind":"shutdown"}` and stdin EOF both end with exit 0 and the child gone (IPC `{kind:'shutdown'}`, child exits 0).
 - Verdict: **pass** in both modes.
 
-Informational, stdin = `/dev/null` (the old gotcha in FINDINGS 2.3 is still true under Bun): the supervisor sees EOF at once and exits 0, child gone.
+Informational, stdin = `/dev/null` (the old gotcha from the pre-reset tree is still true under Bun): the supervisor sees EOF at once and exits 0, child gone.
 
 ```text
 facts: {"supExit":{"code":0,"signal":null},"childDead":true,"why":"stdin-eof"}

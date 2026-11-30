@@ -1,4 +1,4 @@
-// The only place with supervisor timing rules. Values that tests must shrink come from config.supervisor; these two are fixed (FINDINGS 2.2).
+// The only place with supervisor timing rules. Values that tests must shrink come from config.supervisor; these two are fixed (same values as the old supervisor).
 export const BACKOFF_CAP_MS = 30_000;
 export const JITTER_RATIO = 0.2;
 

@@ -40,7 +40,7 @@ async function makeBase(config: string | null): Promise<string> {
   return base;
 }
 
-// Shrunken timings keep the restart tests fast; the shipped example carries the FINDINGS 2.2 values.
+// Shrunken timings keep the restart tests fast; the shipped example carries the values of the old supervisor.
 const supervisorDefaults = {
   readyTimeoutMs: 30000,
   restartBackoffBaseMs: 50,

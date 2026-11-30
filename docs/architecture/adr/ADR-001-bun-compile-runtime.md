@@ -34,7 +34,7 @@ G1 is the only cost Bun brought: on macOS `bun:sqlite` uses Apple's SQLite, whic
 |---|---|
 | Bun + `@effect-native/libsqlite` on macOS | Single maintainer, described as early development, bundles SQLite 3.50.2, no Windows or musl build. Works in G1 on one Mac only. |
 | Bun + our own build of the SQLite amalgamation | Needs a C compiler, which is outside the tool whitelist, plus a build and signing matrix per platform. |
-| Node SEA with `node:sqlite` `loadExtension` | Nothing G2-G4 proved for Bun is verified for SEA on Node 26. The old SEA tree needed a build before every run and could not spawn services in dev mode (`FINDINGS.md`). |
+| Node SEA with `node:sqlite` `loadExtension` | Nothing G2-G4 proved for Bun is verified for SEA on Node 26. The old SEA tree needed a build before every run and could not spawn services in dev mode (the old tree, git tag `archive/pre-bun-reset`). |
 | Bun + libSQL | Replaces the database driver. Compile compatibility is not verified. |
 
 ## Rules the product build must follow

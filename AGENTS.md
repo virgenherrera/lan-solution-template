@@ -4,8 +4,8 @@ Greenfield rebuild of a LAN solution template. Previous tree: git tag `archive/p
 
 ## Read first
 
-1. `FINDINGS.md`: the only knowledge carried over, each item tagged verified, documented, not verified or contradicted.
-2. `KT-POC-Nest-Bun-Nx-Community.md` (local, git-ignored): task brief for the Bun compile POC, a compass only. `docs/` is the single source of truth.
+1. `docs/README.md`: reading order of the docs. `docs/` is the single source of truth: `docs/product-scope.md`, `docs/engineering-rules.md`, `docs/architecture/overview.md`, the ADRs and `docs/roadmap.md`.
+2. The pre-reset findings and the Bun POC brief were folded into `docs/` and removed. `git show 736363e:FINDINGS.md` still reads the findings.
 3. `odd/tasks/bun-nx-greenfield.md` (local, git-ignored): plan, specs S1-S11 and the user's verbatim requests.
 
 ## Direction (decided by the human, 2026-11-27)

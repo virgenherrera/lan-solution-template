@@ -116,7 +116,7 @@ config: /private/var/folders/.../config/config.json: cannot read file (ENOENT)
 exit 78
 ```
 
-Example file (`apps/api-gateway/config.example.json`): `{"net":{"bind":"127.0.0.1","httpPort":3000,"httpsPort":3443},"tls":{"extraNames":[]},"db":{"engine":"sqlite","file":"app.sqlite"},"supervisor":{"readyTimeoutMs":30000,"restartBackoffBaseMs":1000,"restartWindowMs":300000,"maxRestarts":5,"stableResetMs":60000,"stopGraceMs":10000}}` (formatted over several lines in the file; the supervisor values are the FINDINGS 2.2 numbers).
+Example file (`apps/api-gateway/config.example.json`): `{"net":{"bind":"127.0.0.1","httpPort":3000,"httpsPort":3443},"tls":{"extraNames":[]},"db":{"engine":"sqlite","file":"app.sqlite"},"supervisor":{"readyTimeoutMs":30000,"restartBackoffBaseMs":1000,"restartWindowMs":300000,"maxRestarts":5,"stableResetMs":60000,"stopGraceMs":10000}}` (formatted over several lines in the file; the supervisor values are the numbers of the old supervisor, git tag `archive/pre-bun-reset`).
 
 ## TLS and HTTPS gateway
 

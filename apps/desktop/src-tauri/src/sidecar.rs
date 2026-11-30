@@ -1,4 +1,4 @@
-// Sidecar lifecycle (FINDINGS 2.3 and 2.8): spawn with no args, read stdout status lines,
+// Sidecar lifecycle (docs/architecture/overview.md, Desktop shell): spawn with no args, read stdout status lines,
 // stop with a shutdown line, a 10 s grace, then kill survivors by process group and by snapshot.
 
 use serde::Deserialize;

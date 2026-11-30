@@ -2,15 +2,20 @@
 
 [Home](../README.md) | [Docs](README.md) | [Overview](architecture/overview.md)
 
-Features that [FINDINGS.md](../FINDINGS.md) describes and the current tree does not have. No dates, no estimates. "Spike" is the throwaway gate that de-risked the item; a spike result is not product code.
+What the pre-reset design had or specified that the current tree does not have, plus checks that were never run. No dates, no estimates. "Spike" is the throwaway gate that de-risked the item; a spike result is not product code. The old tree is the git tag `archive/pre-bun-reset`.
 
-| Item | FINDINGS section | Status | Spike |
-|---|---|---|---|
-| `trust-ca` command (the gateway only prints the macOS trust command and the desktop tray item runs `security add-trusted-cert` itself, not verified; Windows and Linux steps do not exist) | 2.7 | not built | `tools/spikes/g4-pg-crypto` |
-| Desktop GUI checks: tray items, close to tray, navigation filter, splash, Trust CA keychain action, autostart toggle | 2.8 | not verified: needs GUI automation (no UI driver in the repo; the upstream WebDriver feature is not built) | none |
-| Installers (macOS `.pkg`, trust package) | 2.8 | not built | none |
-| Platforms other than macOS arm64 | 7 | not built | none |
-| First-run admin bootstrap (ADR-010 in the old design) | 7 | not built | none |
-| `tools-cli` commands: `db-parity`, `verify-platform`, `stage-sidecar`, `pack-migrations`, smoke checks | 4 | not built | none |
-| Aggregate degraded and error states of the supervised services | 2.2 | not built | none |
-| `sqlite-vector` extension | 2.5 | rejected by ADR-001 decision 2 (exact TypeScript scan instead) | `tools/spikes/g1-sqlite-vector` |
+| Item | Status | Spike |
+|---|---|---|
+| `trust-ca` command (the gateway only prints the macOS trust command and the desktop tray item runs `security add-trusted-cert` itself, not verified; Windows and Linux steps do not exist) | not built | `tools/spikes/g4-pg-crypto` |
+| Desktop GUI checks: tray items, close to tray, navigation filter, splash, Trust CA keychain action, autostart toggle | not verified: needs GUI automation (no UI driver in the repo; the upstream WebDriver feature is not built) | none |
+| Installers (macOS `.pkg`, trust package), code signing | not built; delivery work outside this proof of concept, see [product-scope.md](product-scope.md) | none |
+| CI and release pipeline | not built | none |
+| Platforms other than macOS arm64 (Windows, Linux, real x64) | not built | none |
+| PWA on real phones: Add to Home Screen, behavior after an IP change | not verified (the old tree only tested emulators) | none |
+| Cold-start benchmark of the compiled binary | not measured. Method to follow: time from `spawn` to `/api/health` answering 200, at least 30 starts per variant on one machine, report median, p95 and spread, with peak RSS and binary size as separate metrics | none |
+| Lockstep versioning of `package.json`, `Cargo.toml` and `tauri.conf.json` by branch prefix | not built | none |
+| `pnpm audit` gate | not built | none |
+| First-run admin bootstrap, authentication and roles | not built, never built in the old tree ([product-scope.md](product-scope.md)) | none |
+| `tools-cli` commands: `db-parity`, `verify-platform`, `stage-sidecar`, `pack-migrations`, smoke checks | not built | none |
+| Aggregate degraded and error states of the supervised services | not built | none |
+| `sqlite-vector` extension | rejected by ADR-001 decision 2 (exact TypeScript scan instead) | `tools/spikes/g1-sqlite-vector` |
