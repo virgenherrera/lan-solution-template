@@ -9,7 +9,7 @@ What the pre-reset design had or specified that the current tree does not have, 
 | `trust-ca` command (the gateway only prints the macOS trust command and the desktop tray item runs `security add-trusted-cert` itself, not verified; Windows and Linux steps do not exist) | not built | `tools/spikes/g4-pg-crypto` |
 | Desktop GUI checks: tray items, close to tray, navigation filter, splash, Trust CA keychain action, autostart toggle | not verified: needs GUI automation (no UI driver in the repo; the upstream WebDriver feature is not built) | none |
 | Installers (macOS `.pkg`, trust package), code signing | not built; delivery work outside this proof of concept, see [product-scope.md](product-scope.md) | none |
-| CI and release pipeline | not built | none |
+| CI and release pipeline | not built by design: the template documents the gates in [ci-guide.md](ci-guide.md) and each implementer writes the pipeline | none |
 | Platforms other than macOS arm64 (Windows, Linux, real x64) | not built | none |
 | PWA on real phones: Add to Home Screen, behavior after an IP change | not verified (the old tree only tested emulators) | none |
 | Cold-start benchmark of the compiled binary | not measured. Method to follow: time from `spawn` to `/api/health` answering 200, at least 30 starts per variant on one machine, report median, p95 and spread, with peak RSS and binary size as separate metrics | none |
