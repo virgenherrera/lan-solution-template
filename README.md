@@ -8,7 +8,7 @@ Each tool has one job:
 
 - **Bun** is the runtime and the single-binary compiler: it runs the gateway (`bun --watch`) and builds it with `bun build --compile`. It is also the test runner of the E2E suites ([ADR-001](docs/architecture/adr/ADR-001-bun-compile-runtime.md)).
 - **Nx** runs the targets across the projects, with no build step needed to run the project.
-- **pnpm** installs and links the workspace and runs the Nx CLI (`pnpm nx ...`, `pnpm dlx ...`). It stays the package manager by the rule in [AGENTS.md](AGENTS.md); the supply-chain settings (exact pins, catalogs, `minimumReleaseAge`, `strictDepBuilds`) live in `pnpm-workspace.yaml`. Replacing it with `bun install` was not evaluated: not verified.
+- **pnpm** installs and links the workspace and runs the Nx CLI (`pnpm nx ...`, `pnpm dlx ...`). It stays the package manager by the rule in [AGENTS.md](AGENTS.md); the supply-chain settings (exact pins, catalogs, `minimumReleaseAge`, `strictDepBuilds`) live in `pnpm-workspace.yaml`. Why the split works and why `bun install` is not used: [ADR-003](docs/architecture/adr/ADR-003-toolchain-split.md).
 
 Layout: `apps/` the products (api-gateway, web, desktop), `libs/` reusable commons (config, tls), `tests/` the E2E suites. Docker appears only as the fixture of the PostgreSQL E2E suite; the gateway itself talks to any reachable PostgreSQL through the `db` config block, or to SQLite.
 

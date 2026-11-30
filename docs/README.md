@@ -11,6 +11,7 @@ Every doc states a fact only when a command or test in this repository reproduce
 3. [architecture/overview.md](architecture/overview.md): what exists today, each fact with its reproducing command.
 4. [architecture/adr/ADR-001-bun-compile-runtime.md](architecture/adr/ADR-001-bun-compile-runtime.md): why Bun `build --compile`, and the build rules.
 5. [architecture/adr/ADR-002-desktop-csp-and-sidecar.md](architecture/adr/ADR-002-desktop-csp-and-sidecar.md): desktop CSP, sidecar slot and host contract.
+   ADR-003 [architecture/adr/ADR-003-toolchain-split.md](architecture/adr/ADR-003-toolchain-split.md): why Bun runs and compiles, pnpm installs, Nx orchestrates.
 6. [testing/e2e-strategy.md](testing/e2e-strategy.md): how the black-box suite works and how to add a test. [quality-gates.md](quality-gates.md) covers the script names that run it.
 7. [roadmap.md](roadmap.md): what the old design had that this tree does not have yet.
 8. [evidence/](evidence/): measured gate results G1-G5 that ADR-001 cites. Reference only, read after the ADRs.
@@ -26,6 +27,7 @@ Every doc states a fact only when a command or test in this repository reproduce
 | [architecture/overview.md](architecture/overview.md) | Projects, Nx targets, request routing, config contract, base dir rule, compile pipeline. |
 | [architecture/adr/ADR-001-bun-compile-runtime.md](architecture/adr/ADR-001-bun-compile-runtime.md) | Runtime decision, vector search decision, build rules R1-R8, not verified list. |
 | [architecture/adr/ADR-002-desktop-csp-and-sidecar.md](architecture/adr/ADR-002-desktop-csp-and-sidecar.md) | Desktop CSP, sidecar slot, host exit codes and what is verified. |
+| [architecture/adr/ADR-003-toolchain-split.md](architecture/adr/ADR-003-toolchain-split.md) | Toolchain split: Bun runtime and compiler, pnpm package manager, Nx targets; why `bun install` is not used. |
 | [testing/e2e-strategy.md](testing/e2e-strategy.md) | E2E rules, the current 49 SQLite tests and 9 pg tests, how to add one, how to run. |
 | [quality-gates.md](quality-gates.md) | Echo script system, script taxonomy, workspace matrix, pipeline order, pre-commit and pre-push split. |
 | [ci-guide.md](ci-guide.md) | Commands a pipeline can call, their requirements, and what the implementer decides. |
