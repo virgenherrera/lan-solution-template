@@ -98,10 +98,10 @@ Commands run from the repository root, one at a time.
 | `pnpm nx run-many -t test:types --exclude=desktop` (the pre-push command, run as written) | 0 | `Successfully ran target test:types for 6 projects`; Nx read 5 of 6 tasks from the cache |
 | same command with `--skip-nx-cache` | 0 | `Successfully ran target test:types for 6 projects` (no cache) |
 | `bash .husky/pre-push` (the hook itself, run by hand) | 0 | the banner, then `test:static` (3 projects) and the no-desktop `test:types` (6 projects) succeeded |
-| `pnpm nx run api-gateway-e2e:test:e2e --skip-nx-cache` | 0 | after the review fixes: `78 pass`, `0 fail`, `184 expect() calls`, `Ran 78 tests across 1 file` (99.39 s) |
-| `pnpm nx run desktop-e2e:test:e2e --skip-nx-cache` | 0 | after the review fixes: `10 pass`, `0 fail`, real window (macOS) |
+| `pnpm nx run api-gateway-e2e:test:e2e --skip-nx-cache` | 0 | after the certificate lifecycle commit `e421e7f` (2026-11-30): `91 pass`, `0 fail`, `225 expect() calls`, `Ran 91 tests across 1 file` (125.23 s); before `e421e7f`, after the review fixes: `78 pass`, `184 expect() calls` (99.39 s) |
+| `pnpm nx run desktop-e2e:test:e2e --skip-nx-cache` | 0 | after the review fixes: `10 pass`, `0 fail`, real window (macOS); after `e421e7f` (2026-11-30): `10 pass`, `0 fail`, `Ran 10 tests across 1 file` (15.73 s), real window |
 | `pnpm run test:e2e` | 0 | 2026-11-30, before the review fixes: `api-gateway-e2e:test:e2e` and `desktop-e2e:test:e2e` successful. Not re-run as a root command after the fixes (the two Nx calls above ran the same suites) |
-| `bun test ./src/` in `tests/api-gateway` | 0 | 2026-11-30, before the review fixes: 49 pass, 0 fail, 132 expect() calls. The current suite is 78 tests (see the `nx run` row above) |
+| `bun test ./src/` in `tests/api-gateway` | 0 | 2026-11-30, before the review fixes: 49 pass, 0 fail, 132 expect() calls. The current suite is 91 tests (see the `nx run` row above) |
 | `pnpm run cleanup` | 0 | removed `dist`, `apps/web/dist`, `apps/desktop/src-tauri/binaries` |
 | `pnpm run securityCheck` | 0 | 2026-11-30: `$ pnpm audit --audit-level high && nx run-many -t securityCheck`, then `No known vulnerabilities found`, then `nx run desktop:securityCheck` succeeded (the output of the desktop task is shown in the next row) |
 | `pnpm nx run desktop:securityCheck --skip-nx-cache --output-style=static` | 0 | `exact pins: 9 direct version requirements checked`, `cargo-deny 0.19.4`, `advisories ok`. Run 2026-11-30. `cargo deny --version` prints `cargo-deny 0.19.4` on this machine |

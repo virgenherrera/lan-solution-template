@@ -4,7 +4,7 @@
 
 Rules come from [AGENTS.md](../../AGENTS.md). The only tests are app-level black-box E2E through the assembled app. There are no unit or integration suites.
 
-Counts at a glance (re-count with the commands in "Run"): SQLite gateway suite 78 tests, desktop suite 10 tests, PostgreSQL suite 9 tests. The SQLite and desktop counts were measured after the review fixes (2026-11-30). The PostgreSQL count was also measured after the review fixes (2026-11-30).
+Counts at a glance (re-count with the commands in "Run"): SQLite gateway suite 91 tests, desktop suite 10 tests, PostgreSQL suite 9 tests. The SQLite and desktop counts were measured after the certificate lifecycle commit `e421e7f` (2026-11-30). The PostgreSQL count was measured after the review fixes and was not re-run after `e421e7f`.
 
 ## What the suite starts
 
@@ -15,7 +15,7 @@ Suite files: `tests/api-gateway/src/gateway.e2e.test.ts` (target `test:e2e`, SQL
 | Subject | The compiled binary `dist/api-gateway`, copied into a fresh temp base dir per test. |
 | Environment | `/usr/bin/env -i`: empty, plus only the variables a test passes. |
 | Stdin | `pipe`, kept open: the supervisor treats stdin EOF as a shutdown command, so a closed stdin would stop it at once. |
-| Config | `<base>/config/config.json`, written by the test with free ports and `db` `{engine: sqlite, file: app.sqlite}` and a `supervisor` block with shrunken timings (backoff base 50 ms, grace 5 s); the shipped example keeps the values of the old supervisor. |
+| Config | `<base>/config/config.json`, written by the test with free ports and `db` `{engine: sqlite, file: app.sqlite}` and a `supervisor` block with shrunken timings (backoff base 50 ms, grace 5 s) and `certCheckIntervalMs` 86400000 (one day, so no check runs during a test unless the test sets a shorter value); the shipped example keeps the values of the old supervisor and the same `certCheckIntervalMs`. |
 | Working directory | An unrelated temp dir, so the cwd is not the base. |
 | Cleanup | `finally` kills the process and removes the temp dirs. Every spawned child is bounded by a timeout and killed in `finally` (review finding A09). |
 | Build | None by hand: the Nx targets `api-gateway-e2e:test:e2e` and `api-gateway-e2e:e2e-pg` depend on `api-gateway:build`, which depends on `web:build`. |
@@ -65,9 +65,11 @@ pnpm nx run api-gateway-e2e:e2e-pg --skip-nx-cache
 pnpm nx run desktop-e2e:test:e2e --skip-nx-cache
 ```
 
-Count the calls of each file from the source: `grep -cE "^test\(" tests/api-gateway/src/gateway.e2e.test.ts` counts the plain `test(` calls (54 for the SQLite file); the four `test.each` calls expand to 24 cases, so the run reports 78. The run output is the measured count.
+Count the calls of each file from the source: `grep -cE "^test\(" tests/api-gateway/src/gateway.e2e.test.ts` counts the plain `test(` calls (63 for the SQLite file); the five `test.each` calls expand to 28 cases, so the run reports 91. The run output is the measured count.
 
-Observed on 2026-11-30 after the review fixes (macOS arm64, Bun 1.4.5, `pnpm nx run api-gateway-e2e:test:e2e --skip-nx-cache`): exit 0, `78 pass`, `0 fail`, `184 expect() calls`, `Ran 78 tests across 1 file` (99.39 s).
+Observed on 2026-11-30 after the certificate lifecycle commit `e421e7f` (macOS arm64, Bun 1.4.5, `pnpm nx run api-gateway-e2e:test:e2e --skip-nx-cache`): exit 0, `91 pass`, `0 fail`, `225 expect() calls`, `Ran 91 tests across 1 file` (125.23 s).
+
+Before `e421e7f`, after the review fixes: exit 0, `78 pass`, `0 fail`, `184 expect() calls`, `Ran 78 tests across 1 file` (99.39 s).
 
 Observed on 2026-11-30 after the review fixes (macOS arm64, Bun 1.4.5, `pnpm nx run desktop-e2e:test:e2e --skip-nx-cache`, real window server): exit 0, `10 pass`, `0 fail`.
 
@@ -81,9 +83,11 @@ Second run, same day, before the review fixes: after Docker Desktop was quit and
 
 PostgreSQL suite after the review fixes (commits 249bde7 and f453608), 2026-11-30, after a Docker Desktop factory reset (Docker 29.9.3, `pgvector/pgvector:pg17` pulled again): exit 0, `9 pass`, `0 fail`, `72 expect() calls`, no container left. The pg code changes (ssl option, dead-client discard, advisory lock, migration re-check) ran under this suite; the ssl-enabled TLS path, the dead-client discard and the concurrent-boot race have no test of their own: not verified.
 
-## Current tests: SQLite gateway suite (`test:e2e`, 78 cases)
+## Current tests: SQLite gateway suite (`test:e2e`, 91 cases)
 
-The list has 58 titles: 54 `test(` calls and 4 `test.each` calls (numbers 13, 14, 32 and 33, which expand to 24 cases: 6 + 8 + 5 + 5). 54 + 24 = 78 cases, the count `bun test` reports. Source: `tests/api-gateway/src/gateway.e2e.test.ts`. Review-fix tests are marked with their finding ID.
+The list has 68 titles: 63 `test(` calls and 5 `test.each` calls (numbers 13, 14, 32, 33 and 68). The five expand to 28 cases (5 + 5 + 6 + 8 + 4), so 63 + 28 = 91 cases, the count `bun test` reports.
+
+Certificate lifecycle fixtures (tests 59 to 68): the certificates are built with the lib before the binary starts. `freshCa` and `caWithDaysLeft` call `createCa` (`caWithDaysLeft` sets the CA end date from `daysLeft`); `leafFor` calls `issueLeaf` with `days` and `now`; `writeCertFiles` writes them into `<base>/certs` (private keys 0600, certificates 0644); `generateCerts` runs `--generate-certs` on that base. Test 67 runs the supervisor with `certCheckIntervalMs: 300` and writes near-expiry leaves while it runs. Source: `tests/api-gateway/src/gateway.e2e.test.ts`. Review-fix tests are marked with their finding ID.
 
 Health, index and assets:
 
@@ -158,6 +162,19 @@ Supervisor and sidecar protocol:
 57. the CA key becomes unreadable after the first boot and the supervised gateway still reaches running (A01)
 58. a busy HTTP port makes the child exit before ready: the supervisor ends failed with 75 and never reports running (A02)
 
+Certificate lifecycle (S5):
+
+59. an expired CA exits 70, names its expiry date and file, and never listens
+60. a CA expiring in less than 90 days boots and warns on stderr with its expiry date and the days left
+61. an orphan CA private key is recovered: a new CA pair is created, logged, and the gateway reaches running
+62. an orphan CA certificate without its private key exits 70 and names the missing file as unrecoverable
+63. an expired leaf under a live CA is reissued and the new leaf verifies against the CA
+64. a leaf expiring in less than 30 days is reissued
+65. a leaf whose key does not match its certificate is reissued with a matching key
+66. a leaf issued when the CA has 20 days left ends with the CA and the next boot keeps its bytes
+67. a leaf that turns near expiry while the supervisor runs is reissued by a planned restart that does not use the restart budget
+68. supervisor.certCheckIntervalMs (%s) exits 78 and names the field: 4 cases, missing, a string, zero, a fraction
+
 ## Current tests: PostgreSQL suite (`e2e-pg`, 9 tests, last run before the review fixes)
 
 From `tests/api-gateway/src-pg/gateway-pg.e2e.test.ts`:
@@ -199,10 +216,10 @@ Result after the review fixes (2026-11-30): exit 0, `10 pass`, `0 fail`.
 ## Not verified
 
 - Concurrent inserts into an empty `vectors` table with different dimensions on pg: a transaction-level advisory lock was added (A05), but no test runs two inserts at once. Not verified by a test.
-- The PostgreSQL ssl-enabled connection, the dead-client discard (A04) and the concurrent dimension and migration races (A05, A06) have no test that provokes them: not verified. The suites themselves pass after the review fixes (SQLite 78, desktop 10, PostgreSQL 9).
+- The PostgreSQL ssl-enabled connection, the dead-client discard (A04) and the concurrent dimension and migration races (A05, A06) have no test that provokes them: not verified. The suites themselves pass (SQLite 91 and desktop 10 after `e421e7f`; PostgreSQL 9 after the review fixes, not re-run after `e421e7f`).
 - The suite on any platform other than macOS arm64.
-- Leaf reissue on expiry (30 days) and on a key mismatch: no test.
-- Expired CA and half-written CA messages: no test (code only, see [overview.md](../architecture/overview.md), TLS section).
+- Lifecycle, not verified by a test: the periodic check error path; a CA that expires while the supervisor runs (the repeated warning); the timer that must not keep a stopping supervisor alive; a leaf renewed while a child is starting; the kill of a planned-restart child after `stopGraceMs` (code only); the rotation sequence as a whole ([ca-rotation.md](../operations/ca-rotation.md)).
+- The expired CA, the orphan CA keys and the boot warning are tested (items 59 to 62); their remaining limits are listed in [ADR-004](../architecture/adr/ADR-004-certificate-lifecycle.md).
 - Hashed-name immutability rule and the newer media types of serve-blob: no test.
 - Trusting the CA in the macOS keychain: the gateway only prints the command; the desktop tray runs its own `security` call (`-p ssl`); the effect of `-p ssl` in the keychain was never run: not verified.
 - The suite against a binary that was not built on the same machine.
