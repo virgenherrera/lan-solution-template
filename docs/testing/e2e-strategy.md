@@ -64,6 +64,10 @@ pnpm nx run api-gateway-e2e:e2e-pg --skip-nx-cache
 
 `e2e-pg` observed on 2026-11-28 (macOS arm64, Bun 1.4.5, Docker 29.9.3, pgvector 0.8.7 on PostgreSQL 17): exit 0, `9 pass`, `0 fail`, `72 expect() calls`; no container left (`docker ps -a --filter label=lan-e2e` empty).
 
+`e2e-pg` observed on 2026-11-30 (macOS arm64, Bun 1.4.5, `pnpm run test:e2e:pg`, which ran `nx run api-gateway-e2e:e2e-pg --skip-nx-cache`): exit 0, `9 pass`, `0 fail`, `72 expect() calls`, 18.76 s. Docker `docker --version`: `Docker version 29.9.3, build 5457199` (server 29.9.3). Image `pgvector/pgvector:pg17`, `docker image inspect` id `sha256:ea96e1a928194d1e68177f53a4d05cf972ce6bbf2eeff6d7e94b447b95c6395c`; the test's container runs PostgreSQL 17.12 (`docker run --rm pgvector/pgvector:pg17 postgres --version`: `postgres (PostgreSQL) 17.12 (Debian 17.12-1.pgdg12+1)`). The pgvector version was not read on 2026-11-30 (0.8.7 is the 2026-11-28 reading). No container left (`docker ps -a --filter label=lan-e2e` empty). Docker Desktop was started with `open -a Docker` (daemon up after 10 s) and stopped afterwards; free disk was 30 Gi, above the 10 GiB threshold, so no Docker data was pruned.
+
+Second run, same day: after Docker Desktop was quit and restarted (its error dialog had reported "VM stopped unexpectedly" in between; text as reported to the agent, not captured in a log), `pnpm run test:e2e:pg` again exited 0 with `9 pass`, `0 fail`, `72 expect() calls`, 18.16 s; no container left. Root cause of the VM stop: not verified.
+
 Observed on 2026-11-30 (macOS arm64, Bun 1.4.5): exit 0, `49 pass`, `0 fail`, `132 expect() calls`. Every test boots the gateway through HTTPS and trusts only the CA the binary generated (`tls: { ca }` on `fetch`); verification is never disabled.
 
 ## Current tests

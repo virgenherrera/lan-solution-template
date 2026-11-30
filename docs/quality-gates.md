@@ -96,8 +96,12 @@ Commands run from the repository root, one at a time.
 | `pnpm run securityCheck` | 0 | "No known vulnerabilities found" |
 | `pnpm nx run api-gateway:test:static` | 0 | colon-named target resolves |
 | `pnpm exec lint-staged` | 0 | no staged files; config parsed |
+| `pnpm run test:doctor` | 0 | one run on 2026-11-30, 1m 11s: `cleanup` (desktop, api-gateway, web), `test:static` (tls, config, api-gateway), `test:types` (all tasks successful), `test:e2e` (`api-gateway-e2e` and `desktop-e2e` successful, real window). Nx hides the output of successful tasks, so per-suite counts are not shown by this run; the counts are in [e2e-strategy.md](testing/e2e-strategy.md) |
+| `pnpm run test:e2e:pg` | 0 | 2026-11-30, two runs. First: `9 pass`, `0 fail`, `72 expect() calls`, 18.76 s. Second, after Docker Desktop was quit and restarted: `9 pass`, `0 fail`, `72 expect() calls`, 18.16 s. Between the runs Docker Desktop reported "VM stopped unexpectedly" in an error dialog (text as reported to the agent, not captured in a log; memory free 57% at the time). `docker ps -a --filter label=lan-e2e` empty after each run |
+| `pnpm nx run api-gateway:serve` | none (stopped by hand) | 2026-11-30, run with stdin held open: `curl --cacert apps/api-gateway/certs/ca.crt https://127.0.0.1:3443/api/health` gave HTTP 200 `{"status":"ok"}`; the process group was stopped with SIGTERM and ports 3000 and 3443 were free. Run with stdin closed, the supervisor stopped at once (`supervisor: stopping (stdin eof)`, Nx reported success) |
+| `pnpm run bumpDependencies` | 0 | 2026-11-30: lists `pnpm 12.23.0 → 12.25.0 [cooldown] 12.25.1` and `Run ncu --target minor -u`; `git status -s` identical before and after, nothing written |
 
-Not run in this pass: `pnpm run test:doctor` (same steps as `pnpm run test`, which ran as one command on 2026-11-30: exit 0); `pnpm run test:e2e:pg` (last measured 2026-11-28, 9 pass, see [e2e-strategy.md](testing/e2e-strategy.md); not verified on this tree); `pnpm run build` as a root command (its targets ran as dependencies of `test:e2e`); `pnpm run bumpDependencies` and `pnpm run updatePnpm` (not verified, they change or may change the tree).
+Not run in this pass: `pnpm run build` as a root command (its targets ran as dependencies of `test:e2e` and `test:doctor`); `pnpm run updatePnpm` (not verified, it may change the tree). `test:doctor`, `test:e2e:pg`, `api-gateway:serve` and `bumpDependencies` ran on 2026-11-30 (table above).
 
 ## Desktop requirements
 
