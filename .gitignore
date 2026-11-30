@@ -22,10 +22,6 @@ dist/
 /apps/*/certs/
 /apps/*/data/
 /apps/*/logs/
-/libs/*/config/
-/libs/*/certs/
-/libs/*/data/
-/libs/*/logs/
 
 # Shared VS Code setup is tracked; personal editor settings are not.
 /.vscode/*

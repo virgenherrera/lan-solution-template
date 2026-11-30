@@ -18,7 +18,7 @@ pnpm nx run desktop-e2e:e2e          # compile, then black-box bun test of the h
 pnpm nx run-many -t typecheck        # typecheck every project
 ```
 
-Every command above was run and passed on 2026-11-28 (macOS arm64). `web:serve` was run with `api-gateway:serve`: with the CA trusted through `NODE_EXTRA_CA_CERTS`, `curl http://localhost:4200/api/health` returned `{"status":"ok"}` (evidence in [docs/architecture/overview.md](docs/architecture/overview.md)). Start `api-gateway:serve` first: it needs the config file below.
+The two desktop commands were run and passed on 2026-11-30, the others on 2026-11-28 (macOS arm64), except `api-gateway:serve` through Nx: not verified. `web:serve` was run with `api-gateway:serve`: with the CA trusted through `NODE_EXTRA_CA_CERTS`, `curl http://localhost:4200/api/health` returned `{"status":"ok"}` (evidence in [docs/architecture/overview.md](docs/architecture/overview.md)). Start `api-gateway:serve` first: it needs the config file below.
 
 ## Configuration
 
@@ -38,14 +38,14 @@ PostgreSQL variant of `db` (example: `apps/api-gateway/config.example.pg.json`):
 
 ## TLS
 
-The gateway serves HTTPS on `httpsPort`; plain HTTP on `httpPort` only answers 308 to HTTPS (or 400 for an unknown Host, 405 for non GET/HEAD). The first start, or `api-gateway --generate-certs`, creates a private CA and a leaf certificate in `<base>/certs/`. `--generate-certs` prints one JSON line with `caSha256`, `caCertPath` and `trustCommandMacos`, a command to trust the CA on macOS that you run yourself (the app never runs it; not verified). Details: [docs/architecture/overview.md](docs/architecture/overview.md).
+The gateway serves HTTPS on `httpsPort`; plain HTTP on `httpPort` only answers 308 to HTTPS (or 400 for an unknown Host, 405 for non GET/HEAD). The first start, or `api-gateway --generate-certs`, creates a private CA and a leaf certificate in `<base>/certs/`. `--generate-certs` prints one JSON line with `caSha256`, `caCertPath` and `trustCommandMacos`, a command to trust the CA on macOS that you run yourself (the gateway never runs it; the desktop tray item Trust CA runs its own `security add-trusted-cert` call, not verified). Details: [docs/architecture/overview.md](docs/architecture/overview.md).
 
 ## Data
 
 At startup the gateway creates `<base>/data`, `<base>/logs` and `<base>/certs` (mode 0700) when missing; it never creates `config`. It then opens the SQLite file (or connects to PostgreSQL), applies the embedded migrations (on PostgreSQL under an advisory lock, so concurrent boots apply each once), checks the live schema and only then listens. Any failure there prints `db: <reason>` on stderr and exits with code 70.
 
-- `GET /api/health?db=1` answers `{"status":"ok","db":"ok"}` after a `SELECT 1`.
-- `POST /api/vectors` with `{"id":<integer>,"embedding":[<numbers>]}` stores a vector; `GET /api/vectors/nearest?q=<comma list>&k=<1-100>` returns the k nearest by exact cosine (TypeScript scan on SQLite, ADR-001; `pgvector` `<=>` on PostgreSQL; both return similarity = 1 - cosine distance).
+- `GET /api/health?db=1` answers `{"status":"ok","db":"ok"}` after a `SELECT 1`; when the query fails it answers 503 `{"status":"error","db":"error"}`.
+- `POST /api/vectors` with `{"id":<integer>,"embedding":[<numbers>]}` stores a vector (1 to 4096 dimensions, not all zero); `GET /api/vectors/nearest?q=<comma list>&k=<1-100>` returns the k nearest by exact cosine (TypeScript scan on SQLite, ADR-001; `pgvector` `<=>` on PostgreSQL; both return similarity = 1 - cosine distance).
 
 ## Supervisor and sidecar protocol
 

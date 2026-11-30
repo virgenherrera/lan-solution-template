@@ -1,6 +1,5 @@
 packages:
   - 'apps/*'
-  - 'libs/*'
   - 'tools/spikes/g4-pg-crypto'
 
 autoInstallPeers: true
