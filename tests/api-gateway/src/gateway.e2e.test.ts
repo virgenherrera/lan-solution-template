@@ -12,21 +12,51 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import { request as httpsRequest } from 'node:https';
-import { createServer } from 'node:net';
+import { type AddressInfo, type Server, createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const binary = resolve(import.meta.dir, '../../../dist/api-gateway');
 
+// Returns `count` distinct free ports: every probe stays open until all are chosen, so no two can be equal.
+async function freePorts(count: number): Promise<number[]> {
+  const probes = await Promise.all(
+    Array.from(
+      { length: count },
+      () =>
+        new Promise<Server>((done, fail) => {
+          const probe = createServer();
+          probe.once('error', fail);
+          probe.listen(0, '127.0.0.1', () => done(probe));
+        }),
+    ),
+  );
+  const ports = probes.map((p) => (p.address() as AddressInfo).port);
+  await Promise.all(
+    probes.map((p) => new Promise<void>((done) => p.close(() => done()))),
+  );
+  return ports;
+}
+
 async function freePort(): Promise<number> {
-  return new Promise((done, fail) => {
-    const probe = createServer();
-    probe.once('error', fail);
-    probe.listen(0, '127.0.0.1', () => {
-      const { port } = probe.address() as { port: number };
-      probe.close(() => done(port));
-    });
-  });
+  return (await freePorts(1))[0]!;
+}
+
+// Two distinct free ports, for an HTTP and an HTTPS listener.
+async function twoFreePorts(): Promise<[number, number]> {
+  const [first, second] = await freePorts(2);
+  return [first!, second!];
+}
+
+// Ready means the redirect listener itself answered 308; a refused connection or any other answer is not the gateway.
+async function redirectListenerReady(port: number): Promise<boolean> {
+  return fetch(`http://127.0.0.1:${port}/`, { redirect: 'manual' }).then(
+    async (res) => {
+      await res.body?.cancel();
+      return res.status === 308;
+    },
+    () => false,
+  );
 }
 
 // Copies the binary into a fresh base dir; `config` (when not null) becomes <base>/config/config.json.
@@ -72,8 +102,7 @@ async function makeGatewayBase(
   supervisor?: Record<string, unknown>,
 ) {
   const dir = await makeBase(null);
-  const port = await freePort();
-  const httpsPort = await freePort();
+  const [port, httpsPort] = await twoFreePorts();
   await mkdir(join(dir, 'config'));
   await writeFile(
     join(dir, 'config', 'config.json'),
@@ -114,19 +143,18 @@ async function runGateway<T>(
   ) as { net: { httpsPort: number } };
   const base = `https://127.0.0.1:${net.httpsPort}`;
   try {
-    // The redirect listener starts after the HTTPS one, so any answer on the plain port means both are up.
-    for (let attempt = 0; attempt < 100; attempt += 1) {
+    // The redirect listener starts after the HTTPS one, so its 308 means both are up.
+    let ready = false;
+    for (let attempt = 0; attempt < 100 && !ready; attempt += 1) {
       if (child.exitCode !== null)
         throw new Error(`gateway exited early with code ${child.exitCode}`);
-      const ready = await fetch(`http://127.0.0.1:${port}/`, {
-        redirect: 'manual',
-      }).then(
-        () => true,
-        () => false,
-      );
-      if (ready) break;
-      await Bun.sleep(100);
+      ready = await redirectListenerReady(port);
+      if (!ready) await Bun.sleep(100);
     }
+    if (!ready)
+      throw new Error(
+        `gateway never answered 308 on port ${port} after 100 attempts`,
+      );
     trustedCa.set(base, await Bun.file(caPath(dir)).text());
     return await act(base);
   } finally {
@@ -388,16 +416,25 @@ test('a tampered migration checksum exits 70 with a db line and never listens', 
       stdout: 'ignore',
       stderr: 'pipe',
     });
-    const code = await child.exited;
-    const stderr = await new Response(child.stderr).text();
-    const reachable = await fetch(`http://127.0.0.1:${port}/api/health`).then(
-      () => true,
-      () => false,
-    );
-    expect(code).toBe(70);
-    expect(stderr).toStartWith('db: ');
-    expect(stderr.trim().split('\n')).toHaveLength(1);
-    expect(reachable).toBe(false);
+    try {
+      const code = await Promise.race([
+        child.exited,
+        Bun.sleep(30_000).then(() => 'timeout' as const),
+      ]);
+      const stderr =
+        code === 'timeout' ? '' : await new Response(child.stderr).text();
+      const reachable = await fetch(`http://127.0.0.1:${port}/api/health`).then(
+        () => true,
+        () => false,
+      );
+      expect(code).toBe(70);
+      expect(stderr).toStartWith('db: ');
+      expect(stderr.trim().split('\n')).toHaveLength(1);
+      expect(reachable).toBe(false);
+    } finally {
+      child.kill();
+      await child.exited;
+    }
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -454,51 +491,56 @@ test('nearest ranks by cosine without assuming unit length', async () => {
   expect(body.results[0]!.score).toBeCloseTo(1, 5);
 });
 
-test('a rejected insert answers 400 and leaves stored data unchanged', async () => {
-  const { dir, port } = await makeGatewayBase();
-  try {
-    const statuses = await runGateway(dir, port, async (base) => {
-      const ok = await post(base, { id: 1, embedding: [1, 2, 3] });
-      const bad = [
-        await post(base, { id: 'x', embedding: [1, 2, 3] }),
-        await post(base, { id: 2, embedding: [] }),
-        await post(base, { id: 2, embedding: [0, 0, 0] }),
-        await post(base, { id: 2, embedding: [1, 'a', 3] }),
-        await post(base, { id: 2, embedding: [1, 2] }),
-      ];
-      const dup = await post(base, { id: 1, embedding: [3, 2, 1] });
-      return [ok.status, ...bad.map((r) => r.status), dup.status];
-    });
-    const db = new Database(join(dir, 'data', 'app.sqlite'), {
-      readonly: true,
-    });
-    const rows = db.query('SELECT id FROM vectors').all();
-    db.close();
-    expect(statuses).toEqual([201, 400, 400, 400, 400, 400, 409]);
-    expect(rows).toEqual([{ id: 1 }]);
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-});
+test.each([
+  ['a non-numeric id', 400, { id: 'x', embedding: [1, 2, 3] }],
+  ['an empty embedding', 400, { id: 2, embedding: [] }],
+  ['a zero vector', 400, { id: 2, embedding: [0, 0, 0] }],
+  ['a non-numeric component', 400, { id: 2, embedding: [1, 'a', 3] }],
+  ['a dimension mismatch', 400, { id: 2, embedding: [1, 2] }],
+  ['a duplicate id', 409, { id: 1, embedding: [3, 2, 1] }],
+])(
+  'a rejected insert (%s) answers %d and leaves stored data unchanged',
+  async (_label, status, body) => {
+    const { dir, port } = await makeGatewayBase();
+    try {
+      const actual = await runGateway(dir, port, async (base) => {
+        // Arrange: one valid row is stored first.
+        await post(base, { id: 1, embedding: [1, 2, 3] });
+        // Act: the rejected insert.
+        return (await post(base, body)).status;
+      });
+      const db = new Database(join(dir, 'data', 'app.sqlite'), {
+        readonly: true,
+      });
+      const rows = db.query('SELECT id FROM vectors').all();
+      db.close();
+      // Assert: the status and the stored rows.
+      expect(actual).toBe(status);
+      expect(rows).toEqual([{ id: 1 }]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  },
+);
 
-test('nearest answers 400 on bad query input', async () => {
-  const statuses = await withGateway(async (base) => {
+test.each([
+  ['no query', 'nearest'],
+  ['a missing k', 'nearest?q=1,2,3'],
+  ['k 0', 'nearest?q=1,2,3&k=0'],
+  ['k 101', 'nearest?q=1,2,3&k=101'],
+  ['a non-numeric k', 'nearest?q=1,2,3&k=abc'],
+  ['a non-numeric q component', 'nearest?q=1,a,3&k=1'],
+  ['a q of the wrong dimension', 'nearest?q=1,2&k=1'],
+  ['a zero q vector', 'nearest?q=0,0,0&k=1'],
+])('nearest answers 400 for %s', async (_label, query) => {
+  const status = await withGateway(async (base) => {
+    // Arrange: one stored row, so the 400 is about the query alone.
     await post(base, { id: 1, embedding: [1, 2, 3] });
-    const urls = [
-      'nearest',
-      'nearest?q=1,2,3',
-      'nearest?q=1,2,3&k=0',
-      'nearest?q=1,2,3&k=101',
-      'nearest?q=1,2,3&k=abc',
-      'nearest?q=1,a,3&k=1',
-      'nearest?q=1,2&k=1',
-      'nearest?q=0,0,0&k=1',
-    ];
-    return Promise.all(
-      urls.map(async (u) => (await tfetch(`${base}/api/vectors/${u}`)).status),
-    );
+    // Act: the bad query.
+    return (await tfetch(`${base}/api/vectors/${query}`)).status;
   });
-  expect(statuses).toEqual([400, 400, 400, 400, 400, 400, 400, 400]);
+  // Assert.
+  expect(status).toBe(400);
 });
 
 // ---- TLS and HTTPS gateway ----
@@ -509,12 +551,22 @@ async function generateCerts(dir: string) {
     ['/usr/bin/env', '-i', join(dir, 'api-gateway'), '--generate-certs'],
     { cwd: dir, stdout: 'pipe', stderr: 'pipe' },
   );
-  const code = await child.exited;
-  return {
-    code,
-    stdout: await new Response(child.stdout).text(),
-    stderr: await new Response(child.stderr).text(),
-  };
+  try {
+    const code = await Promise.race([
+      child.exited,
+      Bun.sleep(30_000).then(() => {
+        throw new Error('--generate-certs did not exit within 30 s');
+      }),
+    ]);
+    return {
+      code,
+      stdout: await new Response(child.stdout).text(),
+      stderr: await new Response(child.stderr).text(),
+    };
+  } finally {
+    child.kill();
+    await child.exited;
+  }
 }
 
 const mode = async (path: string) => (await stat(path)).mode & 0o777;
@@ -1118,16 +1170,20 @@ test('an unknown argument exits 2 with a usage line', async () => {
   try {
     const child = Bun.spawn(
       ['/usr/bin/env', '-i', join(dir, 'api-gateway'), '--bogus'],
-      {
-        cwd: dir,
-        stdout: 'pipe',
-        stderr: 'pipe',
-      },
+      { cwd: dir, stdout: 'pipe', stderr: 'pipe' },
     );
-    const code = await child.exited;
-    expect(code).toBe(2);
-    expect(await new Response(child.stderr).text()).toStartWith('usage: ');
-    expect(await new Response(child.stdout).text()).toBe('');
+    try {
+      const code = await Promise.race([
+        child.exited,
+        Bun.sleep(30_000).then(() => 'timeout' as const),
+      ]);
+      expect(code).toBe(2);
+      expect(await new Response(child.stderr).text()).toStartWith('usage: ');
+      expect(await new Response(child.stdout).text()).toBe('');
+    } finally {
+      child.kill();
+      await child.exited;
+    }
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
