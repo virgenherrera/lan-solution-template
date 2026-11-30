@@ -96,7 +96,7 @@ Reproduce: `pnpm nx run api-gateway-e2e:test:e2e --skip-nx-cache`, excerpt:
 ```
 ✓ GET /api/health answers 200 with JSON status ok
 ✓ GET / serves the Angular index
- 48 pass
+ 49 pass
  0 fail
 ```
 

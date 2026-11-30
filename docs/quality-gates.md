@@ -91,7 +91,7 @@ Commands run from the repository root, one at a time.
 | `pnpm run test:static` | 0 | `nx run api-gateway:"test:static"` successful |
 | `pnpm run test:types` | 0 | 7 projects successful, 2 dependency tasks (`web:build`, `api-gateway:build`) |
 | `pnpm run test:e2e` | 0 | `api-gateway-e2e:test:e2e` and `desktop-e2e:test:e2e` successful |
-| `bun test ./src/` in `tests/api-gateway` | 0 | 48 pass, 0 fail, 128 expect() calls (the same suite `test:e2e` ran) |
+| `bun test ./src/` in `tests/api-gateway` | 0 | 49 pass, 0 fail, 132 expect() calls (the same suite `test:e2e` ran) |
 | `pnpm run cleanup` | 0 | removed `dist`, `apps/web/dist`, `apps/desktop/src-tauri/binaries` |
 | `pnpm run securityCheck` | 0 | "No known vulnerabilities found" |
 | `pnpm nx run api-gateway:test:static` | 0 | colon-named target resolves |

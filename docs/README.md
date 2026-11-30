@@ -26,7 +26,7 @@ Every doc states a fact only when a command or test in this repository reproduce
 | [architecture/overview.md](architecture/overview.md) | Projects, Nx targets, request routing, config contract, base dir rule, compile pipeline. |
 | [architecture/adr/ADR-001-bun-compile-runtime.md](architecture/adr/ADR-001-bun-compile-runtime.md) | Runtime decision, vector search decision, build rules R1-R8, not verified list. |
 | [architecture/adr/ADR-002-desktop-csp-and-sidecar.md](architecture/adr/ADR-002-desktop-csp-and-sidecar.md) | Desktop CSP, sidecar slot, host exit codes and what is verified. |
-| [testing/e2e-strategy.md](testing/e2e-strategy.md) | E2E rules, the current 48 SQLite tests and 9 pg tests, how to add one, how to run. |
+| [testing/e2e-strategy.md](testing/e2e-strategy.md) | E2E rules, the current 49 SQLite tests and 9 pg tests, how to add one, how to run. |
 | [quality-gates.md](quality-gates.md) | Echo script system, script taxonomy, workspace matrix, pipeline order, pre-commit and pre-push split. |
 | [ci-guide.md](ci-guide.md) | Commands a pipeline can call, their requirements, and what the implementer decides. |
 | [roadmap.md](roadmap.md) | What the old design had that is not built, and checks never run. |

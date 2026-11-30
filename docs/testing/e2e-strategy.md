@@ -64,7 +64,7 @@ pnpm nx run api-gateway-e2e:e2e-pg --skip-nx-cache
 
 `e2e-pg` observed on 2026-11-28 (macOS arm64, Bun 1.4.5, Docker 29.9.3, pgvector 0.8.7 on PostgreSQL 17): exit 0, `9 pass`, `0 fail`, `72 expect() calls`; no container left (`docker ps -a --filter label=lan-e2e` empty).
 
-Observed on 2026-11-28 (macOS arm64, Bun 1.4.5): exit 0, `48 pass`, `0 fail`, `128 expect() calls`. Every test boots the gateway through HTTPS and trusts only the CA the binary generated (`tls: { ca }` on `fetch`); verification is never disabled.
+Observed on 2026-11-30 (macOS arm64, Bun 1.4.5): exit 0, `49 pass`, `0 fail`, `132 expect() calls`. Every test boots the gateway through HTTPS and trusts only the CA the binary generated (`tls: { ca }` on `fetch`); verification is never disabled.
 
 ## Current tests
 
@@ -110,14 +110,15 @@ From the run above:
 38. a SIGKILLed child leads to restarting, then running with a new pid, and health answers again
 39. more child failures than maxRestarts end in failed and exit 75
 40. a stable run resets the restart counter
-41. a child that never reports ready is killed at readyTimeoutMs and ends in failed
-42. killing the supervisor with SIGKILL makes the child exit
-43. a config without the supervisor block exits 78 naming the block
-44. an unknown argument exits 2 with a usage line
-45. ngsw.json is served with no-cache as valid JSON listing the index
-46. the service worker script is served as JavaScript with no-cache
-47. the manifest is served as a web manifest with no-cache and is linked by the index
-48. an unknown /api path is never answered with the index
+41. a child that never reports ready is killed at readyTimeoutMs (1 ms, so the timer always wins over the child boot) and ends in failed
+42. a child that exits before ready (HTTPS port blocked) is restarted and the supervisor ends in failed with exit 75, reporting `before ready` and no ready timeout
+43. killing the supervisor with SIGKILL makes the child exit
+44. a config without the supervisor block exits 78 naming the block
+45. an unknown argument exits 2 with a usage line
+46. ngsw.json is served with no-cache as valid JSON listing the index
+47. the service worker script is served as JavaScript with no-cache
+48. the manifest is served as a web manifest with no-cache and is linked by the index
+49. an unknown /api path is never answered with the index
 
 ## Current pg tests (`e2e-pg`)
 

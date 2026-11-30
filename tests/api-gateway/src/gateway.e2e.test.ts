@@ -85,7 +85,10 @@ async function makeGatewayBase(
 const trustedCa = new Map<string, string>();
 function tfetch(url: string, init: RequestInit = {}): Promise<Response> {
   const ca = trustedCa.get(new URL(url).origin);
-  return fetch(url, ca === undefined ? init : ({ ...init, tls: { ca } } as RequestInit));
+  return fetch(
+    url,
+    ca === undefined ? init : ({ ...init, tls: { ca } } as RequestInit),
+  );
 }
 
 const caPath = (dir: string) => join(dir, 'certs', ['ca', 'crt'].join('.'));
@@ -160,8 +163,18 @@ async function startupFailure(config: string | null, env: string[] = []) {
     ]);
     const stderr =
       code === 'timeout' ? '' : await new Response(child.stderr).text();
-    const exists = (n: string) => stat(join(dir, n)).then(() => true, () => false);
-    return { dir, code, stderr, hasData: await exists('data'), hasConfig: await exists('config') };
+    const exists = (n: string) =>
+      stat(join(dir, n)).then(
+        () => true,
+        () => false,
+      );
+    return {
+      dir,
+      code,
+      stderr,
+      hasData: await exists('data'),
+      hasConfig: await exists('config'),
+    };
   } finally {
     child.kill();
     await child.exited;
@@ -244,7 +257,9 @@ test('the manifest is served as a web manifest with no-cache and is linked by th
     res: await tfetch(`${base}/manifest.webmanifest`),
   }));
   expect(res.status).toBe(200);
-  expect(res.headers.get('content-type')).toContain('application/manifest+json');
+  expect(res.headers.get('content-type')).toContain(
+    'application/manifest+json',
+  );
   expect(res.headers.get('cache-control')).toBe('no-cache');
   expect(html).toContain('rel="manifest"');
 });
@@ -266,9 +281,7 @@ test('missing config exits 78, names the path on stderr and never listens', asyn
     () => false,
   );
   expect(code).toBe(78);
-  expect(stderr).toStartWith(
-    `config: ${join(dir, 'config', 'config.json')}: `,
-  );
+  expect(stderr).toStartWith(`config: ${join(dir, 'config', 'config.json')}: `);
   expect(stderr.trim().split('\n')).toHaveLength(1);
   expect(reachable).toBe(false);
 });
@@ -314,7 +327,9 @@ const migrationRows = (file: string) => {
   const db = new Database(file, { readonly: true });
   try {
     return db
-      .query('SELECT version, name, applied_at FROM schema_migrations ORDER BY version')
+      .query(
+        'SELECT version, name, applied_at FROM schema_migrations ORDER BY version',
+      )
       .all() as { version: number; name: string; applied_at: string }[];
   } finally {
     db.close();
@@ -326,7 +341,9 @@ test('first boot creates data, logs and certs with mode 0700 and the database fi
   try {
     await runGateway(dir, port, async () => {});
     const modes = await Promise.all(
-      ['data', 'logs', 'certs'].map(async (n) => (await stat(join(dir, n))).mode & 0o777),
+      ['data', 'logs', 'certs'].map(
+        async (n) => (await stat(join(dir, n))).mode & 0o777,
+      ),
     );
     const file = await stat(join(dir, 'data', 'app.sqlite'));
     expect(modes).toEqual([0o700, 0o700, 0o700]);
@@ -361,7 +378,9 @@ test('a tampered migration checksum exits 70 with a db line and never listens', 
   try {
     await runGateway(dir, port, async () => {});
     const db = new Database(join(dir, 'data', 'app.sqlite'));
-    db.run("UPDATE schema_migrations SET checksum = 'tampered' WHERE version = 1");
+    db.run(
+      "UPDATE schema_migrations SET checksum = 'tampered' WHERE version = 1",
+    );
     db.close();
     const child = Bun.spawn(['/usr/bin/env', '-i', join(dir, 'api-gateway')], {
       cwd: dir,
@@ -409,7 +428,9 @@ test('a vector inserted persists across a restart and is found nearest', async (
     const res = await runGateway(dir, port, (base) =>
       tfetch(`${base}/api/vectors/nearest?q=0.9,0.1,0&k=2`),
     );
-    const body = (await res.json()) as { results: { id: number; score: number }[] };
+    const body = (await res.json()) as {
+      results: { id: number; score: number }[];
+    };
     expect(inserted).toEqual([201, 201]);
     expect(res.status).toBe(200);
     expect(body.results.map((r) => r.id)).toEqual([1, 2]);
@@ -425,7 +446,9 @@ test('nearest ranks by cosine without assuming unit length', async () => {
     await post(base, { id: 2, embedding: [1, 1] });
     return tfetch(`${base}/api/vectors/nearest?q=0.1,0.1&k=1`);
   });
-  const body = (await res.json()) as { results: { id: number; score: number }[] };
+  const body = (await res.json()) as {
+    results: { id: number; score: number }[];
+  };
   expect(body.results.map((r) => r.id)).toEqual([2]);
   expect(body.results[0]!.score).toBeCloseTo(1, 5);
 });
@@ -445,7 +468,9 @@ test('a rejected insert answers 400 and leaves stored data unchanged', async () 
       const dup = await post(base, { id: 1, embedding: [3, 2, 1] });
       return [ok.status, ...bad.map((r) => r.status), dup.status];
     });
-    const db = new Database(join(dir, 'data', 'app.sqlite'), { readonly: true });
+    const db = new Database(join(dir, 'data', 'app.sqlite'), {
+      readonly: true,
+    });
     const rows = db.query('SELECT id FROM vectors').all();
     db.close();
     expect(statuses).toEqual([201, 400, 400, 400, 400, 400, 409]);
@@ -468,7 +493,9 @@ test('nearest answers 400 on bad query input', async () => {
       'nearest?q=1,2&k=1',
       'nearest?q=0,0,0&k=1',
     ];
-    return Promise.all(urls.map(async (u) => (await tfetch(`${base}/api/vectors/${u}`)).status));
+    return Promise.all(
+      urls.map(async (u) => (await tfetch(`${base}/api/vectors/${u}`)).status),
+    );
   });
   expect(statuses).toEqual([400, 400, 400, 400, 400, 400, 400, 400]);
 });
@@ -490,19 +517,29 @@ async function generateCerts(dir: string) {
 }
 
 const mode = async (path: string) => (await stat(path)).mode & 0o777;
-const exists = (path: string) => stat(path).then(() => true, () => false);
+const exists = (path: string) =>
+  stat(path).then(
+    () => true,
+    () => false,
+  );
 
 test('--generate-certs prints the CA fingerprint and path as one JSON line and exits 0 without a listener or database', async () => {
   const { dir, port, httpsPort } = await makeGatewayBase();
   try {
     const run = await generateCerts(dir);
-    const line = JSON.parse(run.stdout) as { caSha256: string; caCertPath: string };
+    const line = JSON.parse(run.stdout) as {
+      caSha256: string;
+      caCertPath: string;
+    };
     const expected = createHash('sha256')
       .update(new X509Certificate(await Bun.file(caPath(dir)).text()).raw)
       .digest('hex');
     const listening = await Promise.all(
       [port, httpsPort].map((p) =>
-        fetch(`http://127.0.0.1:${p}/`).then(() => true, () => false),
+        fetch(`http://127.0.0.1:${p}/`).then(
+          () => true,
+          () => false,
+        ),
       ),
     );
     expect(run.code).toBe(0);
@@ -683,7 +720,12 @@ test('an httpsPort equal to httpPort exits 78', async () => {
 
 // ---- Supervisor and sidecar protocol ----
 
-type Status = { kind: string; state: string; childPid?: number; restarts?: number };
+type Status = {
+  kind: string;
+  state: string;
+  childPid?: number;
+  restarts?: number;
+};
 
 const alive = (pid: number) => {
   try {
@@ -715,9 +757,17 @@ async function withSupervisor<T>(
     stderr: () => string;
     childPids: () => number[];
   }) => Promise<T>,
-  prepare: (ctx: { dir: string; port: number; httpsPort: number }) => Promise<void | (() => void)> = async () => {},
+  prepare: (ctx: {
+    dir: string;
+    port: number;
+    httpsPort: number;
+  }) => Promise<void | (() => void)> = async () => {},
 ): Promise<T> {
-  const { dir, port, httpsPort } = await makeGatewayBase(undefined, undefined, supervisor);
+  const { dir, port, httpsPort } = await makeGatewayBase(
+    undefined,
+    undefined,
+    supervisor,
+  );
   const cleanup = await prepare({ dir, port, httpsPort });
   const cwd = await mkdtemp(join(tmpdir(), 'gateway-e2e-cwd-'));
   const proc = Bun.spawn(['/usr/bin/env', '-i', join(dir, 'api-gateway')], {
@@ -728,9 +778,13 @@ async function withSupervisor<T>(
   });
   const lines: string[] = [];
   let err = '';
-  const pump = async (stream: ReadableStream<Uint8Array>, onText: (text: string) => void) => {
+  const pump = async (
+    stream: ReadableStream<Uint8Array>,
+    onText: (text: string) => void,
+  ) => {
     const decoder = new TextDecoder();
-    for await (const chunk of stream) onText(decoder.decode(chunk, { stream: true }));
+    for await (const chunk of stream)
+      onText(decoder.decode(chunk, { stream: true }));
   };
   let pending = '';
   void pump(proc.stdout as ReadableStream<Uint8Array>, (text) => {
@@ -743,13 +797,32 @@ async function withSupervisor<T>(
     err += text;
   });
   const statuses = () => lines.map((l) => JSON.parse(l) as Status);
-  const childPids = () => [...new Set(statuses().flatMap((s) => (s.childPid === undefined ? [] : [s.childPid])))];
+  const childPids = () => [
+    ...new Set(
+      statuses().flatMap((s) => (s.childPid === undefined ? [] : [s.childPid])),
+    ),
+  ];
   try {
-    return await act({ dir, port, httpsPort, proc, lines, statuses, stderr: () => err, childPids });
+    return await act({
+      dir,
+      port,
+      httpsPort,
+      proc,
+      lines,
+      statuses,
+      stderr: () => err,
+      childPids,
+    });
   } finally {
     trustedCa.delete(`https://127.0.0.1:${httpsPort}`);
     proc.kill();
-    if (!(await Promise.race([proc.exited.then(() => true), Bun.sleep(8000).then(() => false)]))) proc.kill('SIGKILL');
+    if (
+      !(await Promise.race([
+        proc.exited.then(() => true),
+        Bun.sleep(8000).then(() => false),
+      ]))
+    )
+      proc.kill('SIGKILL');
     await proc.exited;
     for (const pid of childPids()) {
       try {
@@ -764,23 +837,35 @@ async function withSupervisor<T>(
   }
 }
 
-const runningCount = (statuses: () => Status[]) => statuses().filter((s) => s.state === 'running').length;
-const lastRunningPid = (statuses: () => Status[]) => statuses().filter((s) => s.state === 'running').at(-1)!.childPid!;
+const runningCount = (statuses: () => Status[]) =>
+  statuses().filter((s) => s.state === 'running').length;
+const lastRunningPid = (statuses: () => Status[]) =>
+  statuses()
+    .filter((s) => s.state === 'running')
+    .at(-1)!.childPid!;
 
 async function trust(dir: string, httpsPort: number) {
-  trustedCa.set(`https://127.0.0.1:${httpsPort}`, await Bun.file(caPath(dir)).text());
+  trustedCa.set(
+    `https://127.0.0.1:${httpsPort}`,
+    await Bun.file(caPath(dir)).text(),
+  );
 }
 
 test('stdout carries only JSON status lines and the gateway answers as soon as the first running line is read', async () => {
-  const outcome = await withSupervisor({}, async ({ dir, httpsPort, lines, statuses }) => {
-    const seen = await until(() => runningCount(statuses) >= 1);
-    await trust(dir, httpsPort);
-    const res = await tfetch(`https://127.0.0.1:${httpsPort}/api/health`);
-    return { seen, res, lines: [...lines], statuses: statuses() };
-  });
+  const outcome = await withSupervisor(
+    {},
+    async ({ dir, httpsPort, lines, statuses }) => {
+      const seen = await until(() => runningCount(statuses) >= 1);
+      await trust(dir, httpsPort);
+      const res = await tfetch(`https://127.0.0.1:${httpsPort}/api/health`);
+      return { seen, res, lines: [...lines], statuses: statuses() };
+    },
+  );
   expect(outcome.seen).toBe(true);
   expect(outcome.res.status).toBe(200);
-  expect(outcome.lines.every((l) => (JSON.parse(l) as Status).kind === 'status')).toBe(true);
+  expect(
+    outcome.lines.every((l) => (JSON.parse(l) as Status).kind === 'status'),
+  ).toBe(true);
   expect(outcome.statuses.map((s) => s.state)).toEqual(['starting', 'running']);
   expect(Number.isInteger(outcome.statuses[1]!.childPid)).toBe(true);
 });
@@ -788,8 +873,20 @@ test('stdout carries only JSON status lines and the gateway answers as soon as t
 test('the supervisor itself never listens: only its child holds the ports', async () => {
   const holders = await withSupervisor({}, async ({ proc, statuses }) => {
     await until(() => runningCount(statuses) >= 1);
-    const lsof = Bun.spawnSync(['/usr/sbin/lsof', '-nP', '-a', '-iTCP', '-sTCP:LISTEN', '-p', `${proc.pid},${lastRunningPid(statuses)}`, '-Fp']);
-    return new TextDecoder().decode(lsof.stdout).split('\n').filter((l) => l.startsWith('p'));
+    const lsof = Bun.spawnSync([
+      '/usr/sbin/lsof',
+      '-nP',
+      '-a',
+      '-iTCP',
+      '-sTCP:LISTEN',
+      '-p',
+      `${proc.pid},${lastRunningPid(statuses)}`,
+      '-Fp',
+    ]);
+    return new TextDecoder()
+      .decode(lsof.stdout)
+      .split('\n')
+      .filter((l) => l.startsWith('p'));
   });
   expect(holders).toHaveLength(1);
 });
@@ -798,13 +895,30 @@ test('stdin shutdown exits 0, reports stopped, closes the port and ends the chil
   const outcome = await withSupervisor({}, async ({ proc, port, statuses }) => {
     await until(() => runningCount(statuses) >= 1);
     const childPid = lastRunningPid(statuses);
-    (proc.stdin as { write(s: string): number; flush(): unknown }).write('{"kind":"shutdown"}\n');
+    (proc.stdin as { write(s: string): number; flush(): unknown }).write(
+      '{"kind":"shutdown"}\n',
+    );
     (proc.stdin as { flush(): unknown }).flush();
     const code = await proc.exited;
-    const open = await fetch(`http://127.0.0.1:${port}/`, { redirect: 'manual' }).then(() => true, () => false);
-    return { code, open, childAlive: alive(childPid), last: statuses().at(-1)!.state };
+    const open = await fetch(`http://127.0.0.1:${port}/`, {
+      redirect: 'manual',
+    }).then(
+      () => true,
+      () => false,
+    );
+    return {
+      code,
+      open,
+      childAlive: alive(childPid),
+      last: statuses().at(-1)!.state,
+    };
   });
-  expect(outcome).toEqual({ code: 0, open: false, childAlive: false, last: 'stopped' });
+  expect(outcome).toEqual({
+    code: 0,
+    open: false,
+    childAlive: false,
+    last: 'stopped',
+  });
 });
 
 test('stdin EOF exits 0, reports stopped, closes the port and ends the child', async () => {
@@ -813,66 +927,126 @@ test('stdin EOF exits 0, reports stopped, closes the port and ends the child', a
     const childPid = lastRunningPid(statuses);
     await (proc.stdin as { end(): unknown }).end();
     const code = await proc.exited;
-    const open = await fetch(`http://127.0.0.1:${port}/`, { redirect: 'manual' }).then(() => true, () => false);
-    return { code, open, childAlive: alive(childPid), last: statuses().at(-1)!.state };
+    const open = await fetch(`http://127.0.0.1:${port}/`, {
+      redirect: 'manual',
+    }).then(
+      () => true,
+      () => false,
+    );
+    return {
+      code,
+      open,
+      childAlive: alive(childPid),
+      last: statuses().at(-1)!.state,
+    };
   });
-  expect(outcome).toEqual({ code: 0, open: false, childAlive: false, last: 'stopped' });
+  expect(outcome).toEqual({
+    code: 0,
+    open: false,
+    childAlive: false,
+    last: 'stopped',
+  });
 });
 
 test('an invalid stdin line is dropped and the supervisor keeps running', async () => {
-  const outcome = await withSupervisor({}, async ({ proc, statuses, stderr }) => {
-    await until(() => runningCount(statuses) >= 1);
-    (proc.stdin as { write(s: string): number }).write('not json\n');
-    (proc.stdin as { flush(): unknown }).flush();
-    await until(() => stderr().includes('invalid line dropped'));
-    return { exited: proc.exitCode, stderr: stderr(), states: statuses().map((s) => s.state) };
-  });
+  const outcome = await withSupervisor(
+    {},
+    async ({ proc, statuses, stderr }) => {
+      await until(() => runningCount(statuses) >= 1);
+      (proc.stdin as { write(s: string): number }).write('not json\n');
+      (proc.stdin as { flush(): unknown }).flush();
+      await until(() => stderr().includes('invalid line dropped'));
+      return {
+        exited: proc.exitCode,
+        stderr: stderr(),
+        states: statuses().map((s) => s.state),
+      };
+    },
+  );
   expect(outcome.exited).toBeNull();
   expect(outcome.stderr).toContain('stdin: invalid line dropped');
   expect(outcome.states).toEqual(['starting', 'running']);
 });
 
 test('a SIGKILLed child leads to restarting, then running with a new pid, and health answers again', async () => {
-  const outcome = await withSupervisor({}, async ({ dir, httpsPort, statuses }) => {
-    await until(() => runningCount(statuses) >= 1);
-    const first = lastRunningPid(statuses);
-    process.kill(first, 'SIGKILL');
-    const again = await until(() => runningCount(statuses) >= 2);
-    await trust(dir, httpsPort);
-    const res = await tfetch(`https://127.0.0.1:${httpsPort}/api/health`);
-    return { again, first, second: lastRunningPid(statuses), states: statuses().map((s) => s.state), status: res.status };
-  });
+  const outcome = await withSupervisor(
+    {},
+    async ({ dir, httpsPort, statuses }) => {
+      await until(() => runningCount(statuses) >= 1);
+      const first = lastRunningPid(statuses);
+      process.kill(first, 'SIGKILL');
+      const again = await until(() => runningCount(statuses) >= 2);
+      await trust(dir, httpsPort);
+      const res = await tfetch(`https://127.0.0.1:${httpsPort}/api/health`);
+      return {
+        again,
+        first,
+        second: lastRunningPid(statuses),
+        states: statuses().map((s) => s.state),
+        status: res.status,
+      };
+    },
+  );
   expect(outcome.again).toBe(true);
-  expect(outcome.states).toEqual(['starting', 'running', 'restarting', 'running']);
+  expect(outcome.states).toEqual([
+    'starting',
+    'running',
+    'restarting',
+    'running',
+  ]);
   expect(outcome.second).not.toBe(outcome.first);
   expect(outcome.status).toBe(200);
 });
 
 test('more child failures than maxRestarts end in failed and exit 75', async () => {
-  const outcome = await withSupervisor({ maxRestarts: 2 }, async ({ proc, statuses }) => {
-    for (let kill = 1; kill <= 3; kill += 1) {
-      await until(() => runningCount(statuses) >= kill);
-      process.kill(lastRunningPid(statuses), 'SIGKILL');
-    }
-    const code = await proc.exited;
-    const pids = [...new Set(statuses().flatMap((s) => (s.childPid === undefined ? [] : [s.childPid])))];
-    return { code, states: statuses().map((s) => s.state), anyAlive: pids.some(alive) };
-  });
+  const outcome = await withSupervisor(
+    { maxRestarts: 2 },
+    async ({ proc, statuses }) => {
+      for (let kill = 1; kill <= 3; kill += 1) {
+        await until(() => runningCount(statuses) >= kill);
+        process.kill(lastRunningPid(statuses), 'SIGKILL');
+      }
+      const code = await proc.exited;
+      const pids = [
+        ...new Set(
+          statuses().flatMap((s) =>
+            s.childPid === undefined ? [] : [s.childPid],
+          ),
+        ),
+      ];
+      return {
+        code,
+        states: statuses().map((s) => s.state),
+        anyAlive: pids.some(alive),
+      };
+    },
+  );
   expect(outcome.code).toBe(75);
-  expect(outcome.states).toEqual(['starting', 'running', 'restarting', 'running', 'restarting', 'running', 'failed']);
+  expect(outcome.states).toEqual([
+    'starting',
+    'running',
+    'restarting',
+    'running',
+    'restarting',
+    'running',
+    'failed',
+  ]);
   expect(outcome.anyAlive).toBe(false);
 });
 
 test('a stable run resets the restart counter', async () => {
-  const outcome = await withSupervisor({ maxRestarts: 1, stableResetMs: 300 }, async ({ proc, statuses }) => {
-    for (let kill = 1; kill <= 3; kill += 1) {
-      await until(() => runningCount(statuses) >= kill);
-      await Bun.sleep(600);
-      process.kill(lastRunningPid(statuses), 'SIGKILL');
-    }
-    await until(() => runningCount(statuses) >= 4);
-    return { exited: proc.exitCode, states: statuses().map((s) => s.state) };
-  });
+  const outcome = await withSupervisor(
+    { maxRestarts: 1, stableResetMs: 300 },
+    async ({ proc, statuses }) => {
+      for (let kill = 1; kill <= 3; kill += 1) {
+        await until(() => runningCount(statuses) >= kill);
+        await Bun.sleep(600);
+        process.kill(lastRunningPid(statuses), 'SIGKILL');
+      }
+      await until(() => runningCount(statuses) >= 4);
+      return { exited: proc.exitCode, states: statuses().map((s) => s.state) };
+    },
+  );
   expect(outcome.exited).toBeNull();
   expect(outcome.states).not.toContain('failed');
   expect(outcome.states.filter((s) => s === 'running')).toHaveLength(4);
@@ -880,19 +1054,37 @@ test('a stable run resets the restart counter', async () => {
 
 test('a child that never reports ready is killed at readyTimeoutMs and ends in failed', async () => {
   const outcome = await withSupervisor(
-    { readyTimeoutMs: 5, maxRestarts: 1 },
+    { readyTimeoutMs: 1, maxRestarts: 1 },
+    async ({ proc, statuses, stderr }) => {
+      const code = await proc.exited;
+      return { code, states: statuses().map((s) => s.state), stderr: stderr() };
+    },
+  );
+  expect(outcome.code).toBe(75);
+  expect(outcome.states).toEqual(['starting', 'restarting', 'failed']);
+  expect(outcome.stderr).toContain('ready timeout after 1 ms');
+});
+
+test('a child that exits before ready is restarted and the supervisor ends in failed', async () => {
+  const outcome = await withSupervisor(
+    { maxRestarts: 1 },
     async ({ proc, statuses, stderr }) => {
       const code = await proc.exited;
       return { code, states: statuses().map((s) => s.state), stderr: stderr() };
     },
     async ({ httpsPort }) => {
-      const blocker = Bun.listen({ hostname: '127.0.0.1', port: httpsPort, socket: { data() {} } });
+      const blocker = Bun.listen({
+        hostname: '127.0.0.1',
+        port: httpsPort,
+        socket: { data() {} },
+      });
       return () => blocker.stop(true);
     },
   );
   expect(outcome.code).toBe(75);
   expect(outcome.states).toEqual(['starting', 'restarting', 'failed']);
-  expect(outcome.stderr).toContain('ready timeout after 5 ms');
+  expect(outcome.stderr).toContain('before ready');
+  expect(outcome.stderr).not.toContain('ready timeout');
 });
 
 test('killing the supervisor with SIGKILL makes the child exit', async () => {
@@ -923,11 +1115,14 @@ test('a config without the supervisor block exits 78 naming the block', async ()
 test('an unknown argument exits 2 with a usage line', async () => {
   const dir = await makeBase(null);
   try {
-    const child = Bun.spawn(['/usr/bin/env', '-i', join(dir, 'api-gateway'), '--bogus'], {
-      cwd: dir,
-      stdout: 'pipe',
-      stderr: 'pipe',
-    });
+    const child = Bun.spawn(
+      ['/usr/bin/env', '-i', join(dir, 'api-gateway'), '--bogus'],
+      {
+        cwd: dir,
+        stdout: 'pipe',
+        stderr: 'pipe',
+      },
+    );
     const code = await child.exited;
     expect(code).toBe(2);
     expect(await new Response(child.stderr).text()).toStartWith('usage: ');

@@ -12,7 +12,7 @@ This template ships no pipeline: there is no `.github/` directory on purpose. Ea
 | Typecheck | `pnpm run test:types` (`nx run-many -t test:types`) | Bun; Rust toolchain for `desktop:test:types` (`cargo check`) | exit 0 on 2026-11-30 (7 projects) |
 | Static | `pnpm run test:static` (`nx run-many -t test:static`) | nothing extra | oxlint, defined on `api-gateway` only; exit 0 on 2026-11-30 |
 | Format | not a gate | none | `api-gateway:format` runs `prettier --write` and rewrites files; the current sources are not Prettier-formatted (running it changed 25 files), so no check gate exists: not built |
-| E2E, SQLite and desktop | `pnpm run test:e2e` | Bun; builds the binary first; desktop also needs Rust and a window server | SQLite: 48 tests, exit 0 on 2026-11-30; the compiled binary is platform specific. Desktop: exit 0 on 2026-11-30 (7 tests, real window); a headless runner without a window server: not verified |
+| E2E, SQLite and desktop | `pnpm run test:e2e` | Bun; builds the binary first; desktop also needs Rust and a window server | SQLite: 49 tests, exit 0 on 2026-11-30; the compiled binary is platform specific. Desktop: exit 0 on 2026-11-30 (7 tests, real window); a headless runner without a window server: not verified |
 | E2E, PostgreSQL | `pnpm run test:e2e:pg` | Docker and the `pgvector/pgvector:pg17` image | 9 tests; fails loudly without Docker; `LAN_E2E_SKIP_PG=1` is the only skip |
 | Cleanup | `pnpm run cleanup` | `pnpm dlx rimraf@6.1.4` | removes build output; exit 0 on 2026-11-30 |
 | Security audit | `pnpm run securityCheck` | network access to the npm registry | `pnpm audit --audit-level high`; exit 0 on 2026-11-30 ("No known vulnerabilities found"); not wired into any pipeline |
