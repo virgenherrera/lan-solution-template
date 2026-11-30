@@ -24,6 +24,11 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:"
+  },
+  "scripts": {
+    "test:static": "oxlint --type-aware src/"
   }
 }

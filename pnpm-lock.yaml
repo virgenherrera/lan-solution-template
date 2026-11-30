@@ -448,6 +448,12 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.4
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.95.0(oxlint-tsgolint@7.0.2009)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2009
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -457,6 +463,12 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.4
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.95.0(oxlint-tsgolint@7.0.2009)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2009
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
