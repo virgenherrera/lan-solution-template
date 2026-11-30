@@ -11,9 +11,11 @@ Reproduce: `pnpm nx show projects`
 ```
 api-gateway-e2e
 api-gateway
-web
-desktop
 desktop-e2e
+desktop
+config
+tls
+web
 ```
 
 | Project | Path | Role |
@@ -23,6 +25,10 @@ desktop-e2e
 | `api-gateway-e2e` | `tests/api-gateway` | Black-box tests against the compiled binary. |
 | `desktop` | `apps/desktop` | Tauri 2 host (Rust) for the sidecar; `src-tauri/`. |
 | `desktop-e2e` | `tests/desktop` | Black-box tests of the host binary and its sidecar. |
+| `config` | `libs/config` | Config contract: zod schema, `AppConfig` type, `loadConfig`, base dir. Workspace package, no build step. |
+| `tls` | `libs/tls` | Certificate code: DER, X.509, CA and leaf issuance, HTTP redirect. Workspace package, no build step. |
+
+Layout rule: `apps/` holds runnable products, `tests/<suite>` holds black-box E2E suites, `libs/` holds reusable commons used by apps or tools (each is a workspace package whose `exports` point at its TypeScript source, so nothing needs a build step), and `tools/` holds build tools. `tools/` does not exist yet: it is created when the first build tool arrives.
 
 ## Nx targets
 
@@ -43,6 +49,8 @@ Reproduce, per project: `pnpm nx show project <name> --json | jq -c '.targets | 
 | `desktop` | `compile` | `bash scripts/desktop.sh sidecar && bash scripts/desktop.sh build` | `api-gateway:compile` | no |
 | `desktop-e2e` | `e2e` | `bun test ./src/` | `desktop:compile` | no |
 | `desktop-e2e` | `typecheck` | `tsc --noEmit -p tsconfig.json` | none | no |
+| `config` | `typecheck` | `tsc --noEmit -p tsconfig.json` | none | no |
+| `tls` | `typecheck` | `tsc --noEmit -p tsconfig.json` | none | no |
 
 Excerpt (`api-gateway-e2e`):
 
@@ -94,7 +102,7 @@ Reproduce: `pnpm nx run api-gateway-e2e:e2e --skip-nx-cache`, excerpt:
 
 ## Configuration contract
 
-Source: `apps/api-gateway/src/config/{app-config,load-config,base-dir}.ts`, `apps/api-gateway/config.example.json`.
+Source: `libs/config/src/{app-config,load-config,base-dir}.ts`, `apps/api-gateway/config.example.json`.
 
 | Rule | Evidence |
 |---|---|
@@ -117,7 +125,7 @@ Example file (`apps/api-gateway/config.example.json`): `{"net":{"bind":"127.0.0.
 
 ## TLS and HTTPS gateway
 
-Source: `apps/api-gateway/src/tls/*`, `apps/api-gateway/src/main.ts`. `node:crypto` only (no openssl binary, no new dependency).
+Source: `libs/tls/src/*`, `apps/api-gateway/src/main.ts`. `node:crypto` only (no openssl binary, no new dependency).
 
 - Files in `<base>/certs/` (dir 0700): `ca.crt`, `ca.key`, `leaf.crt`, `leaf.key`. Private keys 0600, certificates 0644. Test: `--generate-certs` writes the files with private keys 0600 and the directory 0700.
 - CA: EC P-256, SHA-256, 10 years, created only when both CA files are absent, never replaced (one file alone is an error, exit 70 with a `tls: ` line). Test: a second `--generate-certs` leaves the CA certificate byte-identical.
@@ -175,7 +183,7 @@ Known limits: the CSP hard-codes `https://127.0.0.1:3443`; only macOS arm64 was 
 
 ## Base dir rule
 
-Source: `apps/api-gateway/src/config/base-dir.ts`.
+Source: `libs/config/src/base-dir.ts`.
 
 | Mode | Base |
 |---|---|

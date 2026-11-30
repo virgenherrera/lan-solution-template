@@ -305,6 +305,12 @@ importers:
 
   apps/api-gateway:
     dependencies:
+      '@lan-solution-template/config':
+        specifier: workspace:*
+        version: link:../../libs/config
+      '@lan-solution-template/tls':
+        specifier: workspace:*
+        version: link:../../libs/tls
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
@@ -405,6 +411,34 @@ importers:
       prettier:
         specifier: 'catalog:'
         version: 3.6.2
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+
+  libs/config:
+    dependencies:
+      '@lan-solution-template/tls':
+        specifier: workspace:*
+        version: link:../tls
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@types/bun':
+        specifier: 'catalog:'
+        version: 1.4.5
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.4
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+
+  libs/tls:
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.4
       typescript:
         specifier: 'catalog:'
         version: 6.0.3

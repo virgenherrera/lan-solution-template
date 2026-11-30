@@ -1,6 +1,6 @@
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import type { ConfigData } from '../config/app-config.js';
+import type { ConfigData } from '@lan-solution-template/config';
 import { ensureDataDirs } from './data-dirs.js';
 import type { DbAdapter } from './db-adapter.js';
 import { MIGRATIONS } from './migrations/manifest.js';

@@ -1,12 +1,12 @@
 import type { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { AppConfig } from './config/app-config.js';
-import { baseDir } from './config/base-dir.js';
-import { loadConfig } from './config/load-config.js';
+import { AppConfig } from '@lan-solution-template/config';
+import { baseDir } from '@lan-solution-template/config';
+import { loadConfig } from '@lan-solution-template/config';
 import { openDatabase } from './db/open-database.js';
 import { RootModule } from './root.module.js';
-import { type CertMaterial, ensureCerts } from './tls/certs.js';
-import { createRedirectServer } from './tls/http-redirect.js';
+import { type CertMaterial, ensureCerts } from '@lan-solution-template/tls';
+import { createRedirectServer } from '@lan-solution-template/tls';
 import { runSupervisor } from './supervisor/supervisor.js';
 
 function certsOrExit(extraNames: readonly string[]): CertMaterial {

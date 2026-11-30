@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from 'node:child_process';
-import { isCompiled } from '../config/base-dir.js';
-import type { ConfigData } from '../config/app-config.js';
+import { isCompiled } from '@lan-solution-template/config';
+import type { ConfigData } from '@lan-solution-template/config';
 import { RestartBudget, backoffMs } from './restart-policy.js';
 
 export const EXIT_FAILED = 75;

@@ -1,7 +1,7 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 import { RouterModule } from '@nestjs/core';
 import { AppModule } from './app.module.js';
-import type { AppConfig } from './config/app-config.js';
+import type { AppConfig } from '@lan-solution-template/config';
 import { ConfigModule } from './config/config.module.js';
 import type { DbAdapter } from './db/db-adapter.js';
 import { DbModule } from './db/db.module.js';

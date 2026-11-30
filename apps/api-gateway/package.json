@@ -53,6 +53,8 @@
     }
   },
   "dependencies": {
+    "@lan-solution-template/config": "workspace:*",
+    "@lan-solution-template/tls": "workspace:*",
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
     "@nestjs/platform-express": "catalog:",

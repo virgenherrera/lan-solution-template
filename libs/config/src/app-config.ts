@@ -1,6 +1,6 @@
 import { isIP } from 'node:net';
 import { z } from 'zod';
-import { HOST_NAME_PATTERN } from '../tls/names.js';
+import { HOST_NAME_PATTERN } from '@lan-solution-template/tls';
 
 const plainFileName = z
   .string()

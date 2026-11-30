@@ -1,5 +1,5 @@
 import { type DynamicModule, Module } from '@nestjs/common';
-import { AppConfig } from './app-config.js';
+import { AppConfig } from '@lan-solution-template/config';
 
 @Module({})
 export class ConfigModule {
