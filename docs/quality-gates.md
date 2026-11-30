@@ -78,7 +78,7 @@ Reproduce the graph: `pnpm nx show project api-gateway-e2e --json | jq -c '.targ
 | Pre-push | `.husky/pre-push` | `pnpm run test:static && pnpm run test:types` | whole workspace | both exit 0 on 2026-11-30 |
 | Manual | none | `test:doctor`, `test:e2e`, `test:e2e:pg`, `securityCheck` | whole workspace, needs Rust, a window server, Docker | see the results table |
 
-The hooks are installed by `husky` through `prepare`. Hook scripts are executable (`chmod +x`). `core.hooksPath` points to `.husky/_`. Both hooks were not run through a real commit or push: not verified.
+The hooks are installed by `husky` through `prepare`. Hook scripts are executable (`chmod +x`). `core.hooksPath` points to `.husky/_`. The pre-commit hook ran in a real commit on 2026-11-30 (oxlint and prettier on the staged files passed; prettier rewrote one staged test file in full, so a first commit of an unformatted file carries formatting noise). The pre-push hook was not run through a real push: not verified.
 
 Pre-push does not run `test:e2e`: the E2E suites need a compiled binary and, for the desktop suite, Rust and a window server.
 
@@ -97,7 +97,7 @@ Commands run from the repository root, one at a time.
 | `pnpm nx run api-gateway:test:static` | 0 | colon-named target resolves |
 | `pnpm exec lint-staged` | 0 | no staged files; config parsed |
 
-Not run in this pass: `pnpm run test` and `pnpm run test:doctor` as single commands (their steps ran one by one, see above); `pnpm run test:e2e:pg` (last measured 2026-11-28, 9 pass, see [e2e-strategy.md](testing/e2e-strategy.md); not verified on this tree); `pnpm run build` as a root command (its targets ran as dependencies of `test:e2e`); `pnpm run bumpDependencies` and `pnpm run updatePnpm` (not verified, they change or may change the tree).
+Not run in this pass: `pnpm run test:doctor` (same steps as `pnpm run test`, which ran as one command on 2026-11-30: exit 0); `pnpm run test:e2e:pg` (last measured 2026-11-28, 9 pass, see [e2e-strategy.md](testing/e2e-strategy.md); not verified on this tree); `pnpm run build` as a root command (its targets ran as dependencies of `test:e2e`); `pnpm run bumpDependencies` and `pnpm run updatePnpm` (not verified, they change or may change the tree).
 
 ## Desktop requirements
 
