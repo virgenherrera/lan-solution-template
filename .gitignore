@@ -37,3 +37,6 @@ dist/
 
 # Angular CLI build cache.
 .angular/
+
+# Local task brief (compass only); docs/ is the source of truth.
+/KT-POC-Nest-Bun-Nx-Community.md

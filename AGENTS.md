@@ -5,7 +5,7 @@ Greenfield rebuild of a LAN solution template. Previous tree: git tag `archive/p
 ## Read first
 
 1. `FINDINGS.md`: the only knowledge carried over, each item tagged verified, documented, not verified or contradicted.
-2. `KT-POC-Nest-Bun-Nx-Community.md`: task brief for the Bun compile POC. A brief, not a decision.
+2. `KT-POC-Nest-Bun-Nx-Community.md` (local, git-ignored): task brief for the Bun compile POC, a compass only. `docs/` is the single source of truth.
 3. `odd/tasks/bun-nx-greenfield.md` (local, git-ignored): plan, specs S1-S11 and the user's verbatim requests.
 
 ## Direction (decided by the human, 2026-11-27)
