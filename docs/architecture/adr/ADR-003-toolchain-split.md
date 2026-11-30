@@ -14,7 +14,7 @@
 ## Why
 
 - **The two choices do not interfere.** Bun reads the `node_modules` tree that pnpm leaves; it does not care which tool installed it. Observed on 2026-11-30 (Bun 1.4.5, pnpm 12.23.0, Node 26.13.0, macOS arm64), with every dependency installed by pnpm:
-  - `pnpm run test` exited 0: `test:static`, `test:types` and `test:e2e` (49 SQLite gateway tests, 7 desktop tests).
+  - `pnpm run test` exited 0: `test:static`, `test:types` and `test:e2e` (49 SQLite gateway tests, 7 desktop tests, at that date; the counts after the review fixes are in [e2e-strategy.md](../../testing/e2e-strategy.md)).
   - `pnpm run test:e2e:pg` passed 9 of 9, twice, against `pgvector/pgvector:pg17`.
   - The workspace libraries are linked with `workspace:*` (`apps/api-gateway/package.json`, `libs/config/package.json`) and resolve both under `bun --watch` and inside the compiled binary.
 - **The compiled binary does not depend on the package manager.** `bun build --compile` embeds the dependencies, so the shipped artifact carries no `node_modules` and the choice of installer does not exist at run time.

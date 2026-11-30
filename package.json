@@ -18,7 +18,8 @@
     "prepare": "husky",
     "lintStaged": "lint-staged",
     "oxlintStaged": "oxlint --type-aware",
-    "prettierFix": "prettier --write"
+    "prettierFix": "prettier --write",
+    "test:types:quick": "nx run-many -t test:types --exclude=desktop"
   },
   "devDependencies": {
     "@nx/js": "catalog:",

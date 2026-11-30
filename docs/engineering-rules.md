@@ -19,7 +19,7 @@ Source: `pnpm-workspace.yaml`.
 - `minimumReleaseAge: 1440`: a version must be at least one day old before it installs.
 - `strictDepBuilds: true` with an explicit `allowBuilds` list: install scripts run only for packages listed there.
 - Brotli is banned. Use gzip when compression is needed.
-- `pnpm run securityCheck` runs `pnpm audit --audit-level high` (exit 0 on 2026-11-30). Not built: a pipeline that runs it, and an automated check for the other rules in this section.
+- `pnpm run securityCheck` runs `pnpm audit --audit-level high` (exit 0 on 2026-11-30). It covers npm packages only. Not verified: Rust crates are not audited. `apps/desktop/src-tauri/Cargo.lock` lists 496 packages (`grep -c '^name = '`), and no `cargo audit` or equivalent is in the toolchain or any script. Not built: a pipeline that runs `securityCheck`, and an automated check for the other rules in this section.
 
 ## TypeScript
 
@@ -43,7 +43,7 @@ Source: `nx.json`, [overview.md](architecture/overview.md) (Nx targets).
 Source: [e2e-strategy.md](testing/e2e-strategy.md).
 
 - Only app-level black-box E2E through the assembled app. No unit or integration suites. There is no `test:unit` script.
-- Test gates and the echo script names (`test:static`, `test:types`, `test:e2e`) are in [quality-gates.md](quality-gates.md). Pre-commit runs lint-staged; pre-push runs `test:static` and `test:types`.
+- Test gates and the echo script names (`test:static`, `test:types`, `test:e2e`) are in [quality-gates.md](quality-gates.md). Pre-commit runs lint-staged; pre-push runs `test:static` and `nx run-many -t test:types --exclude=desktop` (no Rust compile on push; `pnpm run test:types` still covers desktop).
 - Mock only system edges and assert with spies. The database stays real: a SQLite file in a temporary base, PostgreSQL in a container.
 - One Arrange, Act, Assert flow per test. A test asserts every observable effect of the rule it covers and checks it through the public interface.
 

@@ -9,20 +9,22 @@ This template ships no pipeline: there is no `.github/` directory on purpose. Ea
 | Gate | Command | Needs | Notes |
 |---|---|---|---|
 | Install | `pnpm install --frozen-lockfile` | pnpm 12.23.0 (`packageManager` in `package.json`), Node | `strictDepBuilds` fails the install on an unlisted build script |
-| Typecheck | `pnpm run test:types` (`nx run-many -t test:types`) | Bun; Rust toolchain for `desktop:test:types` (`cargo check`) | exit 0 on 2026-11-30 (7 projects) |
-| Static | `pnpm run test:static` (`nx run-many -t test:static`) | nothing extra | oxlint, defined on `api-gateway` only; exit 0 on 2026-11-30 |
+| Typecheck | `pnpm run test:types` (`nx run-many -t test:types`) | Bun; Rust toolchain for `desktop:test:types` (`cargo check`) | exit 0 on 2026-11-30 after the review fixes (7 projects) |
+| Typecheck, no desktop | `pnpm nx run-many -t test:types --exclude=desktop` | Bun, no Rust, no gateway build | exit 0 on 2026-11-30 (6 projects); this is the pre-push command, see below |
+| Static | `pnpm run test:static` (`nx run-many -t test:static`) | nothing extra | oxlint on `api-gateway`, `config` and `tls`; exit 0 on 2026-11-30 after the review fixes (3 projects) |
 | Format | not a gate | none | `api-gateway:format` runs `prettier --write` and rewrites files; the current sources are not Prettier-formatted (running it changed 25 files), so no check gate exists: not built |
-| E2E, SQLite and desktop | `pnpm run test:e2e` | Bun; builds the binary first; desktop also needs Rust and a window server | SQLite: 49 tests, exit 0 on 2026-11-30; the compiled binary is platform specific. Desktop: exit 0 on 2026-11-30 (7 tests, real window); a headless runner without a window server: not verified |
-| E2E, PostgreSQL | `pnpm run test:e2e:pg` | Docker and the `pgvector/pgvector:pg17` image | 9 tests; fails loudly without Docker; `LAN_E2E_SKIP_PG=1` is the only skip |
+| E2E, SQLite and desktop | `pnpm run test:e2e` | Bun; builds the binary first; desktop also needs Rust and a window server | SQLite: 78 tests, exit 0 on 2026-11-30 after the review fixes (measured with `pnpm nx run api-gateway-e2e:test:e2e --skip-nx-cache`); the compiled binary is platform specific. Desktop: 10 tests, exit 0 on 2026-11-30 after the review fixes (`pnpm nx run desktop-e2e:test:e2e --skip-nx-cache`, real window). The root `pnpm run test:e2e` was not re-run after the fixes. A headless runner without a window server: not verified |
+| E2E, PostgreSQL | `pnpm run test:e2e:pg` | Docker and the `pgvector/pgvector:pg17` image | 9 tests; fails loudly without Docker; `LAN_E2E_SKIP_PG=1` is the only skip. Run 2026-11-30 after the review fixes (commits adc9557, 249bde7, f453608): exit 0, 9 pass, 0 fail, 72 expect() calls (Docker 29.9.3, image pulled again after a Docker Desktop factory reset) |
 | Cleanup | `pnpm run cleanup` | `pnpm dlx rimraf@6.1.4` | removes build output; exit 0 on 2026-11-30 |
-| Security audit | `pnpm run securityCheck` | network access to the npm registry | `pnpm audit --audit-level high`; exit 0 on 2026-11-30 ("No known vulnerabilities found"); not wired into any pipeline |
+| Security audit | `pnpm run securityCheck` | network access to the npm registry | `pnpm audit --audit-level high`; exit 0 on 2026-11-30 ("No known vulnerabilities found"); not wired into any pipeline. It covers npm only: not verified: Rust crates are not audited (`apps/desktop/src-tauri/Cargo.lock`, 496 packages) |
 
 ## Decisions left to the implementer
 
 - Runner OS. Everything measured is macOS arm64. A Linux or Windows runner is a new finding to verify, not a given ([roadmap](roadmap.md)).
-- Which gates block a merge. The cheap gates (install, `test:types`, `test:static`) need no Docker or window server. Script taxonomy and hook split: [quality-gates.md](quality-gates.md).
+- Which gates block a merge. The cheap gates (install, `test:static`, `test:types`) need no Docker or window server; `test:types` needs Rust for the desktop project, and the no-desktop form above needs neither Rust nor the gateway build. Script taxonomy and hook split: [quality-gates.md](quality-gates.md).
 - Caching. Nx runs with the local cache only; the template uses no Nx Cloud ([engineering rules](engineering-rules.md)). The E2E commands above pass `--skip-nx-cache` because a cache hit would skip the run.
-- Supply chain. Pin third-party actions or plugins by commit SHA, give the pipeline read-only repository permissions, and keep credentials out of pull request runs.
+- Supply chain. Pin third-party actions or plugins by commit SHA, give the pipeline read-only repository permissions, and keep credentials out of pull request runs. Rust crates are not audited: not verified (no `cargo audit` in the toolchain); `securityCheck` covers npm packages only.
+- Pre-push hook. The hook runs the Typecheck no-desktop row above, not `test:types` for every project. A pipeline should run the full `pnpm run test:types` (it covers desktop) or `pnpm run test:doctor`.
 - Releases, installers and signing. Out of scope here ([product-scope.md](product-scope.md)).
 
 ## Example, not active

@@ -8,7 +8,7 @@ The echo script system: one script name for each kind of check, the same name at
 
 - An atomic script name is used unchanged in every place that runs it. The root `package.json` script `test:static` runs `nx run-many -t test:static`; each project that has the check defines a target named `test:static`.
 - The root never runs a tool directly for a project check. It forwards. Projects own the command.
-- Hooks and lint-staged call root script names (`pnpm run <name>`), never bare binaries.
+- Hooks and lint-staged call root script names (`pnpm run <name>`), never bare binaries. The pre-push hook calls `test:static` and `test:types:quick` (`nx run-many -t test:types --exclude=desktop`), so it needs no Rust and no gateway build (review finding B08).
 - A project without a given name simply does not take part. Nx skips it.
 
 Reproduce the target names of every project: `pnpm nx show projects`, then `pnpm nx show project <name> --json | jq -c '.targets | keys'`.
@@ -22,7 +22,8 @@ Root scripts (`package.json`):
 | `build` | forwarder | `nx run-many -t build` | manual |
 | `cleanup` | forwarder + root artifacts | `nx run-many -t cleanup`, then `pnpm dlx rimraf@6.1.4 dist artifacts` | `test`, `test:doctor` |
 | `test:static` | forwarder | `nx run-many -t test:static` | `test`, `test:doctor`, pre-push |
-| `test:types` | forwarder | `nx run-many -t test:types` | `test`, `test:doctor`, pre-push |
+| `test:types:quick` | forwarder | `nx run-many -t test:types --exclude=desktop` | pre-push |
+| `test:types` | forwarder | `nx run-many -t test:types` | `test`, `test:doctor`; pre-push runs `test:types:quick`, the same Nx call with `--exclude=desktop` (see tier split) |
 | `test:e2e` | forwarder | `nx run-many -t test:e2e --skip-nx-cache` (SQLite gateway suite and desktop suite) | `test`, `test:doctor` |
 | `test:e2e:pg` | single target | `nx run api-gateway-e2e:e2e-pg --skip-nx-cache` (Docker suite) | manual, not in `test` |
 | `test:doctor` | composite | `cleanup`, `test:static`, `test:types`, `test:e2e` in that order | manual |
@@ -46,23 +47,23 @@ Seven Nx projects. Derived from each project's `package.json` (`nx` block and sc
 | `api-gateway` | `bash compile.sh` (depends on `web:build`) | `pnpm dlx rimraf@6.1.4 ../../dist/api-gateway` | `oxlint --type-aware src/` | `tsc --noEmit -p tsconfig.json` | |
 | `web` | `ng build` | `pnpm dlx rimraf@6.1.4 dist` | | `ngc --noEmit -p tsconfig.app.json` | |
 | `desktop` | `scripts/desktop.sh sidecar` + `build` (cargo build; depends on `api-gateway:build`) | `pnpm dlx rimraf@6.1.4 src-tauri/binaries "${TMPDIR:-/tmp}/lan-desktop-target"` | | `scripts/desktop.sh sidecar` + `check` (cargo check; depends on `api-gateway:build`) | |
-| `config` (libs) | | | | `tsc --noEmit -p tsconfig.json` | |
-| `tls` (libs) | | | | `tsc --noEmit -p tsconfig.json` | |
-| `api-gateway-e2e` (tests) | | | | `tsc --noEmit -p tsconfig.json` | `bun test ./src/` (depends on `api-gateway:build`) |
+| `config` (libs) | | | `oxlint --type-aware src/` | `tsc --noEmit -p tsconfig.json` | |
+| `tls` (libs) | | | `oxlint --type-aware src/` | `tsc --noEmit -p tsconfig.json` | |
+| `api-gateway-e2e` (tests) | | | | `tsc --noEmit -p tsconfig.json` | `bun test --timeout 60000 ./src/` (depends on `api-gateway:build`) |
 | `desktop-e2e` (tests) | | | | `tsc --noEmit -p tsconfig.json` | `bun test ./src/` (depends on `desktop:build`, no cache) |
 
 Also in the same projects, not echo names: `serve` (continuous, no dependencies), `format` (api-gateway, `prettier --write`), `ng` (web), `e2e-pg` (api-gateway-e2e, `bun test ./src-pg/`, depends on `api-gateway:build`).
 
 `api-gateway-e2e` `test:e2e` runs the SQLite suite in `tests/api-gateway/src/`. `e2e-pg` runs the PostgreSQL suite in `tests/api-gateway/src-pg/` and is reached only through `test:e2e:pg`.
 
-Libraries have no `test:static` yet: no `.oxlintrc.json` exists under `libs/`. Not built.
+The libraries `config` and `tls` define `test:static` (`oxlint --type-aware src/`), each with its own `.oxlintrc.json`. `web` and `desktop` have no `test:static`.
 
 ## Pipeline order
 
 `test` and `test:doctor` run this chain, each step stopping the chain on failure:
 
 1. `cleanup`: removes build output (`dist/api-gateway`, `apps/web/dist`, `apps/desktop/src-tauri/binaries`, the desktop Cargo target in `$TMPDIR`, root `dist` and `artifacts`).
-2. `test:static`: oxlint on `api-gateway`.
+2. `test:static`: oxlint on `api-gateway`, `config` and `tls`.
 3. `test:types`: `tsc` and `ngc` per project, `cargo check` for desktop.
 4. `test:e2e`: the Nx `dependsOn` chain builds what the suites need (`web:build`, then `api-gateway:build`, then `desktop:build`), then runs the SQLite suite and the desktop suite.
 
@@ -75,12 +76,16 @@ Reproduce the graph: `pnpm nx show project api-gateway-e2e --json | jq -c '.targ
 | Tier | Hook | Runs | Scope | Measured |
 |---|---|---|---|---|
 | Pre-commit | `.husky/pre-commit` | `pnpm run lintStaged`: `oxlintStaged` on staged `*.ts`, `prettierFix` on staged `*.ts` and `*.json` | staged files only, fast | `pnpm exec lint-staged` with no staged files: exit 0, "could not find any staged files". A staged run was not executed: nothing was staged. |
-| Pre-push | `.husky/pre-push` | `pnpm run test:static && pnpm run test:types` | whole workspace | both exit 0 on 2026-11-30 |
+| Pre-push | `.husky/pre-push` | `pnpm run test:static && pnpm run test:types:quick` | whole workspace except the desktop host | see the results table; the current command is not verified in a real push |
 | Manual | none | `test:doctor`, `test:e2e`, `test:e2e:pg`, `securityCheck` | whole workspace, needs Rust, a window server, Docker | see the results table |
 
-The hooks are installed by `husky` through `prepare`. Hook scripts are executable (`chmod +x`). `core.hooksPath` points to `.husky/_`. The pre-commit hook ran in a real commit on 2026-11-30 (oxlint and prettier on the staged files passed; prettier rewrote one staged test file in full, so a first commit of an unformatted file carries formatting noise). The pre-push hook ran in a real push on 2026-11-30 (test:static and test:types passed).
+The hooks are installed by `husky` through `prepare`. Hook scripts are executable (`chmod +x`). `core.hooksPath` points to `.husky/_`. The pre-commit hook ran in a real commit on 2026-11-30 (oxlint and prettier on the staged files passed; prettier rewrote one staged test file in full, so a first commit of an unformatted file carries formatting noise). The earlier pre-push command (`pnpm run test:static && pnpm run test:types`, which included desktop) ran in a real push on 2026-11-30. The current command was not run in a real push: not verified.
 
 Pre-push does not run `test:e2e`: the E2E suites need a compiled binary and, for the desktop suite, Rust and a window server.
+
+Pre-push excludes the `desktop` project from `test:types` (review finding B08). Its `test:types` is `cargo check`, and it depends on `api-gateway:build`, which runs `web:build` and a 97 MB `bun build --compile`; a push should not pay for that. Coverage of desktop: `pnpm run test:types` and `pnpm run test:doctor` still run `desktop:test:types`. `desktop-e2e` is not excluded: its `test:types` is a plain `tsc` with no Rust. The hook banner in `.husky/pre-push` says the same.
+
+The hook runs in `.husky/pre-push`, whose banner text states this split.
 
 ## Results observed on 2026-11-30
 
@@ -88,16 +93,21 @@ Commands run from the repository root, one at a time.
 
 | Command | Exit | Observed |
 |---|---|---|
-| `pnpm run test:static` | 0 | `nx run api-gateway:"test:static"` successful |
-| `pnpm run test:types` | 0 | 7 projects successful, 2 dependency tasks (`web:build`, `api-gateway:build`) |
-| `pnpm run test:e2e` | 0 | `api-gateway-e2e:test:e2e` and `desktop-e2e:test:e2e` successful |
-| `bun test ./src/` in `tests/api-gateway` | 0 | 49 pass, 0 fail, 132 expect() calls (the same suite `test:e2e` ran) |
+| `pnpm run test:static` | 0 | after the review fixes: `Successfully ran target test:static for 3 projects` (api-gateway, config, tls) |
+| `pnpm run test:types` | 0 | after the review fixes: `Successfully ran target test:types for 7 projects and 2 tasks they depend on` (`web:build`, `api-gateway:build`) |
+| `pnpm nx run-many -t test:types --exclude=desktop` (the pre-push command, run as written) | 0 | `Successfully ran target test:types for 6 projects`; Nx read 5 of 6 tasks from the cache |
+| same command with `--skip-nx-cache` | 0 | `Successfully ran target test:types for 6 projects` (no cache) |
+| `bash .husky/pre-push` (the hook itself, run by hand) | 0 | the banner, then `test:static` (3 projects) and the no-desktop `test:types` (6 projects) succeeded |
+| `pnpm nx run api-gateway-e2e:test:e2e --skip-nx-cache` | 0 | after the review fixes: `78 pass`, `0 fail`, `184 expect() calls`, `Ran 78 tests across 1 file` (99.39 s) |
+| `pnpm nx run desktop-e2e:test:e2e --skip-nx-cache` | 0 | after the review fixes: `10 pass`, `0 fail`, real window (macOS) |
+| `pnpm run test:e2e` | 0 | 2026-11-30, before the review fixes: `api-gateway-e2e:test:e2e` and `desktop-e2e:test:e2e` successful. Not re-run as a root command after the fixes (the two Nx calls above ran the same suites) |
+| `bun test ./src/` in `tests/api-gateway` | 0 | 2026-11-30, before the review fixes: 49 pass, 0 fail, 132 expect() calls. The current suite is 78 tests (see the `nx run` row above) |
 | `pnpm run cleanup` | 0 | removed `dist`, `apps/web/dist`, `apps/desktop/src-tauri/binaries` |
 | `pnpm run securityCheck` | 0 | "No known vulnerabilities found" |
 | `pnpm nx run api-gateway:test:static` | 0 | colon-named target resolves |
 | `pnpm exec lint-staged` | 0 | no staged files; config parsed |
-| `pnpm run test:doctor` | 0 | one run on 2026-11-30, 1m 11s: `cleanup` (desktop, api-gateway, web), `test:static` (tls, config, api-gateway), `test:types` (all tasks successful), `test:e2e` (`api-gateway-e2e` and `desktop-e2e` successful, real window). Nx hides the output of successful tasks, so per-suite counts are not shown by this run; the counts are in [e2e-strategy.md](testing/e2e-strategy.md) |
-| `pnpm run test:e2e:pg` | 0 | 2026-11-30, two runs. First: `9 pass`, `0 fail`, `72 expect() calls`, 18.76 s. Second, after Docker Desktop was quit and restarted: `9 pass`, `0 fail`, `72 expect() calls`, 18.16 s. Between the runs Docker Desktop reported "VM stopped unexpectedly" in an error dialog (text as reported to the agent, not captured in a log; memory free 57% at the time). `docker ps -a --filter label=lan-e2e` empty after each run |
+| `pnpm run test:doctor` | 0 | one run on 2026-11-30, before the review fixes, 1m 11s: `cleanup` (desktop, api-gateway, web), `test:static` (tls, config, api-gateway), `test:types` (all tasks successful), `test:e2e` (`api-gateway-e2e` and `desktop-e2e` successful, real window). Nx hides the output of successful tasks, so per-suite counts are not shown by this run; the counts are in [e2e-strategy.md](testing/e2e-strategy.md) |
+| `pnpm run test:e2e:pg` | 0 | After the review fixes (commits adc9557, 249bde7, f453608), 2026-11-30, after a Docker Desktop factory reset: exit 0, `9 pass`, `0 fail`, `72 expect() calls`, no container left (`docker ps -a --filter label=lan-e2e` empty); the image `pgvector/pgvector:pg17` was pulled again. Earlier the same day, before the fixes, two runs. First: `9 pass`, `0 fail`, `72 expect() calls`, 18.76 s. Second, after Docker Desktop was quit and restarted: `9 pass`, `0 fail`, `72 expect() calls`, 18.16 s. Between the runs Docker Desktop reported "VM stopped unexpectedly" in an error dialog (text as reported to the agent, not captured in a log; memory free 57% at the time). `docker ps -a --filter label=lan-e2e` empty after each run |
 | `pnpm nx run api-gateway:serve` | none (stopped by hand) | 2026-11-30, run with stdin held open: `curl --cacert apps/api-gateway/certs/ca.crt https://127.0.0.1:3443/api/health` gave HTTP 200 `{"status":"ok"}`; the process group was stopped with SIGTERM and ports 3000 and 3443 were free. Run with stdin closed, the supervisor stopped at once (`supervisor: stopping (stdin eof)`, Nx reported success) |
 | `pnpm run bumpDependencies` | 0 | 2026-11-30: lists `pnpm 12.23.0 → 12.25.0 [cooldown] 12.25.1` and `Run ncu --target minor -u`; `git status -s` identical before and after, nothing written |
 
@@ -105,7 +115,7 @@ Not run in this pass: `pnpm run build` as a root command (its targets ran as dep
 
 ## Desktop requirements
 
-`desktop:test:types`, `desktop:build`, and `desktop-e2e:test:e2e` need the Rust toolchain (`cargo`, `rustc`). `desktop-e2e` opens a real window and needs a window server; a headless runner: not verified. The Cargo target dir is `$TMPDIR/lan-desktop-target`, outside the repository.
+`desktop:test:types` (run by `pnpm run test:types`, not by pre-push), `desktop:build`, and `desktop-e2e:test:e2e` need the Rust toolchain (`cargo`, `rustc`). `desktop-e2e` opens a real window and needs a window server; a headless runner: not verified. The Cargo target dir is `$TMPDIR/lan-desktop-target`, outside the repository.
 
 ## Adding a script
 
@@ -119,7 +129,7 @@ Not run in this pass: `pnpm run build` as a root command (its targets ran as dep
 ## Not built
 
 - A Prettier check gate. The sources are not Prettier-formatted; `prettierFix` is a helper only.
-- `test:static` for `libs/*`: needs a `.oxlintrc.json` per library.
+- Rust crate audit: not built. Not verified: Rust crates are not audited. `securityCheck` runs `pnpm audit` on npm packages only, and `apps/desktop/src-tauri/Cargo.lock` lists 496 packages (`grep -c '^name = ' apps/desktop/src-tauri/Cargo.lock`).
 - Per-project `test:doctor`. The full check is root-only.
 - A CI pipeline that calls these scripts. See [ci-guide.md](ci-guide.md).
 - An automated check that the hooks run on a real commit or push.
