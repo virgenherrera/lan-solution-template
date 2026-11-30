@@ -1,0 +1,41 @@
+{
+  "name": "@lan-solution-template/desktop-e2e",
+  "version": "0.0.0",
+  "license": "PostgreSQL",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  },
+  "nx": {
+    "name": "desktop-e2e",
+    "implicitDependencies": [
+      "desktop"
+    ],
+    "targets": {
+      "typecheck": {
+        "executor": "nx:run-commands",
+        "cache": true,
+        "dependsOn": [],
+        "outputs": [],
+        "options": {
+          "command": "tsc --noEmit -p tsconfig.json",
+          "cwd": "{projectRoot}"
+        }
+      },
+      "e2e": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "dependsOn": [
+          "desktop:compile"
+        ],
+        "options": {
+          "command": "bun test ./src/",
+          "cwd": "{projectRoot}"
+        }
+      }
+    }
+  }
+}

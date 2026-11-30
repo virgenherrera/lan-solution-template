@@ -13,6 +13,8 @@ pnpm nx run web:build                # Angular production build (with the PWA se
 pnpm nx run api-gateway:compile      # web:build, then bun build --compile into dist/api-gateway
 pnpm nx run api-gateway-e2e:e2e      # compile, then black-box bun test against the binary (SQLite)
 pnpm nx run api-gateway-e2e:e2e-pg   # compile, then the same binary against a pgvector/pgvector:pg17 container (Docker must run; the suite fails loudly without it)
+pnpm nx run desktop:compile          # Tauri host: copies the gateway into the sidecar slot, then cargo build (needs Rust; target in $TMPDIR/lan-desktop-target)
+pnpm nx run desktop-e2e:e2e          # compile, then black-box bun test of the host and its sidecar (macOS, needs a window server)
 pnpm nx run-many -t typecheck        # typecheck every project
 ```
 

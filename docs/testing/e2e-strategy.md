@@ -139,3 +139,17 @@ From the run above:
 - Trusting the CA in the macOS keychain: the app only prints the command; it was never run.
 - The suite against a binary that was not built on the same machine.
 - The service worker registering in a browser, and not registering under `web:serve`: the suite has no browser, and the compiled binary carries the production build only.
+
+## Desktop host (`desktop-e2e`)
+
+Run with `pnpm nx run desktop-e2e:e2e`. It builds the desktop host (Cargo target outside the repo) and drives the real binary; the host opens a real window, so it needs a window server (macOS). 7 tests pass in the last run:
+
+1. `--check-ca` refuses a symlink that points at a valid CA
+2. `--check-ca` refuses a file larger than 64 KiB
+3. `--check-ca` refuses a file that contains a private key block
+4. `--check-ca` refuses a certificate that is not a CA
+5. `--check-ca` accepts the generated CA and prints the fingerprint `--generate-certs` prints
+6. the sidecar comes up behind HTTPS and dies with the host on SIGTERM
+7. the host refuses to spawn the sidecar when the HTTPS port is busy (exit 70, no listener)
+
+Not verified: needs GUI automation. Tray items, close-to-tray, the navigation filter on a real navigation, new-window denial, splash rendering, the keychain prompt of Trust CA, the autostart toggle, and the CSP effect on the splash.

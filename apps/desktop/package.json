@@ -1,0 +1,38 @@
+{
+  "name": "@lan-solution-template/desktop",
+  "version": "0.0.0",
+  "license": "PostgreSQL",
+  "private": true,
+  "nx": {
+    "name": "desktop",
+    "implicitDependencies": [
+      "api-gateway"
+    ],
+    "targets": {
+      "typecheck": {
+        "executor": "nx:run-commands",
+        "cache": true,
+        "dependsOn": [
+          "api-gateway:compile"
+        ],
+        "outputs": [],
+        "options": {
+          "command": "bash scripts/desktop.sh sidecar && bash scripts/desktop.sh check",
+          "cwd": "{projectRoot}"
+        }
+      },
+      "compile": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "dependsOn": [
+          "api-gateway:compile"
+        ],
+        "outputs": [],
+        "options": {
+          "command": "bash scripts/desktop.sh sidecar && bash scripts/desktop.sh build",
+          "cwd": "{projectRoot}"
+        }
+      }
+    }
+  }
+}

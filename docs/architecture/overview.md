@@ -12,6 +12,8 @@ Reproduce: `pnpm nx show projects`
 api-gateway-e2e
 api-gateway
 web
+desktop
+desktop-e2e
 g2-compile-nest-spike
 @lan-solution-template/spike-g4-pg-crypto
 ```
@@ -21,6 +23,8 @@ g2-compile-nest-spike
 | `api-gateway` | `apps/api-gateway` | Nest application on Bun. Serves `/api/*` and the embedded Angular assets. |
 | `web` | `apps/web` | Angular application. Built into `apps/web/dist/web/browser`. |
 | `api-gateway-e2e` | `apps/api-gateway-e2e` | Black-box tests against the compiled binary. |
+| `desktop` | `apps/desktop` | Tauri 2 host (Rust) for the sidecar; `src-tauri/`. |
+| `desktop-e2e` | `apps/desktop-e2e` | Black-box tests of the host binary and its sidecar. |
 | `g2-compile-nest-spike`, `@lan-solution-template/spike-g4-pg-crypto` | `tools/spikes/*` | Throwaway gate spikes, not product code. |
 
 ## Nx targets
@@ -38,6 +42,10 @@ Reproduce, per project: `pnpm nx show project <name> --json | jq -c '.targets | 
 | `api-gateway-e2e` | `e2e` | `bun test ./src/` | `api-gateway:compile` | no |
 | `api-gateway-e2e` | `e2e-pg` | `bun test ./src-pg/` | `api-gateway:compile` | no |
 | `api-gateway-e2e` | `typecheck` | `tsc --noEmit -p tsconfig.json` | none | no |
+| `desktop` | `typecheck` | `bash scripts/desktop.sh sidecar && bash scripts/desktop.sh check` | `api-gateway:compile` | no |
+| `desktop` | `compile` | `bash scripts/desktop.sh sidecar && bash scripts/desktop.sh build` | `api-gateway:compile` | no |
+| `desktop-e2e` | `e2e` | `bun test ./src/` | `desktop:compile` | no |
+| `desktop-e2e` | `typecheck` | `tsc --noEmit -p tsconfig.json` | none | no |
 
 Excerpt (`api-gateway-e2e`):
 
@@ -47,7 +55,7 @@ Excerpt (`api-gateway-e2e`):
 
 Running the project needs no build: `api-gateway:serve` and `web:serve` have `dependsOn: []`. Reproduce: `pnpm nx run api-gateway:serve` (see "Dev loop" below). The `api-gateway` project also lists `format` and `lint` targets from `package.json` scripts; they were not run: not verified.
 
-Reproduce typecheck of all projects: `pnpm nx run-many -t typecheck --skip-nx-cache` exits 0 (5 projects).
+Reproduce typecheck of all projects: `pnpm nx run-many -t typecheck --skip-nx-cache` exits 0 (7 projects, run 2026-11-30 with the desktop slice).
 
 ## Request routing
 
@@ -146,7 +154,26 @@ Source: `apps/api-gateway/src/main.ts`, `src/supervisor/{supervisor,restart-poli
 - Sidecar protocol: stdout carries only JSON lines `{"kind":"status","state":"starting|running|restarting|failed|stopped", ...}` (`childPid` on `starting` and `running`, `restarts` on `running`, `restarting` and `failed`; `delayMs` and `reason` on `restarting`). Logs go to stderr. Stdin line `{"kind":"shutdown"}` or stdin EOF stops the supervisor with exit 0 after a `stopped` line; an invalid or unknown stdin line is logged and dropped. Tests: stdout carries only JSON status lines and the gateway answers as soon as the first running line is read; stdin shutdown exits 0, reports stopped, closes the port and ends the child; stdin EOF exits 0, reports stopped, closes the port and ends the child; an invalid stdin line is dropped and the supervisor keeps running.
 - Supervisor death: the child sees IPC `disconnect` and exits (test: killing the supervisor with SIGKILL makes the child exit).
 - Gotcha: a supervisor started with stdin closed or `/dev/null` sees EOF at once and stops with exit 0. Every test that boots the binary keeps stdin open. `pnpm nx run api-gateway:serve` (continuous target) was not re-run after this change: not verified.
-- Not verified: Linux and Windows, `--minify`, a child that ignores IPC shutdown, the Tauri host side.
+- Not verified: Linux and Windows, `--minify`, a child that ignores IPC shutdown, the Tauri host GUI behaviour (see Desktop shell).
+
+## Desktop shell
+
+Source: `apps/desktop/src-tauri/src/{main,lib,sidecar,ca_check}.rs`, `tauri.conf.json`, `capabilities/default.json`, `scripts/desktop.sh`. Decisions: [ADR-002](adr/ADR-002-desktop-csp-and-sidecar.md).
+
+Build: `pnpm nx run desktop:compile` runs `api-gateway:compile`, copies `dist/api-gateway` to `src-tauri/binaries/api-gateway-<host triple>` (git-ignored) and runs `cargo build` with `CARGO_TARGET_DIR=$TMPDIR/lan-desktop-target`, outside the repo. Measured 2026-11-30 (macOS arm64, Tauri 2.12.7): the target dir is 1.5 GB after the first build; the binary is 23 MB.
+
+Verified by `pnpm nx run desktop-e2e:e2e --skip-nx-cache` (7 pass, 0 fail, real window server):
+
+- The host spawns the sidecar with no arguments from its own directory, pre-binds both ports, reads the status lines and loads `https://127.0.0.1:<httpsPort>/` once `running`. Test: HTTPS `/api/health` answers 200 `{"status":"ok"}` with the generated CA.
+- SIGTERM to the host: exit 0, HTTPS health stops answering, no sidecar process left (`pgrep`).
+- Busy HTTPS port: exit 70, `port busy` on stderr, no sidecar, the HTTP port not listening.
+- `lan-desktop --check-ca <path>` (one JSON line; exit 0 accepted, 1 refused) refuses a symlink, a file over 64 KiB, a file with a private key block and a non-CA certificate, and accepts the generated CA with the SHA-256 that `api-gateway --generate-certs` prints.
+
+Code only, not run by a test: the symlink refusal for `current_exe`, Quit and SIGINT/SIGHUP (only SIGTERM is tested), the host not restarting the sidecar, the kill of descendants after the 10 s grace.
+
+Not verified: needs GUI automation. Tray items (Show, Trust CA, Quit from the menu), close-to-tray, the navigation filter on a real navigation, new-window denial, the splash rendering, the keychain prompt of Trust CA, the autostart toggle, the CSP effect on the splash. The autostart plugin is registered and never enabled.
+
+Known limits: the CSP hard-codes `https://127.0.0.1:3443`; only macOS arm64 was run.
 
 ## Base dir rule
 

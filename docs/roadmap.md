@@ -7,6 +7,6 @@ Features that [FINDINGS.md](../FINDINGS.md) describes and the current tree does 
 | Item | FINDINGS section | Status | Spike |
 |---|---|---|---|
 | `trust-ca` command (the app only prints the macOS trust command; Windows and Linux steps do not exist) | 2.7 | not built | `tools/spikes/g4-pg-crypto` |
-| Tauri desktop shell | 2.8 | not built | none |
+| Desktop GUI checks: tray items, close to tray, navigation filter, splash, Trust CA keychain action, autostart toggle | 2.8 | not verified: needs GUI automation (no UI driver in the repo; the upstream WebDriver feature is not built) | none |
 | Installers (macOS `.pkg`, trust package) | 2.8 | not built | none |
 | Platforms other than macOS arm64 | 7 | not built | none |
