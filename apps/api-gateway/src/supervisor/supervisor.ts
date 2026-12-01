@@ -1,6 +1,7 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { isCompiled } from '@lan-solution-template/config';
 import type { ConfigData } from '@lan-solution-template/config';
+import { parseIpcMessage, stdinCommandSchema } from '../ipc.schema.js';
 import { RestartBudget, backoffMs } from './restart-policy.js';
 
 export const EXIT_FAILED = 75;
@@ -185,8 +186,9 @@ export function runSupervisor(
         );
         killGroup(c);
       }, cfg.readyTimeoutMs);
-      c.on('message', (message: { kind?: string } | null) => {
-        if (c !== child || ready || message?.kind !== 'ready') return;
+      c.on('message', (message: unknown) => {
+        if (c !== child || ready || parseIpcMessage(message)?.kind !== 'ready')
+          return;
         ready = true;
         childReady = true;
         clearTimeout(readyTimer);
@@ -249,14 +251,15 @@ export function runSupervisor(
         buffered = buffered.slice(newline + 1);
         newline = buffered.indexOf('\n');
         if (line === '') continue;
-        let command: { kind?: string } | null = null;
+        let parsed: unknown;
         try {
-          command = JSON.parse(line) as { kind?: string } | null;
+          parsed = JSON.parse(line);
         } catch {
           log('stdin: invalid line dropped');
           continue;
         }
-        if (command?.kind === 'shutdown') stop('stdin shutdown');
+        if (stdinCommandSchema.safeParse(parsed).success)
+          stop('stdin shutdown');
         else log('stdin: unknown command dropped');
       }
     });

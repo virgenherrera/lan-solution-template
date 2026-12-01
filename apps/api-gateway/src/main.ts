@@ -14,8 +14,10 @@ import {
   ensureCerts,
   loadCerts,
 } from '@lan-solution-template/tls';
+import { parseCli } from './cli.schema.js';
 import type { DbAdapter } from './db/db-adapter.js';
 import { DatabaseError, openDatabase } from './db/open-database.js';
+import { parseIpcMessage } from './ipc.schema.js';
 import { RootModule } from './root.module.js';
 import { runSupervisor } from './supervisor/supervisor.js';
 
@@ -88,8 +90,8 @@ async function gateway(): Promise<void> {
     ]);
     process.exit(0);
   };
-  process.on('message', (message: { kind?: string } | null) => {
-    if (message?.kind === 'shutdown') void shutdown();
+  process.on('message', (message: unknown) => {
+    if (parseIpcMessage(message)?.kind === 'shutdown') void shutdown();
   });
   process.on('disconnect', () => void shutdown());
   const config = loadConfig();
@@ -130,15 +132,10 @@ async function supervise(): Promise<void> {
 }
 
 try {
-  const args = process.argv.slice(2);
-  if (args.length === 0) await supervise();
-  else if (args.length === 1 && args[0] === '--generate-certs') generateCerts();
-  else if (
-    args.length === 2 &&
-    args[0] === '--service' &&
-    args[1] === 'gateway'
-  )
-    await gateway();
+  const command = parseCli(process.argv.slice(2));
+  if (command === 'supervise') await supervise();
+  else if (command === 'generate-certs') generateCerts();
+  else if (command === 'gateway') await gateway();
   else {
     process.stderr.write(
       'usage: api-gateway [--generate-certs | --service gateway]\n',
