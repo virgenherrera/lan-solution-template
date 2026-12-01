@@ -11,6 +11,7 @@ Reproduce: `pnpm nx show projects`
 ```
 api-gateway-e2e
 api-gateway
+migrations
 desktop-e2e
 desktop
 config
@@ -22,13 +23,14 @@ web
 |---|---|---|
 | `api-gateway` | `apps/api-gateway` | Nest application on Bun. Serves `/api/*` and the embedded Angular assets. |
 | `web` | `apps/web` | Angular application. Built into `apps/web/dist/web/browser`. |
+| `migrations` | `tools/migrations` | Schema per engine as TypeScript (`sqlite/`, `pg/`) and the generator that writes the SQL, manifests and expected schema into `apps/api-gateway`. drizzle is a dev dependency of this package only ([ADR-005](adr/ADR-005-migrations-as-code.md)). |
 | `api-gateway-e2e` | `tests/api-gateway` | Black-box tests against the compiled binary. |
 | `desktop` | `apps/desktop` | Tauri 2 host (Rust) for the sidecar; `src-tauri/`. |
 | `desktop-e2e` | `tests/desktop` | Black-box tests of the host binary and its sidecar. |
 | `config` | `libs/config` | Config contract: zod schema, `AppConfig` type, `loadConfig`, base dir. Workspace package, no build step. |
 | `tls` | `libs/tls` | Certificate code: DER, X.509, CA and leaf issuance, HTTP redirect. Workspace package, no build step. |
 
-Layout rule: `apps/` holds runnable products, `tests/<suite>` holds black-box E2E suites, `libs/` holds reusable commons used by apps or tools (each is a workspace package whose `exports` point at its TypeScript source, so nothing needs a build step), and `tools/` holds build tools. `tools/` does not exist yet: it is created when the first build tool arrives.
+Layout rule: `apps/` holds runnable products, `tests/<suite>` holds black-box E2E suites, `libs/` holds reusable commons used by apps or tools (each is a workspace package whose `exports` point at its TypeScript source, so nothing needs a build step), and `tools/` holds build tools (`tools/migrations`, added with commit `cb9c671`).
 
 ## Nx targets
 
@@ -45,6 +47,10 @@ Reproduce, per project: `pnpm nx show project <name> --json | jq -c '.targets | 
 | `web` | `build` | `ng build` | none | no |
 | `web` | `test:types` | `ngc --noEmit -p tsconfig.app.json` | none | no |
 | `web` | `cleanup` | `pnpm dlx rimraf@6.1.4 dist` | none | no |
+| `migrations` | `generate` | `bun generate.ts` | none | no |
+| `migrations` | `generate:check` | `bash check.sh` | none | no |
+| `migrations` | `test:types` | `tsc --noEmit -p tsconfig.json` | none | no |
+| `migrations` | `test:static` | none (`nx:noop`) | `generate:check` | no |
 | `api-gateway-e2e` | `test:e2e` | `bun test --timeout 60000 ./src/` | `api-gateway:build` | no |
 | `api-gateway-e2e` | `e2e-pg` | `bun test ./src-pg/` | `api-gateway:build` | no |
 | `api-gateway-e2e` | `test:types` | `tsc --noEmit -p tsconfig.json` | none | no |
@@ -66,9 +72,9 @@ Excerpt (`api-gateway-e2e`):
 
 Running the project needs no build: `api-gateway:serve` and `web:serve` have `dependsOn: []`. Reproduce: `pnpm nx run api-gateway:serve` (see "Dev loop" below). The `api-gateway` project also lists `format` and `test:static` targets from `package.json` scripts. `test:static` is also defined by `config` and `tls`. `pnpm run test:static` exits 0 for the three projects (2026-11-30, after the review fixes); `format` was not run: not verified.
 
-`cleanup` exists in `api-gateway`, `web` and `desktop` (the root `cleanup` runs `nx run-many -t cleanup`). `test:static` exists in `api-gateway`, `config` and `tls`; `web`, `desktop` and the two E2E projects have none. The `cleanup` and `test:static` rows were read with `pnpm nx show project <name> --json` on 2026-11-30.
+`cleanup` exists in `api-gateway`, `web` and `desktop` (the root `cleanup` runs `nx run-many -t cleanup`). `test:static` exists in `api-gateway`, `config`, `tls` and `migrations` (in `migrations` it is a no-op that depends on `generate:check`); `web`, `desktop` and the two E2E projects have none. The `cleanup` and `test:static` rows were read with `pnpm nx show project <name> --json` on 2026-11-30.
 
-Reproduce typecheck of all projects: `pnpm run test:types` exits 0 (7 projects, run 2026-11-30 with the desktop slice). The pre-push hook runs `pnpm nx run-many -t test:types --exclude=desktop` instead (no Rust compile on push); `pnpm run test:types` and `pnpm run test:doctor` still cover desktop.
+Reproduce typecheck of all projects: `pnpm run test:types` exits 0 (7 projects, run 2026-11-30 with the desktop slice, before `migrations` was added). `pnpm nx run migrations:test:types --skip-nx-cache` exits 0 (2026-11-30). A full `pnpm run test:types` after `cb9c671` was not run: not verified. The pre-push hook runs `pnpm nx run-many -t test:types --exclude=desktop` instead (no Rust compile on push); `pnpm run test:types` and `pnpm run test:doctor` still cover desktop.
 
 ## Request routing
 
@@ -108,7 +114,7 @@ Reproduce: `pnpm nx run api-gateway-e2e:test:e2e --skip-nx-cache`, excerpt:
 ```
 ✓ GET /api/health answers 200 with JSON status ok
 ✓ GET / serves the Angular index
- 91 pass
+ 96 pass
  0 fail
 ```
 
@@ -162,19 +168,21 @@ Source: `apps/api-gateway/src/db/*`, `src/vectors/vectors.controller.ts`.
 - `DbAdapter` is an abstract class used as the injection token. Every method is async (`run`, `all`, `transaction(fn(tx))`, `exclusive`, `prepare`, `vector.{insert,nearest,dimensions}`, `introspect`, `close`; `?` placeholders). Two implementations: `SqliteAdapter` on `bun:sqlite` (calls and transactions queue on one connection; transactions start with `BEGIN IMMEDIATE`; no extension is loaded) and `PgAdapter` on `pg` 8.23.1 (`src/db/pg-adapter.ts`: a pool, `?` rewritten to `$n`, one checked-out client per transaction with `BEGIN`/`COMMIT`/`ROLLBACK`). The engine comes from `db.engine`; `pg-adapter.js` is loaded with a lazy `import()` only for `pg`.
 - Vectors: Float32 BLOB in `vectors(id, e)`; nearest-k is an exact cosine scan in TypeScript (norms computed, unit length not assumed). Test: nearest ranks by cosine without assuming unit length. The scan (`nearestNow` in `sqlite-adapter.ts`) is synchronous and O(n): it reads every row in one tick and blocks the event loop for the whole scan. This is a known limit (review finding A15, documented, not changed); no timing was measured after the review fixes. On PostgreSQL: column `e vector` without fixed dimensions (the dimension comes from the first stored vector, checked by the API as on SQLite), `ORDER BY e <=> $1::vector, id`, score = `1 - distance`; no index. Test (`src-pg`): the same vectors give the same ordering and similarity on pg and on SQLite.
 - Pool clients and the vector lock (review findings A04, A05; code only, no test): on PostgreSQL a pool client is discarded after an error unless the error carries a 5-character SQLSTATE, so a socket error such as ECONNRESET or EPIPE does not return a dead client to the pool. The insert path takes `pg_advisory_xact_lock(hashtext('lan-solution-template:vectors'))` before the dimension check, so two first inserts with different dimensions cannot both pass the check. Not verified by a test.
-- Migrations: raw `.sql` files imported as text, so the bundler embeds them in the binary. The manifest (`src/db/migrations/manifest.ts`) holds a sha256 per file; PostgreSQL has its own folder and manifest (`src/db/migrations/pg/`, `PG_MIGRATIONS`) because the vector column differs. On PostgreSQL the whole prepare-and-migrate step runs inside `pg_advisory_lock(hashtext('lan-solution-template:migrations'))` on a dedicated connection, released in `finally`; the `vector` extension is created inside it (`CREATE EXTENSION IF NOT EXISTS vector`; a failure exits 70 with `db: cannot create the pgvector extension: ...`). History table `schema_migrations(version,name,checksum,applied_at,runtime_version,duration_ms)`; one transaction per migration; a changed applied file aborts startup. Inside each migration transaction the version is checked again and skipped when already applied (review finding A06; code only, the second-boot test below covers the normal path). Tests: a second boot applies no migration again; a tampered migration checksum exits 70 with a db line and never listens.
-- Schema gate: `src/db/schema-gate.ts` compares a shipped descriptor per engine (PostgreSQL reads `information_schema`) with `introspect()` (missing table or column, or a type, nullable or pk difference, fails; extras are tolerated). No test tampers with the schema: not verified by a test.
+- Migrations: the schema is TypeScript under `tools/migrations/<engine>/`; `pnpm nx run migrations:generate` writes the `.sql` files into `src/db/migrations/<engine>/`. The gateway embeds that SQL as text, so the bundler puts it in the binary. Each `src/db/migrations/<engine>/manifest.ts` holds a sha256 per file, computed by the generator (`src/db/migrations/manifest.ts` re-exports the SQLite one). PostgreSQL has its own folder and manifest (`pg/`, `PG_MIGRATIONS`) because the vector column differs. Decision and reasons: [ADR-005](adr/ADR-005-migrations-as-code.md). On PostgreSQL the whole prepare-and-migrate step runs inside `pg_advisory_lock(hashtext('lan-solution-template:migrations'))` on a dedicated connection, released in `finally`; the `vector` extension is created inside it (`CREATE EXTENSION IF NOT EXISTS vector`; a failure exits 70 with `db: cannot create the pgvector extension: ...`). History table `schema_migrations(version,name,checksum,applied_at,runtime_version,duration_ms)`; one transaction per migration; a changed applied file aborts startup. Inside each migration transaction the version is checked again and skipped when already applied (review finding A06; code only, the second-boot test below covers the normal path). Tests: a second boot applies no migration again; a tampered migration checksum exits 70 with a db line and never listens.
+- Schema gate: `src/db/schema-gate.ts` compares the generated descriptor `src/db/migrations/expected-schema.ts` (both engines, built from the TypeScript schemas) with `introspect()` (PostgreSQL's reads `information_schema`) (missing table or column, or a type, nullable or pk difference, fails; extras are tolerated). No test tampers with the schema: not verified by a test.
 - PostgreSQL password: read from `<base>/data/<db.passwordFile>`; a missing file, a non-regular file, an empty file or a mode other than 0600 (POSIX) exits 78 with a `config:` line before any connection. Wrong credentials or an unreachable server exit 70 with `db: <reason>`. Tests (`src-pg`): a wrong password exits 70 with one db line; a passwordFile with a loose mode exits 78 before any connection; a role that cannot create the vector extension exits 70; a tampered applied checksum exits 70 with a db line; two supervisors started together apply each migration exactly once (fails 3 of 3 runs with the lock removed; checked once by hand).
-- Boot order: config, dirs, adapter, extension and migrations (under the lock on pg), schema gate, `app_meta` upsert of `runtime_version`, then listen. A failure closes the DB, prints one line `db: <reason>` and exits 70.
+- Boot order, supervisor (`supervise()`, `migrateDatabase`): config, dirs, adapter, extension and migrations (under the lock on pg), schema gate, `app_meta` upsert of `runtime_version`, close. Then certificates and the spawn of the child.
+- Boot order, gateway child (`gateway()`, `openDatabase`): config, dirs, adapter, handshake (the last applied migration's version and checksum must equal the shipped ones, then the read-only schema gate), certificates (`loadCerts`), listen HTTPS, listen HTTP, `ready`. The child never migrates and never writes `app_meta`.
+- A failure closes the DB, prints one line `db: <reason>` and exits 70. Tests: the gateway child on a never-migrated database, on a newer database and on a different last checksum each exit 70 with one db line and never listen; a supervised boot writes the `runtime_version` row; a gateway child boot never writes `app_meta`.
 
 ## Supervisor and sidecar protocol
 
 Source: `apps/api-gateway/src/main.ts`, `src/supervisor/{supervisor,restart-policy}.ts`. One binary, role by argv: no arguments = supervisor, `--service gateway` = the HTTPS gateway child, `--generate-certs` = certificate generator; anything else prints `usage: ...` on stderr and exits 2 (test: an unknown argument exits 2 with a usage line).
 
-- Supervisor boot: config, dirs, database (migrations, schema gate; then closed), certificates, then it spawns the child. The supervisor opens no listener (test: the supervisor itself never listens: only its child holds the ports).
+- Supervisor boot: config, dirs, database (migrates once: migrations, schema gate, `app_meta`; then closed), certificates, then it spawns the child. The child never migrates; it verifies the database before it listens (see Persistence). The supervisor opens no listener (test: the supervisor itself never listens: only its child holds the ports).
 - A child that ends (exit, error event, or a `spawn` that throws synchronously) takes one failure path in the supervisor (review finding A23; code only, no test).
 - Child spawn: `spawn(process.execPath, [...(compiled ? [] : [Bun.main]), '--service', 'gateway'], { shell: false, stdio: ['ignore','ignore','inherit','ipc'], serialization: 'advanced', detached: true })` (ADR-001 R8, G3). Reproduced by hand under `bun run`: the supervisor printed `starting`, `running`, and `stopped` on stdin EOF.
-- The child re-reads the config, opens the database and certificates, listens (HTTPS, then the HTTP redirect) and sends `{kind:'ready'}` over IPC only after both listeners are up (review finding A02: `listen` waits for `listening`). A busy HTTP or HTTPS port makes the child exit before `ready`; the supervisor then restarts it and ends in `failed` with exit 75 when the restart budget is spent. Test: a busy HTTP port makes the child exit before ready: the supervisor ends failed with 75 and never reports running.
+- The child re-reads the config, connects to the database and verifies it (handshake, no migration), loads the certificates, listens (HTTPS, then the HTTP redirect) and sends `{kind:'ready'}` over IPC only after both listeners are up (review finding A02: `listen` waits for `listening`). A busy HTTP or HTTPS port makes the child exit before `ready`; the supervisor then restarts it and ends in `failed` with exit 75 when the restart budget is spent. Test: a busy HTTP port makes the child exit before ready: the supervisor ends failed with 75 and never reports running.
 - Shutdown in the child (IPC `{kind:'shutdown'}` or IPC `disconnect`): closes the Nest app, the HTTP redirect server and the database, each step bounded by a 2 s race, then exits 0 (review finding A16). Code only: the stop tests check the ports and the child, not the database close: not verified by a test.
 - Ready timeout: `readyTimeoutMs`; on expiry the supervisor kills the child's process group and counts a failure (test: a child that never reports ready is killed at readyTimeoutMs and ends in failed).
 - Certificate check: every `supervisor.certCheckIntervalMs` the supervisor runs the certificate check (TLS section). A reissued leaf is a planned restart of the child, not a failure, and does not use the restart budget. Test: a leaf that turns near expiry while the supervisor runs is reissued by a planned restart that does not use the restart budget.
@@ -235,6 +243,8 @@ Reproduce: `pnpm nx run api-gateway:build`. Source: `apps/api-gateway/compile.sh
 
 Rule numbers (R1-R8) and their evidence are in [ADR-001](adr/ADR-001-bun-compile-runtime.md).
 
+No drizzle in the binary: `strings dist/api-gateway | grep -ci drizzle` prints `0` after `pnpm nx run api-gateway:build` (exit 0, 2026-11-30). See [ADR-005](adr/ADR-005-migrations-as-code.md).
+
 ## Dev loop
 
 Run on 2026-11-28 with `apps/api-gateway/config/config.json` copied from the example. Steps: `pnpm nx run api-gateway:serve`, then `pnpm nx run web:serve` (Angular default port 4200, proxy from `apps/web/proxy.conf.json`: `/api` to `https://localhost:3443` with `secure: true`). The gateway generated `apps/api-gateway/certs/` on its first start; `web:serve` was started with `NODE_EXTRA_CA_CERTS` pointing at the generated CA certificate. Then:
@@ -257,6 +267,7 @@ Both processes were stopped afterwards; `pgrep` found no `ng serve`, `bun --watc
 - Not verified: the periodic check error path (a failed tick is logged; no test), a CA that expires while the supervisor runs (no test of the repeated warning), a leaf renewed while a child is still starting, the kill of a planned-restart child after `stopGraceMs` (code only), and the rotation sequence as a whole ([ca-rotation.md](../operations/ca-rotation.md)). The expired-CA, orphan-key, leaf-clamp and boot-warning cases are tested (TLS section).
 - Hashed-name immutability rule and the newer media types of serve-blob: no test (code only).
 - The TLS connection from the gateway to PostgreSQL (`db.ssl: true`): no test.
+- The `older` branch of the database handshake (an applied version below the shipped one): no test ([ADR-005](adr/ADR-005-migrations-as-code.md), Not verified).
 - The effect of `-p ssl` on the macOS keychain, and the desktop GUI effects (see Desktop shell): not verified, needs GUI automation.
 
 ## Known limits

@@ -40,7 +40,7 @@ Why `test` and `test:doctor` are separate names with the same chain: `test` is t
 
 ## Workspace echo matrix
 
-Seven Nx projects. Derived from each project's `package.json` (`nx` block and scripts).
+Eight Nx projects. Derived from each project's `package.json` (`nx` block and scripts).
 
 | Project | `build` | `cleanup` | `test:static` | `test:types` | `test:e2e` | `securityCheck` |
 |---|---|---|---|---|---|---|
@@ -49,10 +49,11 @@ Seven Nx projects. Derived from each project's `package.json` (`nx` block and sc
 | `desktop` | `scripts/desktop.sh sidecar` + `build` (cargo build --locked; depends on `api-gateway:build`) | `pnpm dlx rimraf@6.1.4 src-tauri/binaries "${TMPDIR:-/tmp}/lan-desktop-target"` | | `scripts/desktop.sh sidecar` + `check` (cargo check --locked; depends on `api-gateway:build`) | | `bash scripts/security.sh` (exact-pin check of `src-tauri/Cargo.toml`, then `cargo deny --locked ... check advisories`, then `cargo deny --version`) |
 | `config` (libs) | | | `oxlint --type-aware src/` | `tsc --noEmit -p tsconfig.json` | | |
 | `tls` (libs) | | | `oxlint --type-aware src/` | `tsc --noEmit -p tsconfig.json` | | |
+| `migrations` (tools) | | | `nx:noop`, depends on `generate:check` (`bash check.sh`, the drift gate) | `tsc --noEmit -p tsconfig.json` | | |
 | `api-gateway-e2e` (tests) | | | | `tsc --noEmit -p tsconfig.json` | `bun test --timeout 60000 ./src/` (depends on `api-gateway:build`) | |
 | `desktop-e2e` (tests) | | | | `tsc --noEmit -p tsconfig.json` | `bun test ./src/` (depends on `desktop:build`, no cache) | |
 
-Also in the same projects, not echo names: `serve` (continuous, no dependencies), `format` (api-gateway, `prettier --write`), `ng` (web), `e2e-pg` (api-gateway-e2e, `bun test ./src-pg/`, depends on `api-gateway:build`).
+Also in the same projects, not echo names: `serve` (continuous, no dependencies), `format` (api-gateway, `prettier --write`), `ng` (web), `generate` and `generate:check` (migrations, see the section below), `e2e-pg` (api-gateway-e2e, `bun test ./src-pg/`, depends on `api-gateway:build`).
 
 `api-gateway-e2e` `test:e2e` runs the SQLite suite in `tests/api-gateway/src/`. `e2e-pg` runs the PostgreSQL suite in `tests/api-gateway/src-pg/` and is reached only through `test:e2e:pg`.
 
@@ -63,7 +64,7 @@ The libraries `config` and `tls` define `test:static` (`oxlint --type-aware src/
 `test` and `test:doctor` run this chain, each step stopping the chain on failure:
 
 1. `cleanup`: removes build output (`dist/api-gateway`, `apps/web/dist`, `apps/desktop/src-tauri/binaries`, the desktop Cargo target in `$TMPDIR`, root `dist` and `artifacts`).
-2. `test:static`: oxlint on `api-gateway`, `config` and `tls`.
+2. `test:static`: oxlint on `api-gateway`, `config` and `tls`, and the migrations drift gate (`migrations:generate:check`).
 3. `test:types`: `tsc` and `ngc` per project, `cargo check` for desktop.
 4. `test:e2e`: the Nx `dependsOn` chain builds what the suites need (`web:build`, then `api-gateway:build`, then `desktop:build`), then runs the SQLite suite and the desktop suite.
 
@@ -87,6 +88,12 @@ Pre-push excludes the `desktop` project from `test:types` (review finding B08). 
 
 The hook runs in `.husky/pre-push`, whose banner text states this split.
 
+## Generated migrations and Prettier
+
+- `apps/api-gateway/src/db/migrations/` is generated. Do not edit it: change the TypeScript schema in `tools/migrations/<engine>/` and run `pnpm nx run migrations:generate` (`bun generate.ts`). Regenerating writes the `.sql` files, `manifest.ts` per engine and `expected-schema.ts`, and the drizzle journal under `tools/migrations/<engine>/drizzle`. Commit them together. Decision: [ADR-005](architecture/adr/ADR-005-migrations-as-code.md).
+- `pnpm nx run migrations:generate:check` (`bash check.sh`) regenerates into a `mktemp -d` scratch directory and compares the five generated paths with the repository using `git diff --no-index --exit-code`. It never writes into the repository. It runs inside `pnpm run test:static`, because the migrations project's `test:static` depends on it. Its trap removes the scratch directory with `pnpm dlx rimraf@6.1.4`.
+- `.prettierignore` lists `/apps/api-gateway/src/db/migrations`. Why: the drift check compares the raw generator output. Prettier would rewrite that output (for example the quoted keys of `expected-schema.ts`), so the committed files and the generator output would differ. `pnpm exec prettier --file-info apps/api-gateway/src/db/migrations/expected-schema.ts` prints `"ignored": true` (2026-11-30).
+
 ## Results observed on 2026-11-30
 
 Commands run from the repository root, one at a time.
@@ -98,10 +105,14 @@ Commands run from the repository root, one at a time.
 | `pnpm nx run-many -t test:types --exclude=desktop` (the pre-push command, run as written) | 0 | `Successfully ran target test:types for 6 projects`; Nx read 5 of 6 tasks from the cache |
 | same command with `--skip-nx-cache` | 0 | `Successfully ran target test:types for 6 projects` (no cache) |
 | `bash .husky/pre-push` (the hook itself, run by hand) | 0 | the banner, then `test:static` (3 projects) and the no-desktop `test:types` (6 projects) succeeded |
+| `pnpm nx run api-gateway-e2e:test:e2e --skip-nx-cache` | 0 | after the handshake commit `2b96c7b` (2026-11-30): `96 pass`, `0 fail`, `243 expect() calls`, `Ran 96 tests across 1 file` (137.67 s) |
+| `pnpm nx run migrations:test:static --skip-nx-cache` | 0 | 2026-11-30: runs `migrations:generate:check` through `dependsOn`; no drift |
+| `pnpm nx run migrations:test:types --skip-nx-cache` | 0 | 2026-11-30: `tsc --noEmit` of `tools/migrations` |
+| `strings dist/api-gateway \| grep -ci drizzle` | 0 | 2026-11-30, after `pnpm nx run api-gateway:build` (exit 0): prints `0` |
 | `pnpm nx run api-gateway-e2e:test:e2e --skip-nx-cache` | 0 | after the certificate lifecycle commit `e421e7f` (2026-11-30): `91 pass`, `0 fail`, `225 expect() calls`, `Ran 91 tests across 1 file` (125.23 s); before `e421e7f`, after the review fixes: `78 pass`, `184 expect() calls` (99.39 s) |
 | `pnpm nx run desktop-e2e:test:e2e --skip-nx-cache` | 0 | after the review fixes: `10 pass`, `0 fail`, real window (macOS); after `e421e7f` (2026-11-30): `10 pass`, `0 fail`, `Ran 10 tests across 1 file` (15.73 s), real window |
 | `pnpm run test:e2e` | 0 | 2026-11-30, before the review fixes: `api-gateway-e2e:test:e2e` and `desktop-e2e:test:e2e` successful. Not re-run as a root command after the fixes (the two Nx calls above ran the same suites) |
-| `bun test ./src/` in `tests/api-gateway` | 0 | 2026-11-30, before the review fixes: 49 pass, 0 fail, 132 expect() calls. The current suite is 91 tests (see the `nx run` row above) |
+| `bun test ./src/` in `tests/api-gateway` | 0 | 2026-11-30, before the review fixes: 49 pass, 0 fail, 132 expect() calls. The current suite is 96 tests (see the `nx run` row above) |
 | `pnpm run cleanup` | 0 | removed `dist`, `apps/web/dist`, `apps/desktop/src-tauri/binaries` |
 | `pnpm run securityCheck` | 0 | 2026-11-30: `$ pnpm audit --audit-level high && nx run-many -t securityCheck`, then `No known vulnerabilities found`, then `nx run desktop:securityCheck` succeeded (the output of the desktop task is shown in the next row) |
 | `pnpm nx run desktop:securityCheck --skip-nx-cache --output-style=static` | 0 | `exact pins: 9 direct version requirements checked`, `cargo-deny 0.19.4`, `advisories ok`. Run 2026-11-30. `cargo deny --version` prints `cargo-deny 0.19.4` on this machine |

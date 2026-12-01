@@ -4,7 +4,7 @@
 
 Rules come from [AGENTS.md](../../AGENTS.md). The only tests are app-level black-box E2E through the assembled app. There are no unit or integration suites.
 
-Counts at a glance (re-count with the commands in "Run"): SQLite gateway suite 91 tests, desktop suite 10 tests, PostgreSQL suite 9 tests. The SQLite and desktop counts were measured after the certificate lifecycle commit `e421e7f` (2026-11-30). The PostgreSQL count was measured after the review fixes and was not re-run after `e421e7f`.
+Counts at a glance (re-count with the commands in "Run"): SQLite gateway suite 96 tests (68 `test(` calls and 5 `test.each` calls that expand to 28 cases), desktop suite 10 tests, PostgreSQL suite 9 tests. The SQLite suite was measured after the handshake commit `2b96c7b` (2026-11-30: `96 pass`, `0 fail`). The desktop suite was measured after `e421e7f` and was not re-run for this change. The PostgreSQL suite was measured after the review fixes; its 9 of 9 run on 2026-11-30 after `2b96c7b` is recorded in the task brief and was not re-run in the documentation pass.
 
 ## What the suite starts
 
@@ -65,9 +65,11 @@ pnpm nx run api-gateway-e2e:e2e-pg --skip-nx-cache
 pnpm nx run desktop-e2e:test:e2e --skip-nx-cache
 ```
 
-Count the calls of each file from the source: `grep -cE "^test\(" tests/api-gateway/src/gateway.e2e.test.ts` counts the plain `test(` calls (63 for the SQLite file); the five `test.each` calls expand to 28 cases, so the run reports 91. The run output is the measured count.
+Count the calls of each file from the source: `grep -cE "^test\(" tests/api-gateway/src/gateway.e2e.test.ts` counts the plain `test(` calls (68 for the SQLite file); the five `test.each` calls expand to 28 cases, so the run reports 96. The run output is the measured count.
 
 Observed on 2026-11-30 after the certificate lifecycle commit `e421e7f` (macOS arm64, Bun 1.4.5, `pnpm nx run api-gateway-e2e:test:e2e --skip-nx-cache`): exit 0, `91 pass`, `0 fail`, `225 expect() calls`, `Ran 91 tests across 1 file` (125.23 s).
+
+Observed on 2026-11-30 after the handshake commit `2b96c7b` (same command): exit 0, `96 pass`, `0 fail`, `243 expect() calls`, `Ran 96 tests across 1 file` (137.67 s).
 
 Before `e421e7f`, after the review fixes: exit 0, `78 pass`, `0 fail`, `184 expect() calls`, `Ran 78 tests across 1 file` (99.39 s).
 
@@ -83,9 +85,9 @@ Second run, same day, before the review fixes: after Docker Desktop was quit and
 
 PostgreSQL suite after the review fixes (commits 249bde7 and f453608), 2026-11-30, after a Docker Desktop factory reset (Docker 29.9.3, `pgvector/pgvector:pg17` pulled again): exit 0, `9 pass`, `0 fail`, `72 expect() calls`, no container left. The pg code changes (ssl option, dead-client discard, advisory lock, migration re-check) ran under this suite; the ssl-enabled TLS path, the dead-client discard and the concurrent-boot race have no test of their own: not verified.
 
-## Current tests: SQLite gateway suite (`test:e2e`, 91 cases)
+## Current tests: SQLite gateway suite (`test:e2e`, 96 cases)
 
-The list has 68 titles: 63 `test(` calls and 5 `test.each` calls (numbers 13, 14, 32, 33 and 68). The five expand to 28 cases (5 + 5 + 6 + 8 + 4), so 63 + 28 = 91 cases, the count `bun test` reports.
+The list has 73 titles: 68 `test(` calls and 5 `test.each` calls (numbers 13, 14, 32, 33 and 68). The five expand to 28 cases (5 + 5 + 6 + 8 + 4), so 68 + 28 = 96 cases, the count `bun test` reports. Items 69 to 73 were added with the handshake and are listed at the end, not at their position in the file.
 
 Certificate lifecycle fixtures (tests 59 to 68): the certificates are built with the lib before the binary starts. `freshCa` and `caWithDaysLeft` call `createCa` (`caWithDaysLeft` sets the CA end date from `daysLeft`); `leafFor` calls `issueLeaf` with `days` and `now`; `writeCertFiles` writes them into `<base>/certs` (private keys 0600, certificates 0644); `generateCerts` runs `--generate-certs` on that base. Test 67 runs the supervisor with `certCheckIntervalMs: 300` and writes near-expiry leaves while it runs. Source: `tests/api-gateway/src/gateway.e2e.test.ts`. Review-fix tests are marked with their finding ID.
 
@@ -174,8 +176,13 @@ Certificate lifecycle (S5):
 66. a leaf issued when the CA has 20 days left ends with the CA and the next boot keeps its bytes
 67. a leaf that turns near expiry while the supervisor runs is reissued by a planned restart that does not use the restart budget
 68. supervisor.certCheckIntervalMs (%s) exits 78 and names the field: 4 cases, missing, a string, zero, a fraction
+69. the gateway child on a never-migrated database exits 70 with one db line saying it is not migrated and never listens
+70. the gateway child on a database newer than this build exits 70 with one db line saying it is newer and never listens
+71. the gateway child whose last applied checksum differs exits 70 with one db line naming the checksum and never listens
+72. a supervised boot writes the app_meta runtime_version row
+73. a gateway child boot never writes app_meta
 
-## Current tests: PostgreSQL suite (`e2e-pg`, 9 tests, last run before the review fixes)
+## Current tests: PostgreSQL suite (`e2e-pg`, 9 tests)
 
 From `tests/api-gateway/src-pg/gateway-pg.e2e.test.ts`:
 
@@ -216,7 +223,8 @@ Result after the review fixes (2026-11-30): exit 0, `10 pass`, `0 fail`.
 ## Not verified
 
 - Concurrent inserts into an empty `vectors` table with different dimensions on pg: a transaction-level advisory lock was added (A05), but no test runs two inserts at once. Not verified by a test.
-- The PostgreSQL ssl-enabled connection, the dead-client discard (A04) and the concurrent dimension and migration races (A05, A06) have no test that provokes them: not verified. The suites themselves pass (SQLite 91 and desktop 10 after `e421e7f`; PostgreSQL 9 after the review fixes, not re-run after `e421e7f`).
+- The PostgreSQL ssl-enabled connection, the dead-client discard (A04) and the concurrent dimension and migration races (A05, A06) have no test that provokes them: not verified. The suites themselves pass (SQLite 96 after `2b96c7b`; desktop 10 after `e421e7f`; PostgreSQL 9 on 2026-11-30 after `2b96c7b`, as recorded in the task brief).
+- The `older` branch of the child handshake (an applied version below the shipped one): no test. The PostgreSQL handshake path is covered only through the supervised pg suite (`tests/api-gateway/src-pg/`); no pg test isolates it.
 - The suite on any platform other than macOS arm64.
 - Lifecycle, not verified by a test: the periodic check error path; a CA that expires while the supervisor runs (the repeated warning); the timer that must not keep a stopping supervisor alive; a leaf renewed while a child is starting; the kill of a planned-restart child after `stopGraceMs` (code only); the rotation sequence as a whole ([ca-rotation.md](../operations/ca-rotation.md)).
 - The expired CA, the orphan CA keys and the boot warning are tested (items 59 to 62); their remaining limits are listed in [ADR-004](../architecture/adr/ADR-004-certificate-lifecycle.md).
