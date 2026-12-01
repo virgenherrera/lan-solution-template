@@ -3,6 +3,7 @@ import { type DynamicModule, Module } from '@nestjs/common';
 import { RouterModule } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { GatewayConfigModule } from './config/gateway-config.module.js';
+import type { DbAdapter } from './db/db-adapter.js';
 import { DbModule } from './db/db.module.js';
 import { ServeBlobModule } from './serve-blob/serve-blob.module.js';
 import { VectorsModule } from './vectors/vectors.module.js';
@@ -18,13 +19,10 @@ import { VectorsModule } from './vectors/vectors.module.js';
   ],
 })
 export class RootModule {
-  static register(config: ConfigData): DynamicModule {
+  static register(config: ConfigData, db: DbAdapter): DynamicModule {
     return {
       module: RootModule,
-      imports: [
-        GatewayConfigModule.forRoot(config),
-        DbModule.forMode('existing'),
-      ],
+      imports: [GatewayConfigModule.forRoot(config), DbModule.forAdapter(db)],
     };
   }
 }

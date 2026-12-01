@@ -3,7 +3,6 @@ import type { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { baseDir, loadConfig } from '@lan-solution-template/config';
 import { createRedirectServer, loadCerts } from '@lan-solution-template/tls';
-import { closeQuietly } from '../db/close-quietly.js';
 import { DbAdapter } from '../db/db-adapter.js';
 import { DbChildService } from '../db/db-child.service.js';
 import { parseIpcMessage } from '../ipc.schema.js';
@@ -21,8 +20,7 @@ export class GatewayCommand {
     return new Promise((resolve, reject) => {
       this.resolveExit = resolve;
       process.on('message', (message: unknown) => {
-        if (parseIpcMessage(message)?.kind === 'shutdown')
-          void this.shutdown();
+        if (parseIpcMessage(message)?.kind === 'shutdown') void this.shutdown();
       });
       process.on('disconnect', () => void this.shutdown());
       this.boot().catch(reject);
@@ -57,14 +55,16 @@ export class GatewayCommand {
       { logger: false },
     );
     const verified = await probe.get(DbChildService).openVerified();
-    await closeQuietly(verified);
     await probe.close();
     const certs = loadCerts(baseDir());
-    const app = await NestFactory.create(RootModule.register(config), {
-      httpsOptions: { key: certs.leafKeyPem, cert: certs.leafCertPem },
-    });
+    const app = await NestFactory.create(
+      RootModule.register(config, verified),
+      {
+        httpsOptions: { key: certs.leafKeyPem, cert: certs.leafCertPem },
+      },
+    );
     this.app = app;
-    this.db = app.get(DbAdapter);
+    this.db = verified;
     await app.listen(config.net.httpsPort, config.net.bind);
     const redirect = createRedirectServer(certs.names, config.net.httpsPort);
     this.redirect = redirect;
