@@ -1,11 +1,11 @@
+import type { ConfigData } from '@lan-solution-template/config';
 import { type DynamicModule, Module } from '@nestjs/common';
 import { RouterModule } from '@nestjs/core';
 import { AppModule } from './app.module.js';
-import type { DbAdapter } from './db/db-adapter.js';
+import { GatewayConfigModule } from './config/gateway-config.module.js';
 import { DbModule } from './db/db.module.js';
 import { ServeBlobModule } from './serve-blob/serve-blob.module.js';
 
-// The API lives under /api through RouterModule, not setGlobalPrefix, so ServeBlob can own the root.
 @Module({
   imports: [
     AppModule,
@@ -14,7 +14,13 @@ import { ServeBlobModule } from './serve-blob/serve-blob.module.js';
   ],
 })
 export class RootModule {
-  static register(db: DbAdapter): DynamicModule {
-    return { module: RootModule, imports: [DbModule.forRoot(db)] };
+  static register(config: ConfigData): DynamicModule {
+    return {
+      module: RootModule,
+      imports: [
+        GatewayConfigModule.forRoot(config),
+        DbModule.forMode('existing'),
+      ],
+    };
   }
 }

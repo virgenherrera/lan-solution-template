@@ -1,6 +1,7 @@
 import {
   Controller,
   Get,
+  Inject,
   Query,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -9,7 +10,7 @@ import { dbProbeSchema } from './health.schema.js';
 
 @Controller('health')
 export class HealthController {
-  constructor(private readonly db: DbAdapter) {}
+  constructor(@Inject(DbAdapter) private readonly db: DbAdapter) {}
 
   @Get()
   async check(

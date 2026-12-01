@@ -5,6 +5,7 @@ import {
   Controller,
   Get,
   HttpCode,
+  Inject,
   Post,
   Query,
 } from '@nestjs/common';
@@ -13,7 +14,7 @@ import { insertBodySchema, nearestQuerySchema } from './vectors.schema.js';
 
 @Controller('vectors')
 export class VectorsController {
-  constructor(private readonly db: DbAdapter) {}
+  constructor(@Inject(DbAdapter) private readonly db: DbAdapter) {}
 
   @Post()
   @HttpCode(201)
@@ -26,7 +27,6 @@ export class VectorsController {
     const { id, embedding: vector } = parsed.data;
     try {
       return await this.db.transaction(async (tx) => {
-        // Writers of different sizes queue here, so the dimension check sees the rows another insert committed.
         await tx.vector.lockWriters();
         const dims = await tx.vector.dimensions();
         if (dims !== null && dims !== vector.length)
@@ -41,7 +41,6 @@ export class VectorsController {
         return { id, dimensions: vector.length };
       });
     } catch (error) {
-      // PostgreSQL unique_violation: a concurrent insert of the same id won the race.
       if ((error as { code?: string }).code === '23505')
         throw new ConflictException(`vector ${id} already exists`);
       throw error;

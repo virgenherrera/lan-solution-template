@@ -1,6 +1,5 @@
 import type { ColumnInfo, SchemaInfo } from './schema-info.types.js';
 
-// The expected schema is generated from the TypeScript schemas in tools/migrations (no column types are written here).
 export { EXPECTED_SCHEMA } from './migrations/expected-schema.js';
 
 type Schema = Readonly<Record<string, Readonly<Record<string, ColumnInfo>>>>;
