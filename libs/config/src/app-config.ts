@@ -10,7 +10,6 @@ const plainFileName = z
     'must be a plain file name without separators',
   );
 
-// An IPv6 zone id (fe80::1%eth0) cannot be encoded in a certificate SAN: rejected here, before any certificate work.
 const sanName = z
   .string()
   .refine((name) => !name.includes('%'), 'must not contain an IPv6 zone id (%)')
@@ -42,7 +41,6 @@ export const configSchema = z.strictObject({
       database: z.string().min(1),
       user: z.string().min(1),
       passwordFile: plainFileName,
-      // Absent or false: plain connection. True: TLS, server certificate verified against the system CAs.
       ssl: z.boolean().optional(),
     }),
   ]),

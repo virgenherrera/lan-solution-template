@@ -6,7 +6,7 @@
 
 ## Decision
 
-1. **Clamp.** A leaf's `notAfter` is the earlier of now + 397 days and the CA `notAfter`. A leaf never outlives its CA (`libs/tls/src/x509.ts`, `issueLeaf`).
+1. **Clamp.** A leaf's `notAfter` is the earlier of now + 397 days and the CA `notAfter`. A leaf never outlives its CA (`libs/tls/src/issue-leaf.ts`, `issueLeaf`).
 2. **Live renewal with a planned restart.** The supervisor runs the certificate check every `supervisor.certCheckIntervalMs` (required, 1 to 86400000). When the check reissues the leaf, the gateway child is replaced by a planned restart: the old child gets the shutdown message, the new child starts, the status line reason is `leaf renewed`. A planned restart does not consume the restart budget (`apps/api-gateway/src/supervisor/supervisor.ts`, `renewChild`; `apps/api-gateway/src/main.ts`, `supervise`).
 3. **CA warning.** When the CA expires within 90 days, one line `tls: CA expires on <date> (<n> days left); plan the CA rotation` goes to stderr at boot. The same check runs at each supervisor tick.
 4. **Orphan key recovery.** A CA private key without a CA certificate was never trusted by anyone, so a new CA pair replaces it automatically, with the notice `tls: orphan CA private key without a CA certificate: created a new CA pair`. A CA certificate without its private key cannot be recovered and is never replaced: exit 70 with a message that names the file.
@@ -18,7 +18,7 @@ Defects confirmed by reading the code on 2026-11-30 (task `odd/tasks/ca-lifecycl
 
 | Defect | Where | Closed by | Tests (`tests/api-gateway/src/gateway.e2e.test.ts`) |
 |---|---|---|---|
-| D1: the leaf `notAfter` was now + 397 days with no clamp, so a leaf could outlive its CA | `x509.ts`, `issueLeaf` | decision 1 | a leaf issued when the CA has 20 days left ends with the CA and the next boot keeps its bytes |
+| D1: the leaf `notAfter` was now + 397 days with no clamp, so a leaf could outlive its CA | `issue-leaf.ts`, `issueLeaf` | decision 1 | a leaf issued when the CA has 20 days left ends with the CA and the next boot keeps its bytes |
 | D2: `ensureCerts` ran only at supervisor boot; after about 397 days of uptime the gateway served an expired leaf | `main.ts`, `certs.ts` | decision 2 | a leaf that turns near expiry while the supervisor runs is reissued by a planned restart that does not use the restart budget; an expired leaf under a live CA is reissued and the new leaf verifies against the CA |
 | D3: an expired CA stopped the product at boot and nothing warned before the expiry | `certs.ts`, `ensureCerts` | decisions 3 and 5 | an expired CA exits 70, names its expiry date and file, and never listens; a CA expiring in less than 90 days boots and warns on stderr with its expiry date and the days left |
 | D4: the CA key was written before the CA certificate; a crash between the two left a key with no certificate, which the code reported as a manual repair; a certificate with no key had no clear error | `certs.ts`, `ensureCerts` | decision 4 | an orphan CA private key is recovered: a new CA pair is created, logged, and the gateway reaches running; an orphan CA certificate without its private key exits 70 and names the missing file as unrecoverable |

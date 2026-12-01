@@ -12,7 +12,6 @@ function deepFreeze<T>(value: T): T {
   return value;
 }
 
-// Reads <base>/config/config.json once. Any problem throws a ConfigError; the entry point prints it and exits 78.
 export function loadConfig(): Readonly<ConfigData> {
   const path = join(baseDir(), 'config', 'config.json');
   let text: string;

@@ -33,7 +33,7 @@ mkdir -p <base>/certs-retired && mv <base>/certs/ca.crt <base>/certs/ca.key <bas
 ```
 
 - Move both files. One alone is an error: a certificate without its key exits 70 and is never replaced (`an orphan CA certificate without its private key exits 70 and names the missing file as unrecoverable`). A key without its certificate is recovered on the next boot with a new pair (`an orphan CA private key is recovered...`).
-- Leave `leaf.crt` and `leaf.key` where they are. The next boot finds that the leaf is not issued by the new CA and reissues it. The reissue is code only (`leafIsUsable` in `libs/tls/src/certs.ts`); **not verified** by a test.
+- Leave `leaf.crt` and `leaf.key` where they are. The next boot finds that the leaf is not issued by the new CA and reissues it. The reissue is code only (`leafIsUsable` in `libs/tls/src/leaf-policy.ts`); **not verified** by a test.
 
 ## 4. Start: a new CA and a new leaf
 

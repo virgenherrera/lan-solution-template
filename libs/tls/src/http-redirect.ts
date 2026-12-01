@@ -1,8 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { isIP } from 'node:net';
-import { nameKey } from './x509.js';
+import { nameKey } from './x509-names.js';
 
-// Splits a Host header into its name (IPv6 brackets removed) and whether it is an IPv6 literal. Null when it is not a plain host[:port].
 function parseHost(header: string | undefined): { name: string; v6: boolean } | null {
   if (header === undefined) return null;
   const match = /^(?:\[([0-9a-f:.]+)\]|([a-z0-9.-]+))(?::\d{1,5})?$/i.exec(header);
@@ -18,8 +17,6 @@ function reply(res: ServerResponse, status: number, text: string, headers: Recor
   res.end(text);
 }
 
-// Plain HTTP listener: answers only 308 to the HTTPS gateway for hosts in the leaf SAN (origin-form target), 400 otherwise, 405 for non GET/HEAD.
-// The Host header is never echoed in a body; it is echoed in Location only after it matched a SAN entry.
 export function createRedirectServer(sanNames: readonly string[], httpsPort: number): Server {
   const allowed = new Set(sanNames.map(nameKey));
   return createServer((req: IncomingMessage, res: ServerResponse) => {

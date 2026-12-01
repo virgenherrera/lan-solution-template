@@ -1,5 +1,12 @@
-export * from './certs.js';
 export * from './der.js';
 export * from './http-redirect.js';
 export * from './names.js';
-export * from './x509.js';
+export { CertError } from './cert-error.js';
+export type { CertFiles, CertMaterial } from './cert-files.types.js';
+export { caExpiryWarning } from './cert-warnings.js';
+export { certFiles, ensureCerts, loadCerts } from './certs.js';
+export { createCa } from './create-ca.js';
+export { issueLeaf } from './issue-leaf.js';
+export { needsReissue } from './needs-reissue.js';
+export type { CreateCaInput, IssueLeafInput, PemPair, ReissueDecision } from './x509.types.js';
+export { certificateNames, nameKey } from './x509-names.js';
