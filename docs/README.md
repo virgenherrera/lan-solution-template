@@ -14,8 +14,9 @@ Every doc states a fact only when a command or test in this repository reproduce
 6. [architecture/adr/ADR-003-toolchain-split.md](architecture/adr/ADR-003-toolchain-split.md): why Bun runs and compiles, pnpm installs, Nx orchestrates.
 7. [architecture/adr/ADR-004-certificate-lifecycle.md](architecture/adr/ADR-004-certificate-lifecycle.md): certificate lifecycle: clamp, live renewal, CA warning, orphan key recovery, no automatic CA rotation. The rotation steps are in [operations/ca-rotation.md](operations/ca-rotation.md).
 8. [architecture/adr/ADR-005-migrations-as-code.md](architecture/adr/ADR-005-migrations-as-code.md): the schema is TypeScript, the SQL is generated at build time, one migration runner per engine; the supervisor migrates once and the child verifies.
-9. [testing/e2e-strategy.md](testing/e2e-strategy.md): how the black-box suite works and how to add a test. [quality-gates.md](quality-gates.md) covers the script names that run it.
-10. [roadmap.md](roadmap.md): what the old design had that this tree does not have yet.
+9. [architecture/gateway-runtime.md](architecture/gateway-runtime.md): runtime contracts of the gateway (read-only child, writer serialization, restart budget, pg connection discard, exit codes).
+10. [testing/e2e-strategy.md](testing/e2e-strategy.md): how the black-box suite works and how to add a test. [quality-gates.md](quality-gates.md) covers the script names that run it.
+11. [roadmap.md](roadmap.md): what the old design had that this tree does not have yet.
 11. [evidence/](evidence/): measured gate results G1-G5 that ADR-001 cites. Reference only, read after the ADRs.
 
 ## Index
