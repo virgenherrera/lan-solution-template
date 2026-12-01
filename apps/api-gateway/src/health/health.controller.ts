@@ -1,13 +1,21 @@
-import { Controller, Get, Query, ServiceUnavailableException } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Query,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { DbAdapter } from '../db/db-adapter.js';
+import { dbProbeSchema } from './health.schema.js';
 
 @Controller('health')
 export class HealthController {
   constructor(private readonly db: DbAdapter) {}
 
   @Get()
-  async check(@Query('db') probe?: string): Promise<{ status: 'ok'; db?: 'ok' }> {
-    if (probe !== '1') return { status: 'ok' };
+  async check(
+    @Query('db') probe?: string,
+  ): Promise<{ status: 'ok'; db?: 'ok' }> {
+    if (!dbProbeSchema.safeParse(probe).success) return { status: 'ok' };
     try {
       await this.db.all('SELECT 1', []);
     } catch {

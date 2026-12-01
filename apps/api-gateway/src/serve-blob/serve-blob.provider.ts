@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { type AssetDescriptor, buildAssetIndex } from './asset-index.js';
+import { requestPathSchema } from './serve-blob.schema.js';
 
 export type Resolution =
   | {
@@ -12,7 +13,6 @@ export type Resolution =
   | { readonly kind: 'pass' }
   | { readonly kind: 'bad' };
 
-const FORBIDDEN_ESCAPES = /%2f|%5c|%00/i;
 const HASHED_NAME = /-([A-Za-z0-9]{8})\.[a-z0-9]+$/;
 const INDEX_URL = '/index.html';
 // Never immutable, whatever their name looks like: the service worker update check depends on them.
@@ -39,26 +39,12 @@ export class ServeBlobProvider {
   resolve(rawUrl: string, accept: string | undefined): Resolution {
     const queryAt = rawUrl.indexOf('?');
     const rawPath = queryAt === -1 ? rawUrl : rawUrl.slice(0, queryAt);
-    if (
-      !rawPath.startsWith('/') ||
-      rawPath.includes('\\') ||
-      FORBIDDEN_ESCAPES.test(rawPath)
-    ) {
+    const parsed = requestPathSchema.safeParse(rawPath);
+    if (!parsed.success) {
       return { kind: 'bad' };
     }
-    let path: string;
-    try {
-      path = decodeURIComponent(rawPath);
-    } catch {
-      return { kind: 'bad' };
-    }
+    const path = parsed.data;
     const segments = path.split('/').slice(1);
-    if (
-      path.includes('\0') ||
-      segments.some((segment) => segment === '.' || segment === '..')
-    ) {
-      return { kind: 'bad' };
-    }
     if (path === '/api' || path.startsWith('/api/')) {
       return { kind: 'pass' };
     }
