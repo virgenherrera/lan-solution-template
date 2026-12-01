@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-// The three argv shapes the binary accepts. Anything else is the usage error (exit 2), decided in main.ts.
 export const cliSchema = z.union([
   z.tuple([]).transform(() => 'supervise' as const),
   z
