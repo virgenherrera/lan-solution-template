@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { Database } from 'bun:sqlite';
 import {
   type ColumnInfo,
@@ -21,9 +22,12 @@ export class SqliteAdapter extends DbAdapter {
   // One connection: every top-level call and every transaction waits its turn, so a transaction never sees foreign statements.
   private tail: Promise<unknown> = Promise.resolve();
 
-  constructor(file: string) {
+  // `create` is true only for the supervisor. The gateway child (create false) never creates the file: a missing file is refused.
+  constructor(file: string, create: boolean) {
     super();
-    this.db = new Database(file, { create: true, strict: true });
+    if (!create && !existsSync(file))
+      throw new Error('database file does not exist (not migrated)');
+    this.db = new Database(file, { create, strict: true });
     this.db.run('PRAGMA busy_timeout = 5000');
     this.db.run('PRAGMA foreign_keys = ON');
   }

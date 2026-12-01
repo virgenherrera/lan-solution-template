@@ -4,7 +4,12 @@ import { ConfigError, type ConfigData } from '@lan-solution-template/config';
 import { ensureDataDirs } from './data-dirs.js';
 import type { DbAdapter } from './db-adapter.js';
 import { createMigrationRunner } from './migration-runner.js';
+import {
+  passwordFileMetaSchema,
+  passwordTextSchema,
+} from './password-file.schema.js';
 import { SqliteAdapter } from './sqlite-adapter.js';
+import type { z } from 'zod';
 
 // Any failure of the database boot. The entry point prints it as `db: <message>` and exits 70.
 export class DatabaseError extends Error {
@@ -14,50 +19,78 @@ export class DatabaseError extends Error {
   }
 }
 
-// The pg password lives in <base>/data/<passwordFile>, mode 0600 on POSIX. Problems are ConfigErrors (exit 78); the secret is never echoed.
-function readPassword(data: string, name: string): string {
-  const path = join(data, name);
-  let text: string;
+type DbConfig = ConfigData['db'];
+type Engine = DbConfig['engine'];
+type Strategy<E extends Engine> = (
+  data: string,
+  config: Extract<DbConfig, { engine: E }>,
+  create: boolean,
+) => Promise<DbAdapter>;
+
+// Filesystem failures (stat, read) become ConfigErrors (exit 78) naming the error code. Never part of a schema: they depend on the disk.
+function readOrThrow<T>(path: string, read: () => T): T {
   try {
-    const info = statSync(path);
-    if (!info.isFile())
-      throw new ConfigError(path, 'db.passwordFile is not a regular file');
-    if (process.platform !== 'win32' && (info.mode & 0o777) !== 0o600) {
-      throw new ConfigError(
-        path,
-        `db.passwordFile mode must be 0600 (found ${(info.mode & 0o777).toString(8).padStart(4, '0')})`,
-      );
-    }
-    text = readFileSync(path, 'utf8');
+    return read();
   } catch (error) {
-    if (error instanceof ConfigError) throw error;
     throw new ConfigError(
       path,
       `cannot read db.passwordFile (${(error as NodeJS.ErrnoException).code ?? 'unknown'})`,
     );
   }
-  const password = text.replace(/\r?\n$/, '');
-  if (password === '') throw new ConfigError(path, 'db.passwordFile is empty');
-  return password;
 }
 
-async function createAdapter(
-  data: string,
-  config: ConfigData['db'],
-): Promise<DbAdapter> {
-  if (config.engine === 'sqlite')
-    return new SqliteAdapter(join(data, config.file));
-  const password = readPassword(data, config.passwordFile);
-  // Lazy: SQLite-only runs never load `pg`.
-  const { PgAdapter } = await import('./pg-adapter.js');
-  return new PgAdapter({
-    host: config.host,
-    port: config.port,
-    database: config.database,
-    user: config.user,
-    password,
-    ssl: config.ssl === true,
+// Schema failures become ConfigErrors with the first issue's fixed message; the value (the password) is never echoed.
+function parseOrThrow<S extends z.ZodType>(
+  path: string,
+  schema: S,
+  value: unknown,
+): z.output<S> {
+  const result = schema.safeParse(value);
+  if (!result.success)
+    throw new ConfigError(path, result.error.issues[0]!.message);
+  return result.data;
+}
+
+// The pg password lives in <base>/data/<passwordFile>, mode 0600 on POSIX. Problems are ConfigErrors (exit 78); the secret is never echoed.
+// The metadata is checked before the file is read.
+function readPassword(data: string, name: string): string {
+  const path = join(data, name);
+  const info = readOrThrow(path, () => statSync(path));
+  parseOrThrow(path, passwordFileMetaSchema, {
+    isFile: info.isFile(),
+    mode: process.platform === 'win32' ? undefined : info.mode & 0o777,
   });
+  const text = readOrThrow(path, () => readFileSync(path, 'utf8'));
+  return parseOrThrow(path, passwordTextSchema, text);
+}
+
+// Strategy per engine. A new engine in the config without an entry here fails type-check.
+const STRATEGIES: { readonly [E in Engine]: Strategy<E> } = {
+  sqlite: async (data, config, create) =>
+    new SqliteAdapter(join(data, config.file), create),
+  pg: async (data, config) => {
+    const password = readPassword(data, config.passwordFile);
+    // Lazy: SQLite-only runs never load `pg`.
+    const { PgAdapter } = await import('./pg-adapter.js');
+    return new PgAdapter({
+      host: config.host,
+      port: config.port,
+      database: config.database,
+      user: config.user,
+      password,
+      ssl: config.ssl === true,
+    });
+  },
+};
+
+function createAdapter(
+  data: string,
+  config: DbConfig,
+  create: boolean,
+): Promise<DbAdapter> {
+  // The lookup is keyed by the same engine the config was narrowed on; each entry receives its own variant.
+  const strategy = STRATEGIES[config.engine] as Strategy<Engine>;
+  return strategy(data, config, create);
 }
 
 function describe(error: unknown): string {
@@ -83,14 +116,26 @@ async function closeQuietly(db: DbAdapter): Promise<void> {
   }
 }
 
-// Connect only: data dirs, then the adapter. No query runs here.
-async function connect(
+// Supervisor only: creates the data dirs, then connects with create. No query runs here.
+async function connectCreating(
   base: string,
-  config: ConfigData['db'],
+  config: DbConfig,
 ): Promise<DbAdapter> {
   try {
     const { data } = ensureDataDirs(base);
-    return await createAdapter(data, config);
+    return await createAdapter(data, config, true);
+  } catch (error) {
+    throw asBootError(error);
+  }
+}
+
+// Gateway child: connects to what the supervisor created. Creates and changes nothing on disk; a missing file is a DatabaseError.
+async function connectExisting(
+  base: string,
+  config: DbConfig,
+): Promise<DbAdapter> {
+  try {
+    return await createAdapter(join(base, 'data'), config, false);
   } catch (error) {
     throw asBootError(error);
   }
@@ -100,9 +145,9 @@ async function connect(
 // The child never calls this: a database the supervisor did not migrate is refused by openDatabase.
 export async function migrateDatabase(
   base: string,
-  config: ConfigData['db'],
+  config: DbConfig,
 ): Promise<void> {
-  const db = await connect(base, config);
+  const db = await connectCreating(base, config);
   try {
     await createMigrationRunner(config).migrate(db);
     await db.run(
@@ -116,13 +161,13 @@ export async function migrateDatabase(
   await db.close();
 }
 
-// Gateway child, boot step 2: connect, then the handshake. Read-only: never prepares, migrates or writes app_meta.
-// A database that is not migrated, older, newer or with a different last checksum throws a DatabaseError, so the child exits 70 before it listens.
+// Gateway child, boot step 2: connect, then the handshake. Strictly read-only on disk: never creates, prepares, migrates or writes app_meta.
+// A missing database file, or one that is not migrated, older, newer or with a different last checksum, throws a DatabaseError, so the child exits 70 before it listens.
 export async function openDatabase(
   base: string,
-  config: ConfigData['db'],
+  config: DbConfig,
 ): Promise<DbAdapter> {
-  const db = await connect(base, config);
+  const db = await connectExisting(base, config);
   try {
     await createMigrationRunner(config).verify(db);
     return db;

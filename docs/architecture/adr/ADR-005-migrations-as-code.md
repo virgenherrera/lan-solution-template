@@ -21,7 +21,7 @@
 8. **Strategy per engine.** `MigrationRunner` (`apps/api-gateway/src/db/migration-runner.ts`) has two implementations, `SqliteMigrationRunner` and `PgMigrationRunner`. `createMigrationRunner(config.db)` picks one by `config.db.engine`, the same key that picks the `DbAdapter`. The generic steps (`migrate`, `verifyHistory`, `checkSchema`) are shared.
 9. **Who migrates.**
    - **The supervisor, once, before it spawns the child.** `supervise()` in `apps/api-gateway/src/main.ts` calls `migrateDatabase` (`open-database.ts`): connect, prepare, migrate under the engine's exclusive lock, run the schema gate, upsert `app_meta.runtime_version`, close. Any failure exits 70 before `runSupervisor` starts.
-   - **The gateway child only connects and verifies.** `gateway()` calls `openDatabase`, which runs `verify`: a read-only check that the last applied row (version and checksum) equals the last migration this build ships. "Not migrated" (no history table or no row), "older", "newer" and "different checksum" each throw a `DatabaseError`; `fail()` prints one `db: <message>` line and exits 70 before any `listen`. Then the read-only schema gate runs. The child never writes `app_meta`.
+   - **The gateway child only connects and verifies.** `gateway()` calls `openDatabase`, which runs `verify`: a read-only check that the last applied row (version and checksum) equals the last migration this build ships. "Not migrated" (no history table or no row), "older", "newer" and "different checksum" each throw a `DatabaseError`; `fail()` prints one `db: <message>` line and exits 70 before any `listen`. Then the read-only schema gate runs. The child never writes `app_meta`. The engine is selected by a lookup table, not by branches: `STRATEGIES` in `open-database.ts` and `RUNNERS` in `migration-runner.ts`, both `Record`s keyed by `config.db.engine`, so an engine without an entry fails type-check. The child creates and changes nothing on disk (see the note below).
 
 ## Why
 
@@ -55,7 +55,7 @@
 ## Not verified
 
 - The `older` branch of the child handshake (`verifyHistory`, applied version below the shipped one): no test.
-- The child still runs `ensureDataDirs` on every start (`open-database.ts`, `connect`), which chmods `data`, `logs` and `certs` to 0700. It is idempotent and it is not a migration; no test isolates it.
+- The child creates and changes nothing on disk: it never calls `ensureDataDirs` and opens the SQLite file with `create: false`, so a missing file or data directory exits 70 with `database file does not exist (not migrated)`. Test: the gateway child on a base with no data directory exits 70 and creates nothing. The Windows behaviour of `ensureDataDirs` (`chmodSync` with 0700 on every platform) is not verified.
 - The bundle input list of `api-gateway:build`: the `0` count above comes from `strings` on the binary only. No metafile was produced.
 - A database created by an older build: the exit 70 on the checksum was not run here.
 - drizzle-kit and the generator on platforms other than macOS arm64.

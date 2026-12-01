@@ -58,11 +58,16 @@ export class PgMigrationRunner implements MigrationRunner {
   }
 }
 
-// Picked by the same key as the adapter (`config.db.engine`).
+// Strategy per engine, picked by the same key as the adapter (`config.db.engine`). A new engine without an entry fails type-check.
+const RUNNERS: {
+  readonly [E in ConfigData['db']['engine']]: () => MigrationRunner;
+} = {
+  sqlite: () => new SqliteMigrationRunner(),
+  pg: () => new PgMigrationRunner(),
+};
+
 export function createMigrationRunner(
   config: ConfigData['db'],
 ): MigrationRunner {
-  return config.engine === 'pg'
-    ? new PgMigrationRunner()
-    : new SqliteMigrationRunner();
+  return RUNNERS[config.engine]();
 }

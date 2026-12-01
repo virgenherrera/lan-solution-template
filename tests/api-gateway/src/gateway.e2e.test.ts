@@ -566,6 +566,32 @@ test('the gateway child whose last applied checksum differs exits 70 with one db
   }
 });
 
+test('the gateway child on a base with no data directory exits 70 with one db line saying the database file does not exist and creates nothing', async () => {
+  // Arrange: a valid config, no data, logs or certs directory, no database file.
+  const { dir, port } = await makeGatewayBase();
+  try {
+    // Act.
+    const run = await childStartup(dir, port);
+    // Assert.
+    expect(run.code).toBe(70);
+    expect(run.stderr.trim().split('\n')).toHaveLength(1);
+    expect(run.stderr).toStartWith('db: ');
+    expect(run.stderr).toContain('does not exist');
+    expect(run.listening).toBe(false);
+    const created = await Promise.all(
+      [
+        join(dir, 'data'),
+        join(dir, 'data', 'app.sqlite'),
+        join(dir, 'logs'),
+        join(dir, 'certs'),
+      ].map(exists),
+    );
+    expect(created).toEqual([false, false, false, false]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('a supervised boot writes the app_meta runtime_version row', async () => {
   // Arrange and Act: the full gateway boots once.
   const { dir, port } = await makeGatewayBase();
