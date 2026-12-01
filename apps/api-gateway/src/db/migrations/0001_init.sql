@@ -1,9 +1,0 @@
-CREATE TABLE app_meta (
-  key TEXT NOT NULL PRIMARY KEY,
-  value TEXT NOT NULL
-);
-
-CREATE TABLE vectors (
-  id INTEGER PRIMARY KEY,
-  e BLOB NOT NULL
-);

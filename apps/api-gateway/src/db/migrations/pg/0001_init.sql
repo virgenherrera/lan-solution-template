@@ -1,9 +1,9 @@
-CREATE TABLE app_meta (
-  key TEXT NOT NULL PRIMARY KEY,
-  value TEXT NOT NULL
+CREATE TABLE "app_meta" (
+	"key" text PRIMARY KEY NOT NULL,
+	"value" text NOT NULL
 );
-
-CREATE TABLE vectors (
-  id BIGINT NOT NULL PRIMARY KEY,
-  e vector NOT NULL
+--> statement-breakpoint
+CREATE TABLE "vectors" (
+	"id" bigint PRIMARY KEY NOT NULL,
+	"e" vector NOT NULL
 );
