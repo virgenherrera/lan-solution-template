@@ -14,7 +14,6 @@ const finiteNumber = (what: string) =>
       message: `${what} must contain finite numbers`,
     });
 
-// Checked on the float32 values the index stores: a finite double can overflow float32 or underflow to zero.
 function isStorableVector(values: number[]): boolean {
   const stored = Float32Array.from(values);
   return stored.every(Number.isFinite) && stored.some((x) => x !== 0);
@@ -43,7 +42,6 @@ export const insertBodySchema = z.object(
   { error: 'body must be an object' },
 );
 
-// `q` is a comma list of decimal numbers; `k` is digits only, then 1 to MAX_K.
 export const nearestQuerySchema = z.object({
   q: z
     .string({ error: NEAREST_REQUIRED })

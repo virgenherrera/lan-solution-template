@@ -33,11 +33,6 @@ function mediaTypeOf(url: string): string {
   return MEDIA_TYPES[ext] ?? 'application/octet-stream';
 }
 
-/**
- * Builds the public-URL index from the embedded blobs. `bun build --compile --asset=<dir>` names every
- * blob `<basename(dir)>/<relative path>`; the first segment is dropped to obtain the public URL.
- * No filesystem access: only `blob.name` and `blob.size` are read.
- */
 export function buildAssetIndex(
   blobs: readonly Blob[],
 ): ReadonlyMap<string, AssetDescriptor> {

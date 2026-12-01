@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Head,
+  Inject,
   Next,
   NotFoundException,
   Req,
@@ -11,7 +12,6 @@ import {
 import type { NextFunction, Request, Response } from 'express';
 import { ServeBlobProvider } from './serve-blob.provider.js';
 
-// RFC 9110 If-None-Match: `*`, or a comma list of entity tags compared weakly (a W/ prefix is ignored).
 function matchesEtag(header: string | undefined, etag: string): boolean {
   if (header === undefined) return false;
   if (header.trim() === '*') return true;
@@ -22,8 +22,9 @@ function matchesEtag(header: string | undefined, etag: string): boolean {
 
 @Controller()
 export class ServeBlobController {
-  // Injected by class, no @Inject token: relies on emitted `design:paramtypes`.
-  constructor(private readonly provider: ServeBlobProvider) {}
+  constructor(
+    @Inject(ServeBlobProvider) private readonly provider: ServeBlobProvider,
+  ) {}
 
   @Get('{*path}')
   async get(
@@ -54,7 +55,6 @@ export class ServeBlobController {
       req.headers.accept,
     );
     if (resolution.kind === 'pass') {
-      // Not ours: hand the request back to the router so the Nest default 404 answers it.
       next();
       return;
     }

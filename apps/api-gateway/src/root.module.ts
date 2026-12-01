@@ -5,11 +5,15 @@ import { AppModule } from './app.module.js';
 import { GatewayConfigModule } from './config/gateway-config.module.js';
 import { DbModule } from './db/db.module.js';
 import { ServeBlobModule } from './serve-blob/serve-blob.module.js';
+import { VectorsModule } from './vectors/vectors.module.js';
 
 @Module({
   imports: [
     AppModule,
-    RouterModule.register([{ path: 'api', module: AppModule }]),
+    RouterModule.register([
+      { path: 'api', module: AppModule },
+      { path: 'api', module: VectorsModule },
+    ]),
     ...ServeBlobModule.register(),
   ],
 })

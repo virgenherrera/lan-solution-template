@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 const FORBIDDEN_ESCAPES = /%2f|%5c|%00/i;
 
-// The raw path is checked as sent, then decoded; the decoded path must have no NUL and no dot segment.
 export const requestPathSchema = z
   .string()
   .refine((path) => path.startsWith('/'), {

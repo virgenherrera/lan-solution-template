@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { type AssetDescriptor, buildAssetIndex } from './asset-index.js';
+import { type AssetDescriptor } from './asset-index.js';
+import { ASSET_SOURCE, type AssetSource } from './asset-source.tokens.js';
 import { requestPathSchema } from './serve-blob.schema.js';
 
 export type Resolution =
@@ -15,7 +16,6 @@ export type Resolution =
 
 const HASHED_NAME = /-([A-Za-z0-9]{8})\.[a-z0-9]+$/;
 const INDEX_URL = '/index.html';
-// Never immutable, whatever their name looks like: the service worker update check depends on them.
 const ALWAYS_REVALIDATE = new Set([
   INDEX_URL,
   '/ngsw-worker.js',
@@ -23,7 +23,6 @@ const ALWAYS_REVALIDATE = new Set([
   '/manifest.webmanifest',
 ]);
 
-// The build hash is 8 characters with a digit or an upper-case letter; an ordinary lower-case word (logo-darkmode.png) is not a hash.
 function isHashed(url: string): boolean {
   const hash = HASHED_NAME.exec(url)?.[1];
   return hash !== undefined && /[0-9A-Z]/.test(hash);
@@ -31,10 +30,12 @@ function isHashed(url: string): boolean {
 
 @Injectable()
 export class ServeBlobProvider {
-  static readonly assets: ReadonlyMap<string, AssetDescriptor> =
-    buildAssetIndex(Bun.embeddedFiles);
-
+  private readonly assets: ReadonlyMap<string, AssetDescriptor>;
   private readonly etags = new Map<string, string>();
+
+  constructor(@Inject(ASSET_SOURCE) source: AssetSource) {
+    this.assets = source.index();
+  }
 
   resolve(rawUrl: string, accept: string | undefined): Resolution {
     const queryAt = rawUrl.indexOf('?');
@@ -49,14 +50,14 @@ export class ServeBlobProvider {
       return { kind: 'pass' };
     }
     const url = path === '/' ? INDEX_URL : path;
-    const exact = ServeBlobProvider.assets.get(url);
+    const exact = this.assets.get(url);
     if (exact !== undefined) {
       return { kind: 'hit', url, asset: exact };
     }
     const last = segments.at(-1) ?? '';
     const isNavigation =
       !last.includes('.') && (accept ?? '').includes('text/html');
-    const index = ServeBlobProvider.assets.get(INDEX_URL);
+    const index = this.assets.get(INDEX_URL);
     if (isNavigation && index !== undefined) {
       return { kind: 'hit', url: INDEX_URL, asset: index };
     }
