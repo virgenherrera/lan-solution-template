@@ -1,28 +1,16 @@
 import { existsSync } from 'node:fs';
 import { Database } from 'bun:sqlite';
-import {
-  type ColumnInfo,
-  DbAdapter,
-  type NearestHit,
-  type Queryable,
-  type Row,
-  type SchemaInfo,
-  type SqlValue,
-  type VectorStore,
-} from './db-adapter.js';
-
-function norm(v: Float32Array): number {
-  let sum = 0;
-  for (const x of v) sum += x * x;
-  return Math.sqrt(sum);
-}
+import { DbAdapter } from '../db-adapter.js';
+import type { Queryable } from '../queryable.types.js';
+import type { ColumnInfo, SchemaInfo } from '../schema-info.types.js';
+import type { Row, SqlValue } from '../sql-value.types.js';
+import type { NearestHit, VectorStore } from '../vector-store.types.js';
+import { norm } from './sqlite-value.js';
 
 export class SqliteAdapter extends DbAdapter {
   private readonly db: Database;
-  // One connection: every top-level call and every transaction waits its turn, so a transaction never sees foreign statements.
   private tail: Promise<unknown> = Promise.resolve();
 
-  // `create` is true only for the supervisor. The gateway child (create false) never creates the file: a missing file is refused.
   constructor(file: string, create: boolean) {
     super();
     if (!create && !existsSync(file))
@@ -39,7 +27,6 @@ export class SqliteAdapter extends DbAdapter {
   }
 
   private runNow(sql: string, params: readonly SqlValue[]): void {
-    // Without parameters bun runs every statement of the text (migration files).
     if (params.length === 0) this.db.run(sql);
     else this.db.query(sql).run(...params);
   }
@@ -49,7 +36,6 @@ export class SqliteAdapter extends DbAdapter {
   }
 
   private insertNow(id: number, embedding: Float32Array): void {
-    // Float32 BLOB; the view covers exactly the vector bytes.
     this.db
       .query('INSERT INTO vectors (id, e) VALUES (?, ?)')
       .run(
@@ -82,7 +68,6 @@ export class SqliteAdapter extends DbAdapter {
       e: Uint8Array;
     }>;
     for (const row of rows) {
-      // BLOBs are not guaranteed 4-byte aligned: copy before viewing as Float32.
       const f = new Float32Array(row.e.slice().buffer);
       if (f.length !== query.length)
         throw new Error(`vector ${row.id} has ${f.length} dimensions`);
@@ -134,7 +119,6 @@ export class SqliteAdapter extends DbAdapter {
     });
   }
 
-  // No cross-process lock here: BEGIN IMMEDIATE and busy_timeout serialize writers inside each transaction (migrator.ts re-checks inside its own).
   exclusive<T>(fn: () => Promise<T>): Promise<T> {
     return fn();
   }

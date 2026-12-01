@@ -1,98 +1,12 @@
 import pg from 'pg';
-import {
-  type ColumnInfo,
-  DbAdapter,
-  type NearestHit,
-  type Queryable,
-  type Row,
-  type SchemaInfo,
-  type SqlValue,
-  type VectorStore,
-} from './db-adapter.js';
-
-export interface PgSettings {
-  readonly host: string;
-  readonly port: number;
-  readonly database: string;
-  readonly user: string;
-  readonly password: string;
-  // true: TLS with the server certificate verified against the system CAs (self-signed servers are refused).
-  readonly ssl: boolean;
-}
-
-// `?` -> `$n`, leaving single-quoted literals alone.
-export function toNumbered(sql: string): string {
-  let n = 0;
-  let quoted = false;
-  let out = '';
-  for (const ch of sql) {
-    if (ch === "'") quoted = !quoted;
-    out += ch === '?' && !quoted ? `$${++n}` : ch;
-  }
-  return out;
-}
-
-const literal = (v: Float32Array): string => `[${Array.from(v).join(',')}]`;
-
-interface Executor {
-  query(text: string, values?: unknown[]): Promise<pg.QueryResult>;
-}
-
-// Statements against one executor: the pool (each call on any connection) or one checked-out client (a transaction).
-class PgQueries implements Queryable {
-  constructor(private readonly exec: Executor) {}
-
-  async run(sql: string, params: readonly SqlValue[]): Promise<void> {
-    await this.exec.query(toNumbered(sql), [...params]);
-  }
-
-  async all(sql: string, params: readonly SqlValue[]): Promise<Row[]> {
-    return (await this.exec.query(toNumbered(sql), [...params])).rows as Row[];
-  }
-
-  readonly vector: VectorStore = {
-    insert: async (id, embedding) => {
-      await this.exec.query(
-        'INSERT INTO vectors (id, e) VALUES ($1, $2::vector)',
-        [id, literal(embedding)],
-      );
-    },
-    // `<=>` is the cosine distance; 1 - distance is the similarity the SQLite adapter returns.
-    nearest: async (query, k): Promise<NearestHit[]> => {
-      if (!Number.isInteger(k) || k < 1)
-        throw new Error('k must be a positive integer');
-      const result = await this.exec.query(
-        'SELECT id, 1 - (e <=> $1::vector) AS score FROM vectors ORDER BY e <=> $1::vector, id LIMIT $2',
-        [literal(query), k],
-      );
-      return result.rows.map((r: { id: number; score: number }) => ({
-        id: r.id,
-        score: r.score,
-      }));
-    },
-    lockWriters: async () => {
-      await this.exec.query(
-        "SELECT pg_advisory_xact_lock(hashtext('lan-solution-template:vectors'))",
-      );
-    },
-    dimensions: async () => {
-      const result = await this.exec.query(
-        'SELECT vector_dims(e) AS dims FROM vectors LIMIT 1',
-      );
-      return result.rows[0] === undefined
-        ? null
-        : Number((result.rows[0] as { dims: number }).dims);
-    },
-  };
-}
-
-// A client is discarded unless the error carries a SQLSTATE (5 characters with at least one digit). Socket errors such as ECONNRESET or EPIPE leave it unusable.
-function connectionError(error: unknown): Error | undefined {
-  const code = (error as { code?: unknown } | null)?.code;
-  if (typeof code === 'string' && /^(?=.*[0-9])[0-9A-Z]{5}$/.test(code))
-    return undefined;
-  return error instanceof Error ? error : new Error(String(error));
-}
+import { DbAdapter } from '../db-adapter.js';
+import type { Queryable } from '../queryable.types.js';
+import type { ColumnInfo, SchemaInfo } from '../schema-info.types.js';
+import type { Row, SqlValue } from '../sql-value.types.js';
+import type { VectorStore } from '../vector-store.types.js';
+import { connectionError } from './pg-errors.js';
+import { PgQueries } from './pg-queries.js';
+import type { PgSettings } from './pg-settings.types.js';
 
 const LOCK_NAME = 'lan-solution-template:migrations';
 
@@ -108,7 +22,6 @@ export class PgAdapter extends DbAdapter {
       ssl: ssl ? { rejectUnauthorized: true } : false,
       max: 10,
       connectionTimeoutMillis: 5000,
-      // BIGINT ids come back as JS numbers (the API accepts safe integers only).
       types: {
         getTypeParser: ((oid: number, format?: 'text' | 'binary') =>
           oid === 20
@@ -119,7 +32,6 @@ export class PgAdapter extends DbAdapter {
               )) as typeof pg.types.getTypeParser,
       },
     });
-    // An idle connection that dies must not crash the process; the next query reports the failure.
     this.pool.on('error', () => undefined);
     this.main = new PgQueries(this.pool);
   }
@@ -162,7 +74,6 @@ export class PgAdapter extends DbAdapter {
     }
   }
 
-  // Session-level advisory lock on a dedicated connection; released in finally (a dropped connection releases it too).
   async exclusive<T>(fn: () => Promise<T>): Promise<T> {
     const client = await this.pool.connect();
     let broken: Error | undefined;

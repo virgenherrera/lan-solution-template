@@ -8,7 +8,7 @@ import {
   passwordFileMetaSchema,
   passwordTextSchema,
 } from './password-file.schema.js';
-import { SqliteAdapter } from './sqlite-adapter.js';
+import { SqliteAdapter } from './sqlite/sqlite.adapter.js';
 import type { z } from 'zod';
 
 // Any failure of the database boot. The entry point prints it as `db: <message>` and exits 70.
@@ -71,7 +71,7 @@ const STRATEGIES: { readonly [E in Engine]: Strategy<E> } = {
   pg: async (data, config) => {
     const password = readPassword(data, config.passwordFile);
     // Lazy: SQLite-only runs never load `pg`.
-    const { PgAdapter } = await import('./pg-adapter.js');
+    const { PgAdapter } = await import('./pg/pg.adapter.js');
     return new PgAdapter({
       host: config.host,
       port: config.port,

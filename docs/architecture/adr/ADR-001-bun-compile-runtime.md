@@ -60,7 +60,7 @@ Fallback rule, in force since 2026-11-28: if vector search on SQLite turns out n
 
 Found by the code review of 2026-11-30 (findings A15 and A22 are documented, not changed).
 
-- The SQLite nearest scan (`nearestNow` in `apps/api-gateway/src/db/sqlite-adapter.ts`) is synchronous and O(n): it reads every BLOB of the table in one tick and blocks the event loop for the whole scan. Its cost grows with the row count; no measurement exists for the review fixes, and the G5 figures above are the only timings. The limit is the same one as decision 2 and its revisit condition.
+- The SQLite nearest scan (`nearestNow` in `apps/api-gateway/src/db/sqlite/sqlite.adapter.ts`) is synchronous and O(n): it reads every BLOB of the table in one tick and blocks the event loop for the whole scan. Its cost grows with the row count; no measurement exists for the review fixes, and the G5 figures above are the only timings. The limit is the same one as decision 2 and its revisit condition.
 - Stdin EOF on the supervisor is a shutdown (sidecar contract, `docs/architecture/overview.md`). A supervisor started with stdin closed stops at once.
 
 ## Not verified

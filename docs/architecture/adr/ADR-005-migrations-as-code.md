@@ -6,7 +6,7 @@
 
 ## Decision
 
-1. **The schema per engine is TypeScript.** `tools/migrations/sqlite/schema.ts` and `tools/migrations/pg/schema.ts` define the tables the gateway owns (`app_meta`, `vectors`). `tools/migrations/<engine>/history.ts` describes the migrator's own `schema_migrations` table only so the schema gate checks it. The migrator creates that table itself (`apps/api-gateway/src/db/migrator.ts`); drizzle does not.
+1. **The schema per engine is TypeScript.** `tools/migrations/sqlite/schema.ts` and `tools/migrations/pg/schema.ts` define the tables the gateway owns (`app_meta`, `vectors`). `tools/migrations/<engine>/history.ts` describes the migrator's own `schema_migrations` table only so the schema gate checks it. The migrator creates that table itself (`apps/api-gateway/src/db/migrator/migrate.ts`); drizzle does not.
 2. **Exact dev dependencies of the migrations package only.** `drizzle-orm` 0.45.4 and `drizzle-kit` 0.31.11 come from the pnpm catalog (`pnpm-workspace.yaml`, lines 41-42) and are `devDependencies` of `@lan-solution-template/migrations` (`tools/migrations/package.json`). `grep -rln drizzle --include=package.json . --exclude-dir=node_modules --exclude-dir=.git` lists that one file (2026-11-30).
 3. **The build generates the artifacts.** `pnpm nx run migrations:generate` runs `bun generate.ts`. For each engine, drizzle-kit generate runs on a scratch copy of the committed journal (`tools/migrations/<engine>/drizzle`). The generator writes into `apps/api-gateway/src/db/migrations/`:
    - `<engine>/NNNN_init.sql`, the SQL of each migration;
@@ -17,7 +17,7 @@
 4. **Drift gate.** `pnpm nx run migrations:generate:check` runs `bash check.sh`: it regenerates into a `mktemp -d` scratch root and runs `git diff --no-index --exit-code` on the five generated paths (the two journals, the two generated folders and `expected-schema.ts`). The migrations project's `test:static` depends on it, so `pnpm run test:static` runs it.
 5. **The journal never reaches the gateway.** The drizzle `meta/` folders exist only under `tools/migrations/<engine>/drizzle`. `apps/api-gateway/src/db/migrations/sqlite` and `.../pg` hold only `.sql` and `manifest.ts` (`ls`, 2026-11-30).
 6. **The compiled binary has no drizzle.** After `pnpm nx run api-gateway:build` (exit 0), `strings dist/api-gateway | grep -ci drizzle` prints `0` (2026-11-30).
-7. **The SQL runs through the in-house migrator.** `apps/api-gateway/src/db/migrator.ts` checks each file's sha256 against the manifest, creates `schema_migrations` if absent, and applies each pending file in its own transaction.
+7. **The SQL runs through the in-house migrator.** `apps/api-gateway/src/db/migrator/migrate.ts` checks each file's sha256 against the manifest, creates `schema_migrations` if absent, and applies each pending file in its own transaction.
 8. **Strategy per engine.** `MigrationRunner` (`apps/api-gateway/src/db/migration-runner.ts`) has two implementations, `SqliteMigrationRunner` and `PgMigrationRunner`. `createMigrationRunner(config.db)` picks one by `config.db.engine`, the same key that picks the `DbAdapter`. The generic steps (`migrate`, `verifyHistory`, `checkSchema`) are shared.
 9. **Who migrates.**
    - **The supervisor, once, before it spawns the child.** `supervise()` in `apps/api-gateway/src/main.ts` calls `migrateDatabase` (`open-database.ts`): connect, prepare, migrate under the engine's exclusive lock, run the schema gate, upsert `app_meta.runtime_version`, close. Any failure exits 70 before `runSupervisor` starts.
