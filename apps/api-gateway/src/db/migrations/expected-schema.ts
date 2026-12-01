@@ -6,119 +6,119 @@ type Schema = Readonly<Record<string, Readonly<Record<string, ColumnInfo>>>>;
 // Schema the shipped migrations must leave behind, per engine. Extra tables or columns are tolerated.
 export const EXPECTED_SCHEMA: Readonly<Record<'sqlite' | 'pg', Schema>> = {
   sqlite: {
-    app_meta: {
-      key: {
-        type: 'TEXT',
-        notNull: true,
-        pk: true,
+    "app_meta": {
+      "key": {
+        "type": "TEXT",
+        "notNull": true,
+        "pk": true
       },
-      value: {
-        type: 'TEXT',
-        notNull: true,
-        pk: false,
-      },
+      "value": {
+        "type": "TEXT",
+        "notNull": true,
+        "pk": false
+      }
     },
-    vectors: {
-      id: {
-        type: 'INTEGER',
-        notNull: true,
-        pk: true,
+    "vectors": {
+      "id": {
+        "type": "INTEGER",
+        "notNull": true,
+        "pk": true
       },
-      e: {
-        type: 'BLOB',
-        notNull: true,
-        pk: false,
-      },
+      "e": {
+        "type": "BLOB",
+        "notNull": true,
+        "pk": false
+      }
     },
-    schema_migrations: {
-      version: {
-        type: 'INTEGER',
-        notNull: true,
-        pk: true,
+    "schema_migrations": {
+      "version": {
+        "type": "INTEGER",
+        "notNull": true,
+        "pk": true
       },
-      name: {
-        type: 'TEXT',
-        notNull: true,
-        pk: false,
+      "name": {
+        "type": "TEXT",
+        "notNull": true,
+        "pk": false
       },
-      checksum: {
-        type: 'TEXT',
-        notNull: true,
-        pk: false,
+      "checksum": {
+        "type": "TEXT",
+        "notNull": true,
+        "pk": false
       },
-      applied_at: {
-        type: 'TEXT',
-        notNull: true,
-        pk: false,
+      "applied_at": {
+        "type": "TEXT",
+        "notNull": true,
+        "pk": false
       },
-      runtime_version: {
-        type: 'TEXT',
-        notNull: true,
-        pk: false,
+      "runtime_version": {
+        "type": "TEXT",
+        "notNull": true,
+        "pk": false
       },
-      duration_ms: {
-        type: 'INTEGER',
-        notNull: true,
-        pk: false,
-      },
-    },
+      "duration_ms": {
+        "type": "INTEGER",
+        "notNull": true,
+        "pk": false
+      }
+    }
   },
   pg: {
-    app_meta: {
-      key: {
-        type: 'TEXT',
-        notNull: true,
-        pk: true,
+    "app_meta": {
+      "key": {
+        "type": "TEXT",
+        "notNull": true,
+        "pk": true
       },
-      value: {
-        type: 'TEXT',
-        notNull: true,
-        pk: false,
-      },
+      "value": {
+        "type": "TEXT",
+        "notNull": true,
+        "pk": false
+      }
     },
-    vectors: {
-      id: {
-        type: 'BIGINT',
-        notNull: true,
-        pk: true,
+    "vectors": {
+      "id": {
+        "type": "BIGINT",
+        "notNull": true,
+        "pk": true
       },
-      e: {
-        type: 'VECTOR',
-        notNull: true,
-        pk: false,
-      },
+      "e": {
+        "type": "VECTOR",
+        "notNull": true,
+        "pk": false
+      }
     },
-    schema_migrations: {
-      version: {
-        type: 'INTEGER',
-        notNull: true,
-        pk: true,
+    "schema_migrations": {
+      "version": {
+        "type": "INTEGER",
+        "notNull": true,
+        "pk": true
       },
-      name: {
-        type: 'TEXT',
-        notNull: true,
-        pk: false,
+      "name": {
+        "type": "TEXT",
+        "notNull": true,
+        "pk": false
       },
-      checksum: {
-        type: 'TEXT',
-        notNull: true,
-        pk: false,
+      "checksum": {
+        "type": "TEXT",
+        "notNull": true,
+        "pk": false
       },
-      applied_at: {
-        type: 'TEXT',
-        notNull: true,
-        pk: false,
+      "applied_at": {
+        "type": "TEXT",
+        "notNull": true,
+        "pk": false
       },
-      runtime_version: {
-        type: 'TEXT',
-        notNull: true,
-        pk: false,
+      "runtime_version": {
+        "type": "TEXT",
+        "notNull": true,
+        "pk": false
       },
-      duration_ms: {
-        type: 'INTEGER',
-        notNull: true,
-        pk: false,
-      },
-    },
+      "duration_ms": {
+        "type": "INTEGER",
+        "notNull": true,
+        "pk": false
+      }
+    }
   },
 };

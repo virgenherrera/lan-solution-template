@@ -3,10 +3,7 @@ import { join } from 'node:path';
 import { ConfigError, type ConfigData } from '@lan-solution-template/config';
 import { ensureDataDirs } from './data-dirs.js';
 import type { DbAdapter } from './db-adapter.js';
-import { MIGRATIONS } from './migrations/manifest.js';
-import { PG_MIGRATIONS } from './migrations/pg/manifest.js';
-import { migrate } from './migrator.js';
-import { EXPECTED_SCHEMA, checkSchema } from './schema-gate.js';
+import { createMigrationRunner } from './migration-runner.js';
 import { SqliteAdapter } from './sqlite-adapter.js';
 
 // Any failure of the database boot. The entry point prints it as `db: <message>` and exits 70.
@@ -72,37 +69,65 @@ function describe(error: unknown): string {
   return String(error);
 }
 
-// Boot steps 2-6: dirs, adapter, extension, migrations (under the engine's exclusive lock), schema gate, app_meta upsert.
-// Config problems throw a ConfigError; every other failure throws a DatabaseError. Both close the adapter first.
+// Config problems stay ConfigErrors (exit 78); every other failure of the database boot is a DatabaseError (exit 70).
+function asBootError(error: unknown): Error {
+  if (error instanceof ConfigError) return error;
+  return new DatabaseError(describe(error));
+}
+
+async function closeQuietly(db: DbAdapter): Promise<void> {
+  try {
+    await db.close();
+  } catch {
+    // The original failure is the one worth reporting.
+  }
+}
+
+// Connect only: data dirs, then the adapter. No query runs here.
+async function connect(
+  base: string,
+  config: ConfigData['db'],
+): Promise<DbAdapter> {
+  try {
+    const { data } = ensureDataDirs(base);
+    return await createAdapter(data, config);
+  } catch (error) {
+    throw asBootError(error);
+  }
+}
+
+// Supervisor only, before it spawns the gateway child: connect, prepare and migrate under the engine's exclusive lock, schema gate, app_meta runtime_version upsert, close.
+// The child never calls this: a database the supervisor did not migrate is refused by openDatabase.
+export async function migrateDatabase(
+  base: string,
+  config: ConfigData['db'],
+): Promise<void> {
+  const db = await connect(base, config);
+  try {
+    await createMigrationRunner(config).migrate(db);
+    await db.run(
+      'INSERT INTO app_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+      ['runtime_version', Bun.version],
+    );
+  } catch (error) {
+    await closeQuietly(db);
+    throw asBootError(error);
+  }
+  await db.close();
+}
+
+// Gateway child, boot step 2: connect, then the handshake. Read-only: never prepares, migrates or writes app_meta.
+// A database that is not migrated, older, newer or with a different last checksum throws a DatabaseError, so the child exits 70 before it listens.
 export async function openDatabase(
   base: string,
   config: ConfigData['db'],
 ): Promise<DbAdapter> {
-  let db: DbAdapter | undefined;
+  const db = await connect(base, config);
   try {
-    const { data } = ensureDataDirs(base);
-    db = await createAdapter(data, config);
-    const opened = db;
-    await opened.exclusive(async () => {
-      await opened.prepare();
-      await migrate(
-        opened,
-        config.engine === 'pg' ? PG_MIGRATIONS : MIGRATIONS,
-      );
-    });
-    checkSchema(await opened.introspect(), EXPECTED_SCHEMA[config.engine]);
-    await opened.run(
-      'INSERT INTO app_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
-      ['runtime_version', Bun.version],
-    );
-    return opened;
+    await createMigrationRunner(config).verify(db);
+    return db;
   } catch (error) {
-    try {
-      await db?.close();
-    } catch {
-      // The original failure is the one worth reporting.
-    }
-    if (error instanceof ConfigError) throw error;
-    throw new DatabaseError(describe(error));
+    await closeQuietly(db);
+    throw asBootError(error);
   }
 }

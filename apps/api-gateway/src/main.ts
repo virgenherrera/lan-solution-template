@@ -16,7 +16,11 @@ import {
 } from '@lan-solution-template/tls';
 import { parseCli } from './cli.schema.js';
 import type { DbAdapter } from './db/db-adapter.js';
-import { DatabaseError, openDatabase } from './db/open-database.js';
+import {
+  DatabaseError,
+  migrateDatabase,
+  openDatabase,
+} from './db/open-database.js';
 import { parseIpcMessage } from './ipc.schema.js';
 import { RootModule } from './root.module.js';
 import { runSupervisor } from './supervisor/supervisor.js';
@@ -67,8 +71,8 @@ function listen(server: Server, port: number, host: string): Promise<void> {
 }
 
 // Gateway service (`--service gateway`): the HTTPS gateway plus the HTTP redirect, as a supervised child.
-// Boot order: config, dirs, adapter, migrations, schema gate, app_meta upsert, read certs, listen HTTPS, listen HTTP, then `{kind:'ready'}` over IPC.
-// The child never reads the CA key: it loads the public material and the leaf key (loadCerts).
+// Boot order: config, dirs, adapter, handshake (last applied migration and read-only schema gate; never migrates or writes app_meta), read certs, listen HTTPS, listen HTTP, then `{kind:'ready'}` over IPC.
+// The supervisor migrated the database before it spawned this child (migrateDatabase). The child never reads the CA key: it loads the public material and the leaf key (loadCerts).
 async function gateway(): Promise<void> {
   let app: INestApplication | undefined;
   let redirect: Server | undefined;
@@ -113,11 +117,11 @@ function reportCerts(certs: CertMaterial): void {
   if (warning !== undefined) process.stderr.write(`${warning}\n`);
 }
 
-// Default mode: config, dirs, certs, database, migrations, schema gate, then supervise the gateway child. Listens on nothing.
+// Default mode: config, dirs, database migrations, schema gate and app_meta (migrateDatabase), certs, then supervise the gateway child. Listens on nothing.
 // Every supervisor.certCheckIntervalMs the certificate check runs again; a reissued leaf becomes a planned restart of the child.
 async function supervise(): Promise<void> {
   const config = loadConfig();
-  await (await openDatabase(baseDir(), config.db)).close();
+  await migrateDatabase(baseDir(), config.db);
   const boot = ensureCerts(baseDir(), config.tls.extraNames);
   reportCerts(boot);
   let knownLeaf = boot.leafCertPem;

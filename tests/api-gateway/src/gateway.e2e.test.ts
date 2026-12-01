@@ -135,10 +135,11 @@ async function runGateway<T>(
   port: number,
   act: (base: string) => Promise<T>,
   env: string[] = [],
+  argv: string[] = [],
 ): Promise<T> {
   const cwd = await mkdtemp(join(tmpdir(), 'gateway-e2e-cwd-'));
   const child = Bun.spawn(
-    ['/usr/bin/env', '-i', ...env, join(dir, 'api-gateway')],
+    ['/usr/bin/env', '-i', ...env, join(dir, 'api-gateway'), ...argv],
     { cwd, stdin: 'pipe', stdout: 'ignore', stderr: 'ignore' },
   );
   const { net } = JSON.parse(
@@ -443,6 +444,158 @@ test('a tampered migration checksum exits 70 with a db line and never listens', 
       child.kill();
       await child.exited;
     }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+// Runs the gateway child role directly (`--service gateway`, no supervisor) in `dir`: how it ended within 8 s, its stderr, and whether its redirect port answers while it runs.
+async function childStartup(dir: string, port: number) {
+  const child = Bun.spawn(
+    ['/usr/bin/env', '-i', join(dir, 'api-gateway'), '--service', 'gateway'],
+    { cwd: dir, stdout: 'ignore', stderr: 'pipe' },
+  );
+  try {
+    const code = await Promise.race([
+      child.exited,
+      Bun.sleep(8000).then(() => 'timeout' as const),
+    ]);
+    const stderr =
+      code === 'timeout' ? '' : await new Response(child.stderr).text();
+    return { code, stderr, listening: await redirectListenerReady(port) };
+  } finally {
+    child.kill();
+    await child.exited;
+  }
+}
+
+// Creates <base>/data/app.sqlite with the state the test arranges (an empty file when `arrange` does nothing).
+async function databaseFile(dir: string, arrange: (db: Database) => void) {
+  await mkdir(join(dir, 'data'), { mode: 0o700 });
+  const db = new Database(join(dir, 'data', 'app.sqlite'));
+  try {
+    arrange(db);
+  } finally {
+    db.close();
+  }
+}
+
+// Changes the database file of a base the supervisor already booted.
+function editDatabase(dir: string, sql: string) {
+  const db = new Database(join(dir, 'data', 'app.sqlite'));
+  try {
+    db.run(sql);
+  } finally {
+    db.close();
+  }
+}
+
+// Direct read of the SQLite file: the app_meta rows as the database holds them.
+const appMetaRows = (dir: string) => {
+  const db = new Database(join(dir, 'data', 'app.sqlite'), { readonly: true });
+  try {
+    return db.query('SELECT key, value FROM app_meta ORDER BY key').all() as {
+      key: string;
+      value: string;
+    }[];
+  } finally {
+    db.close();
+  }
+};
+
+test('the gateway child on a never-migrated database exits 70 with one db line saying it is not migrated and never listens', async () => {
+  // Arrange: an empty database file, no schema_migrations.
+  const { dir, port } = await makeGatewayBase();
+  try {
+    await databaseFile(dir, () => {});
+    // Act.
+    const run = await childStartup(dir, port);
+    // Assert.
+    expect(run.code).toBe(70);
+    expect(run.stderr.trim().split('\n')).toHaveLength(1);
+    expect(run.stderr).toStartWith('db: ');
+    expect(run.stderr).toContain('not migrated');
+    expect(run.listening).toBe(false);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('the gateway child on a database newer than this build exits 70 with one db line saying it is newer and never listens', async () => {
+  // Arrange: the supervisor boot, then a migration version this build does not ship.
+  const { dir, port } = await makeGatewayBase();
+  try {
+    await runGateway(dir, port, async () => {});
+    editDatabase(
+      dir,
+      "INSERT INTO schema_migrations (version, name, checksum, applied_at, runtime_version, duration_ms) VALUES (2, '0002_future.sql', 'future', '2026-11-30T00:00:00Z', 'future', 0)",
+    );
+    // Act.
+    const run = await childStartup(dir, port);
+    // Assert.
+    expect(run.code).toBe(70);
+    expect(run.stderr.trim().split('\n')).toHaveLength(1);
+    expect(run.stderr).toStartWith('db: ');
+    expect(run.stderr).toContain('newer than this build');
+    expect(run.listening).toBe(false);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('the gateway child whose last applied checksum differs exits 70 with one db line naming the checksum and never listens', async () => {
+  // Arrange: the supervisor boot, then the stored checksum of the last applied migration changed.
+  const { dir, port } = await makeGatewayBase();
+  try {
+    await runGateway(dir, port, async () => {});
+    editDatabase(
+      dir,
+      "UPDATE schema_migrations SET checksum = 'tampered' WHERE version = 1",
+    );
+    // Act.
+    const run = await childStartup(dir, port);
+    // Assert.
+    expect(run.code).toBe(70);
+    expect(run.stderr.trim().split('\n')).toHaveLength(1);
+    expect(run.stderr).toStartWith('db: ');
+    expect(run.stderr).toContain('checksum');
+    expect(run.stderr).toContain('tampered');
+    expect(run.listening).toBe(false);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('a supervised boot writes the app_meta runtime_version row', async () => {
+  // Arrange and Act: the full gateway boots once.
+  const { dir, port } = await makeGatewayBase();
+  try {
+    await runGateway(dir, port, async () => {});
+    // Assert: the row is there after the supervisor's boot.
+    expect(appMetaRows(dir)).toEqual([
+      { key: 'runtime_version', value: Bun.version },
+    ]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('a gateway child boot never writes app_meta', async () => {
+  // Arrange: the supervisor boot creates the certificates and the row; the test then removes the row.
+  const { dir, port } = await makeGatewayBase();
+  try {
+    await runGateway(dir, port, async () => {});
+    editDatabase(dir, "DELETE FROM app_meta WHERE key = 'runtime_version'");
+    // Act: the child role alone boots until its redirect port answers, then the rows are read.
+    const rows = await runGateway(
+      dir,
+      port,
+      async () => appMetaRows(dir),
+      [],
+      ['--service', 'gateway'],
+    );
+    // Assert.
+    expect(rows).toEqual([]);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
