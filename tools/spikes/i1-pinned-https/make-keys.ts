@@ -4,27 +4,18 @@
 import { createHash, X509Certificate } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createCa, issueLeaf } from '../../../libs/tls/src/index.ts';
+import { selfSigned } from '../../../tests/api-gateway/src/self-signed.js';
 
-const out = process.argv[2];
-if (out === undefined) {
+const outArg = process.argv[2];
+if (outArg === undefined) {
   process.stderr.write('usage: bun make-keys.ts <scratch dir>\n');
   process.exit(2);
 }
+const out: string = outArg;
 
-// issueLeaf demands one name; it is deliberately not the LAN IP.
-// Each pair has its own throwaway CA that is never sent or written.
+// Two independent self-signed pairs; the certificate carries no LAN IP, so the pin replaces the name check.
 function pair(label: 'a' | 'b'): string {
-  const now = new Date();
-  const ca = createCa({ commonName: `i1-ca-${label}`, years: 1, now });
-  const leaf = issueLeaf({
-    ca,
-    commonName: `i1-${label}`,
-    dnsNames: [`i1-${label}.invalid`],
-    ipAddresses: [],
-    days: 30,
-    now,
-  });
+  const leaf = selfSigned();
   const dir = join(out, label);
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   writeFileSync(join(dir, 'key.pem'), leaf.keyPem, { mode: 0o600 });

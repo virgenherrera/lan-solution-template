@@ -1,6 +1,8 @@
 import { isIP } from 'node:net';
 import { z } from 'zod';
-import { HOST_NAME_PATTERN } from '@lan-solution-template/tls';
+
+const HOST_NAME_PATTERN =
+  /^(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))*$/i;
 
 const plainFileName = z
   .string()
@@ -21,17 +23,13 @@ const sanName = z
 const positiveMs = z.int().min(1).max(86_400_000);
 
 export const configSchema = z.strictObject({
-  net: z
-    .strictObject({
-      bind: z.union([z.ipv4(), z.ipv6()]),
-      httpPort: z.int().min(1).max(65535),
-      httpsPort: z.int().min(1).max(65535),
-    })
-    .refine((net) => net.httpPort !== net.httpsPort, {
-      path: ['httpsPort'],
-      message: 'must differ from httpPort',
-    }),
-  tls: z.strictObject({ extraNames: z.array(sanName) }),
+  net: z.strictObject({
+    bind: z.union([z.ipv4(), z.ipv6()]),
+    port: z.int().min(1).max(65535),
+  }),
+  tls: z
+    .strictObject({ keyFile: plainFileName, certFile: plainFileName })
+    .optional(),
   db: z.discriminatedUnion('engine', [
     z.strictObject({ engine: z.literal('sqlite'), file: plainFileName }),
     z.strictObject({
@@ -51,7 +49,6 @@ export const configSchema = z.strictObject({
     maxRestarts: z.int().min(0).max(1000),
     stableResetMs: positiveMs,
     stopGraceMs: positiveMs,
-    certCheckIntervalMs: positiveMs,
   }),
 });
 

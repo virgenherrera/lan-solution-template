@@ -1,7 +1,6 @@
 import type { ConfigData } from '@lan-solution-template/config';
 import { type DynamicModule, Module } from '@nestjs/common';
 import { GATEWAY_CONFIG } from '../config/config.tokens.js';
-import { CertRenewalScheduler } from './cert-renewal.scheduler.js';
 import { ChildProcessService } from './child-process.service.js';
 import { ProcessSignals } from './process-signals.service.js';
 import { RestartGovernor } from './restart-governor.service.js';
@@ -43,12 +42,6 @@ export class SupervisorModule {
           inject: [SupervisorState, SupervisorOutput],
         },
         {
-          provide: CertRenewalScheduler,
-          useFactory: (cfg: ConfigData, state: SupervisorState) =>
-            new CertRenewalScheduler(cfg, state),
-          inject: [GATEWAY_CONFIG, SupervisorState],
-        },
-        {
           provide: SupervisorService,
           useFactory: (
             cfg: ConfigData,
@@ -59,7 +52,6 @@ export class SupervisorModule {
             output: SupervisorOutput,
             signals: ProcessSignals,
             stdin: StdinCommandReader,
-            certs: CertRenewalScheduler,
           ) =>
             new SupervisorService(
               cfg,
@@ -70,7 +62,6 @@ export class SupervisorModule {
               output,
               signals,
               stdin,
-              certs,
             ),
           inject: [
             GATEWAY_CONFIG,
@@ -81,7 +72,6 @@ export class SupervisorModule {
             SupervisorOutput,
             ProcessSignals,
             StdinCommandReader,
-            CertRenewalScheduler,
           ],
         },
       ],

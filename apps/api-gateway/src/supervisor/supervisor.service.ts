@@ -1,7 +1,6 @@
 import type { ChildProcess } from 'node:child_process';
 import type { ConfigData } from '@lan-solution-template/config';
 import { EXIT_TEMPFAIL } from '../process/exit-codes.js';
-import { CertRenewalScheduler } from './cert-renewal.scheduler.js';
 import { ChildProcessService } from './child-process.service.js';
 import { ProcessSignals } from './process-signals.service.js';
 import { RestartGovernor } from './restart-governor.service.js';
@@ -22,16 +21,14 @@ export class SupervisorService {
     private readonly output: SupervisorOutput,
     private readonly signals: ProcessSignals,
     private readonly stdin: StdinCommandReader,
-    private readonly certs: CertRenewalScheduler,
   ) {}
 
-  run(checkCerts: () => string | undefined): Promise<number> {
+  run(): Promise<number> {
     return new Promise((resolve) => {
       this.resolveRun = resolve;
       this.signals.onStop((signal) => this.stop(signal));
       this.signals.onStdoutClosed(() => this.stop('stdout closed'));
       this.stdin.start((why) => this.stop(why));
-      this.certs.start(() => this.tick(checkCerts));
       this.start();
     });
   }
@@ -48,7 +45,6 @@ export class SupervisorService {
     clearTimeout(s.stableTimer);
     clearTimeout(s.restartTimer);
     clearTimeout(s.graceTimer);
-    this.certs.stop();
     const resolve = this.resolveRun;
     this.output.flush(() => resolve?.(code));
   }
@@ -78,52 +74,6 @@ export class SupervisorService {
       reason: detail,
     });
     s.restartTimer = setTimeout(() => this.start(), delayMs);
-  }
-
-  private renewChild(reason: string): void {
-    const s = this.state;
-    const old = s.child;
-    if (old === undefined || s.stopping || s.finished) return;
-    s.pendingReason = undefined;
-    s.childReady = false;
-    s.child = undefined;
-    s.retiring = old;
-    clearTimeout(s.readyTimer);
-    clearTimeout(s.stableTimer);
-    this.output.emit('restarting', {
-      reason,
-      restarts: this.governor.count(Date.now()),
-    });
-    const kill = setTimeout(() => {
-      this.output.log(
-        `child ${old.pid} ignored shutdown for ${this.cfg.stopGraceMs} ms, killing its process group`,
-      );
-      this.children.killGroup(old);
-    }, this.cfg.stopGraceMs);
-    old.once('exit', () => {
-      clearTimeout(kill);
-      s.retiring = undefined;
-      if (s.stopping) {
-        this.output.emit('stopped');
-        return this.finish(0);
-      }
-      this.start();
-    });
-    this.ipc.sendShutdown(old);
-  }
-
-  private tick(checkCerts: () => string | undefined): void {
-    const s = this.state;
-    if (s.stopping || s.finished) return;
-    try {
-      s.pendingReason = checkCerts() ?? s.pendingReason;
-    } catch (error) {
-      this.output.log(
-        `certificate check failed: ${error instanceof Error ? error.message : String(error)}`,
-      );
-    }
-    if (s.pendingReason !== undefined && s.childReady)
-      this.renewChild(s.pendingReason);
   }
 
   private start(): void {
@@ -171,7 +121,6 @@ export class SupervisorService {
         () => this.governor.reset(),
         this.cfg.stableResetMs,
       );
-      if (s.pendingReason !== undefined) this.renewChild(s.pendingReason);
     });
     c.on('error', (error) => {
       this.output.log(`child error: ${error.message}`);
@@ -192,7 +141,7 @@ export class SupervisorService {
     clearTimeout(s.restartTimer);
     clearTimeout(s.readyTimer);
     clearTimeout(s.stableTimer);
-    const c = s.child ?? s.retiring;
+    const c = s.child;
     if (c === undefined) {
       this.output.emit('stopped');
       return this.finish(0);

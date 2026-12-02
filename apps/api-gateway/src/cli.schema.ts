@@ -3,9 +3,6 @@ import { z } from 'zod';
 export const cliSchema = z.union([
   z.tuple([]).transform(() => 'supervise' as const),
   z
-    .tuple([z.literal('--generate-certs')])
-    .transform(() => 'generate-certs' as const),
-  z
     .tuple([z.literal('--service'), z.literal('gateway')])
     .transform(() => 'gateway' as const),
 ]);

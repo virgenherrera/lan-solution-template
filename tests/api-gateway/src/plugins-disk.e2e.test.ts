@@ -8,7 +8,7 @@ import {
   rm,
   writeFile,
 } from 'node:fs/promises';
-import { request as httpsRequest } from 'node:https';
+import { request as httpRequest } from 'node:http';
 import { type AddressInfo, type Server, createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -44,18 +44,16 @@ async function freePorts(count: number): Promise<number[]> {
 async function makeBase(): Promise<{
   dir: string;
   port: number;
-  httpsPort: number;
 }> {
   const dir = await mkdtemp(join(await realpath(tmpdir()), 'plugins-e2e-'));
   await copyFile(binary, join(dir, 'api-gateway'));
   await chmod(join(dir, 'api-gateway'), 0o755);
-  const [port, httpsPort] = (await freePorts(2)) as [number, number];
+  const [port] = (await freePorts(1)) as [number];
   await mkdir(join(dir, 'config'));
   await writeFile(
     join(dir, 'config', 'config.json'),
     JSON.stringify({
-      net: { bind: '127.0.0.1', httpPort: port, httpsPort },
-      tls: { extraNames: [] },
+      net: { bind: '127.0.0.1', port },
       db: { engine: 'sqlite', file: 'app.sqlite' },
       supervisor: {
         readyTimeoutMs: 30000,
@@ -64,17 +62,15 @@ async function makeBase(): Promise<{
         maxRestarts: 5,
         stableResetMs: 60000,
         stopGraceMs: 5000,
-        certCheckIntervalMs: 86400000,
       },
     }),
   );
-  return { dir, port, httpsPort };
+  return { dir, port };
 }
 
 async function runGateway<T>(
   dir: string,
   port: number,
-  httpsPort: number,
   act: (base: string) => Promise<T>,
 ): Promise<T> {
   const cwd = await mkdtemp(join(await realpath(tmpdir()), 'plugins-e2e-cwd-'));
@@ -84,21 +80,13 @@ async function runGateway<T>(
     stdout: 'ignore',
     stderr: 'ignore',
   });
-  const base = `https://127.0.0.1:${httpsPort}`;
+  const base = `http://127.0.0.1:${port}`;
   try {
     let ready = false;
     for (let attempt = 0; attempt < 100 && !ready; attempt += 1) {
       if (child.exitCode !== null)
         throw new Error(`gateway exited early with code ${child.exitCode}`);
-      ready = await fetch(`http://127.0.0.1:${port}/`, {
-        redirect: 'manual',
-      }).then(
-        async (res) => {
-          await res.body?.cancel();
-          return res.status === 308;
-        },
-        () => false,
-      );
+      ready = await portOpen(port);
       if (!ready) await Bun.sleep(100);
     }
     if (!ready) throw new Error(`gateway never became ready on ${port}`);
@@ -110,50 +98,53 @@ async function runGateway<T>(
   }
 }
 
-async function tfetch(
-  dir: string,
-  url: string,
-  init: RequestInit = {},
-): Promise<Response> {
-  const ca = await Bun.file(join(dir, 'certs', 'ca.crt')).text();
-  return fetch(url, { ...init, tls: { ca } } as RequestInit);
+async function portOpen(port: number): Promise<boolean> {
+  return Bun.connect({
+    hostname: '127.0.0.1',
+    port,
+    socket: { data() {} },
+  }).then(
+    (socket) => {
+      socket.end();
+      return true;
+    },
+    () => false,
+  );
 }
 
+const tfetch = (url: string, init: RequestInit = {}): Promise<Response> =>
+  fetch(url, init);
+
 function rawGet(
-  dir: string,
-  httpsPort: number,
+  port: number,
   path: string,
 ): Promise<{ status: number; body: string }> {
   return new Promise((done, fail) => {
-    void Bun.file(join(dir, 'certs', 'ca.crt'))
-      .text()
-      .then((ca) => {
-        const req = httpsRequest(
-          { host: '127.0.0.1', port: httpsPort, path, method: 'GET', ca },
-          (res) => {
-            const chunks: Buffer[] = [];
-            res.on('data', (c: Buffer) => chunks.push(c));
-            res.on('end', () =>
-              done({
-                status: res.statusCode ?? 0,
-                body: Buffer.concat(chunks).toString('utf8'),
-              }),
-            );
-          },
+    const req = httpRequest(
+      { host: '127.0.0.1', port, path, method: 'GET' },
+      (res) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (c: Buffer) => chunks.push(c));
+        res.on('end', () =>
+          done({
+            status: res.statusCode ?? 0,
+            body: Buffer.concat(chunks).toString('utf8'),
+          }),
         );
-        req.on('error', fail);
-        req.end();
-      }, fail);
+      },
+    );
+    req.on('error', fail);
+    req.end();
   });
 }
 
-test('a file under base/plugins is served over https with the embedded-asset rules, and a directory is not listed', async () => {
-  const { dir, port, httpsPort } = await makeBase();
+test('a file under base/plugins is served over http with the embedded-asset rules, and a directory is not listed', async () => {
+  const { dir, port } = await makeBase();
   try {
-    await runGateway(dir, port, httpsPort, async (base) => {
+    await runGateway(dir, port, async (base) => {
       const remoteUrl = `${base}/plugins/acme-remote/0123abcd/remoteEntry.json`;
       const moduleUrl = `${base}/plugins/acme-remote/0123abcd/widget.js`;
-      const before = await tfetch(dir, remoteUrl);
+      const before = await tfetch(remoteUrl);
       await before.body?.cancel();
       expect(before.status).toBe(404);
 
@@ -169,7 +160,7 @@ test('a file under base/plugins is served over https with the embedded-asset rul
         moduleSource,
       );
 
-      const entry = await tfetch(dir, remoteUrl);
+      const entry = await tfetch(remoteUrl);
       expect(entry.status).toBe(200);
       expect(entry.headers.get('content-type')).toContain('application/json');
       expect(entry.headers.get('cache-control')).toBe('no-cache');
@@ -177,18 +168,18 @@ test('a file under base/plugins is served over https with the embedded-asset rul
       expect(etag).toMatch(/^"[0-9a-f]{32}"$/);
       expect(await entry.text()).toBe(manifest);
 
-      const revalidated = await tfetch(dir, remoteUrl, {
+      const revalidated = await tfetch(remoteUrl, {
         headers: { 'If-None-Match': etag! },
       });
       expect(revalidated.status).toBe(304);
       await revalidated.body?.cancel();
 
-      const mod = await tfetch(dir, moduleUrl);
+      const mod = await tfetch(moduleUrl);
       expect(mod.status).toBe(200);
       expect(mod.headers.get('content-type')).toContain('text/javascript');
       expect(await mod.text()).toBe(moduleSource);
 
-      const listing = await tfetch(dir, `${base}/plugins/acme-remote/`);
+      const listing = await tfetch(`${base}/plugins/acme-remote/`);
       expect(listing.status).toBe(404);
       await listing.body?.cancel();
     });
@@ -198,18 +189,13 @@ test('a file under base/plugins is served over https with the embedded-asset rul
 });
 
 test('a traversal path and a missing plugins dir are rejected without leaking a path', async () => {
-  const { dir, port, httpsPort } = await makeBase();
+  const { dir, port } = await makeBase();
   try {
-    await runGateway(dir, port, httpsPort, async () => {
-      const traversal = await rawGet(dir, httpsPort, '/plugins/../api-gateway');
-      const encoded = await rawGet(
-        dir,
-        httpsPort,
-        '/plugins/%2e%2e/%2e%2e/api-gateway',
-      );
+    await runGateway(dir, port, async () => {
+      const traversal = await rawGet(port, '/plugins/../api-gateway');
+      const encoded = await rawGet(port, '/plugins/%2e%2e/%2e%2e/api-gateway');
       const missing = await rawGet(
-        dir,
-        httpsPort,
+        port,
         '/plugins/acme-remote/0123abcd/remoteEntry.json',
       );
 

@@ -1,5 +1,4 @@
 import { Database } from 'bun:sqlite';
-import { X509Certificate, createHash, createPrivateKey } from 'node:crypto';
 import { expect, test } from 'bun:test';
 import {
   chmod,
@@ -11,12 +10,11 @@ import {
   stat,
   writeFile,
 } from 'node:fs/promises';
-import { request as httpsRequest } from 'node:https';
+import { request as httpRequest } from 'node:http';
 import { type AddressInfo, type Server, createServer } from 'node:net';
-import { hostname as machineHostname, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { connect } from 'node:tls';
-import { createCa, issueLeaf, wantedNames } from '@lan-solution-template/tls';
+import { selfSigned } from './self-signed.js';
 
 const binary = resolve(import.meta.dir, '../../../dist/api-gateway');
 
@@ -44,22 +42,26 @@ async function freePort(): Promise<number> {
   return (await freePorts(1))[0]!;
 }
 
-// Two distinct free ports, for an HTTP and an HTTPS listener.
-async function twoFreePorts(): Promise<[number, number]> {
-  const [first, second] = await freePorts(2);
-  return [first!, second!];
-}
-
-// Ready means the redirect listener itself answered 308; a refused connection or any other answer is not the gateway.
-async function redirectListenerReady(port: number): Promise<boolean> {
-  return fetch(`http://127.0.0.1:${port}/`, { redirect: 'manual' }).then(
-    async (res) => {
-      await res.body?.cancel();
-      return res.status === 308;
+// Ready means the gateway port accepts a TCP connection; it is opened last, right before the ready message.
+async function portOpen(port: number): Promise<boolean> {
+  return Bun.connect({
+    hostname: '127.0.0.1',
+    port,
+    socket: { data() {} },
+  }).then(
+    (socket) => {
+      socket.end();
+      return true;
     },
     () => false,
   );
 }
+
+const exists = (path: string) =>
+  stat(path).then(
+    () => true,
+    () => false,
+  );
 
 // Copies the binary into a fresh base dir; `config` (when not null) becomes <base>/config/config.json.
 async function makeBase(config: string | null): Promise<string> {
@@ -81,55 +83,43 @@ const supervisorDefaults = {
   maxRestarts: 5,
   stableResetMs: 60000,
   stopGraceMs: 5000,
-  certCheckIntervalMs: 86400000,
 };
 
+// `tls` undefined leaves the block out: plain http.
 const netConfig = (
   port: number,
   extra: Record<string, unknown> = {},
   db: Record<string, unknown> = { engine: 'sqlite', file: 'app.sqlite' },
-  tls: Record<string, unknown> = { extraNames: [] },
+  tls: Record<string, unknown> | undefined = undefined,
   supervisor: Record<string, unknown> = {},
 ) =>
   JSON.stringify({
-    net: { bind: '127.0.0.1', httpPort: port, httpsPort: port + 1, ...extra },
-    tls,
+    net: { bind: '127.0.0.1', port, ...extra },
+    ...(tls === undefined ? {} : { tls }),
     db,
     supervisor: { ...supervisorDefaults, ...supervisor },
   });
 
-// Fresh base with the binary and a valid config on two free ports.
+// Fresh base with the binary and a valid config on one free port.
 async function makeGatewayBase(
   db?: Record<string, unknown>,
   tls?: Record<string, unknown>,
   supervisor?: Record<string, unknown>,
 ) {
   const dir = await makeBase(null);
-  const [port, httpsPort] = await twoFreePorts();
+  const port = await freePort();
   await mkdir(join(dir, 'config'));
   await writeFile(
     join(dir, 'config', 'config.json'),
-    netConfig(port, { httpsPort }, db, tls, supervisor),
+    netConfig(port, {}, db, tls, supervisor),
   );
-  return { dir, port, httpsPort };
+  return { dir, port };
 }
 
-// Origins whose generated CA is trusted: fetch verifies against that CA only, verification is never disabled.
-const trustedCa = new Map<string, string>();
-function tfetch(url: string, init: RequestInit = {}): Promise<Response> {
-  const ca = trustedCa.get(new URL(url).origin);
-  return fetch(
-    url,
-    ca === undefined ? init : ({ ...init, tls: { ca } } as RequestInit),
-  );
-}
+const tfetch = (url: string, init: RequestInit = {}): Promise<Response> =>
+  fetch(url, init);
 
-const caPath = (dir: string) => join(dir, 'certs', ['ca', 'crt'].join('.'));
-const leafPath = (dir: string) => join(dir, 'certs', ['leaf', 'crt'].join('.'));
-const keyPaths = (dir: string) =>
-  ['ca', 'leaf'].map((n) => join(dir, 'certs', `${n}.${'key'}`));
-
-// Starts the binary in `dir` from an unrelated cwd with a minimal environment, runs `act` with the HTTPS base URL, stops it (no cleanup of `dir`).
+// Starts the binary in `dir` from an unrelated cwd with a minimal environment, runs `act` with the base URL (https only when the config has a tls block), stops it (no cleanup of `dir`).
 async function runGateway<T>(
   dir: string,
   port: number,
@@ -142,27 +132,22 @@ async function runGateway<T>(
     ['/usr/bin/env', '-i', ...env, join(dir, 'api-gateway'), ...argv],
     { cwd, stdin: 'pipe', stdout: 'ignore', stderr: 'ignore' },
   );
-  const { net } = JSON.parse(
+  const config = JSON.parse(
     await Bun.file(join(dir, 'config', 'config.json')).text(),
-  ) as { net: { httpsPort: number } };
-  const base = `https://127.0.0.1:${net.httpsPort}`;
+  ) as { tls?: unknown };
+  const base = `${config.tls === undefined ? 'http' : 'https'}://127.0.0.1:${port}`;
   try {
-    // The redirect listener starts after the HTTPS one, so its 308 means both are up.
     let ready = false;
     for (let attempt = 0; attempt < 100 && !ready; attempt += 1) {
       if (child.exitCode !== null)
         throw new Error(`gateway exited early with code ${child.exitCode}`);
-      ready = await redirectListenerReady(port);
+      ready = await portOpen(port);
       if (!ready) await Bun.sleep(100);
     }
     if (!ready)
-      throw new Error(
-        `gateway never answered 308 on port ${port} after 100 attempts`,
-      );
-    trustedCa.set(base, await Bun.file(caPath(dir)).text());
+      throw new Error(`gateway never opened port ${port} after 100 attempts`);
     return await act(base);
   } finally {
-    trustedCa.delete(base);
     child.kill();
     await child.exited;
     await rm(cwd, { recursive: true, force: true });
@@ -332,10 +317,10 @@ test('a config with an unknown key exits 78', async () => {
   expect(stderr).toStartWith('config: ');
 });
 
-test('an httpPort out of range exits 78', async () => {
+test('a port out of range exits 78', async () => {
   const { code, stderr } = await startupFailure(netConfig(70000));
   expect(code).toBe(78);
-  expect(stderr).toContain('net.httpPort');
+  expect(stderr).toContain('net.port');
 });
 
 test('a PORT env different from the config is ignored', async () => {
@@ -350,6 +335,145 @@ test('a PORT env different from the config is ignored', async () => {
   );
   expect(res.status).toBe(200);
   expect(otherOpen).toBe(false);
+});
+
+// ---- Transport: http by default, https only from configured files ----
+
+const tlsBlock = { keyFile: 'gw-private', certFile: 'gw-public' };
+
+async function writeTlsFiles(dir: string, only?: 'key' | 'cert') {
+  const { keyPem, certPem } = selfSigned();
+  await mkdir(join(dir, 'certs'), { recursive: true });
+  if (only !== 'cert')
+    await writeFile(join(dir, 'certs', tlsBlock.keyFile), keyPem);
+  if (only !== 'key')
+    await writeFile(join(dir, 'certs', tlsBlock.certFile), certPem);
+  return certPem;
+}
+
+test('without a tls block the gateway serves plain http on net.port', async () => {
+  const { dir, port } = await makeGatewayBase();
+  try {
+    const outcome = await runGateway(dir, port, async (base) => ({
+      base,
+      res: await fetch(`${base}/api/health`),
+    }));
+    expect(outcome.base).toBe(`http://127.0.0.1:${port}`);
+    expect(outcome.res.status).toBe(200);
+    expect(await outcome.res.json()).toEqual({ status: 'ok' });
+    expect(await exists(join(dir, 'certs'))).toBe(false);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('with tls files the gateway serves https on net.port, trusted only through the configured certificate, and starts no redirect listener', async () => {
+  const { dir, port } = await makeGatewayBase(undefined, tlsBlock);
+  try {
+    const certPem = await writeTlsFiles(dir);
+    const outcome = await runGateway(dir, port, async (base) => ({
+      base,
+      trusted: await fetch(`${base}/api/health`, {
+        tls: { ca: certPem },
+      } as RequestInit),
+      untrusted: await fetch(`${base}/api/health`).then(
+        () => 'answered',
+        () => 'refused',
+      ),
+      plainHttp: await fetch(`http://127.0.0.1:${port}/`, {
+        redirect: 'manual',
+      }).then(
+        (res) => res.status,
+        () => 'refused',
+      ),
+    }));
+    expect(outcome.base).toBe(`https://127.0.0.1:${port}`);
+    expect(outcome.trusted.status).toBe(200);
+    expect(await outcome.trusted.json()).toEqual({ status: 'ok' });
+    expect(outcome.untrusted).toBe('refused');
+    expect(outcome.plainHttp).toBe('refused');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test.each([
+  ['key file', 'cert' as const],
+  ['certificate file', 'key' as const],
+  ['both files', undefined],
+])(
+  'a configured tls %s missing exits 70 with one tls line, never listens and creates no certificate',
+  async (_label, present) => {
+    const { dir, port } = await makeGatewayBase(undefined, tlsBlock);
+    try {
+      if (present !== undefined) await writeTlsFiles(dir, present);
+      const run = await childStartup(dir, port);
+      expect(run.code).toBe(70);
+      expect(run.stderr).toStartWith('tls: ');
+      expect(run.stderr.trim().split('\n')).toHaveLength(1);
+      expect(run.listening).toBe(false);
+      expect(await exists(join(dir, 'certs', tlsBlock.keyFile))).toBe(
+        present === 'key',
+      );
+      expect(await exists(join(dir, 'certs', tlsBlock.certFile))).toBe(
+        present === 'cert',
+      );
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  },
+);
+
+test('the supervisor with a configured but missing tls file never reports running and never listens', async () => {
+  const outcome = await withSupervisor(
+    { maxRestarts: 1 },
+    async ({ proc, port, statuses }) => {
+      const code = await proc.exited;
+      return {
+        code,
+        states: statuses().map((s) => s.state),
+        listening: await portOpen(port),
+      };
+    },
+    async () => {},
+    tlsBlock,
+  );
+  expect(outcome.code).toBe(75);
+  expect(outcome.states).toEqual(['starting', 'restarting', 'failed']);
+  expect(outcome.listening).toBe(false);
+});
+
+test.each([
+  [
+    'a key file with a separator',
+    { keyFile: 'a/gw-private', certFile: 'gw-public' },
+    'tls.keyFile',
+  ],
+  [
+    'an empty certificate file',
+    { keyFile: 'gw-private', certFile: '' },
+    'tls.certFile',
+  ],
+  ['the removed extraNames entry', { extraNames: [] }, 'tls'],
+])(
+  'a tls block with %s exits 78 naming the field',
+  async (_label, tls, field) => {
+    const { code, stderr } = await startupFailure(
+      netConfig(await freePort(), {}, undefined, tls),
+    );
+    expect(code).toBe(78);
+    expect(stderr).toStartWith('config: ');
+    expect(stderr).toContain(field);
+  },
+);
+
+test('a net block that still carries httpPort and httpsPort exits 78', async () => {
+  const port = await freePort();
+  const { code, stderr } = await startupFailure(
+    netConfig(port, { httpPort: port, httpsPort: port + 1 }),
+  );
+  expect(code).toBe(78);
+  expect(stderr).toContain('net');
 });
 
 // ---- Persistence (SQLite) ----
@@ -374,17 +498,17 @@ const migrationRows = (file: string) => {
   }
 };
 
-test('first boot creates data, logs and certs with mode 0700 and the database file, and never config', async () => {
+test('first boot creates data and logs with mode 0700 and the database file, and never config', async () => {
   const { dir, port } = await makeGatewayBase();
   try {
     await runGateway(dir, port, async () => {});
     const modes = await Promise.all(
-      ['data', 'logs', 'certs'].map(
+      ['data', 'logs'].map(
         async (n) => (await stat(join(dir, n))).mode & 0o777,
       ),
     );
     const file = await stat(join(dir, 'data', 'app.sqlite'));
-    expect(modes).toEqual([0o700, 0o700, 0o700]);
+    expect(modes).toEqual([0o700, 0o700]);
     expect(file.isFile()).toBe(true);
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -449,7 +573,7 @@ test('a tampered migration checksum exits 70 with a db line and never listens', 
   }
 });
 
-// Runs the gateway child role directly (`--service gateway`, no supervisor) in `dir`: how it ended within 8 s, its stderr, and whether its redirect port answers while it runs.
+// Runs the gateway child role directly (`--service gateway`, no supervisor) in `dir`: how it ended within 8 s, its stderr, and whether its port answers while it runs.
 async function childStartup(dir: string, port: number) {
   const child = Bun.spawn(
     ['/usr/bin/env', '-i', join(dir, 'api-gateway'), '--service', 'gateway'],
@@ -462,7 +586,7 @@ async function childStartup(dir: string, port: number) {
     ]);
     const stderr =
       code === 'timeout' ? '' : await new Response(child.stderr).text();
-    return { code, stderr, listening: await redirectListenerReady(port) };
+    return { code, stderr, listening: await portOpen(port) };
   } finally {
     child.kill();
     await child.exited;
@@ -607,12 +731,12 @@ test('a supervised boot writes the app_meta runtime_version row', async () => {
 });
 
 test('a gateway child boot never writes app_meta', async () => {
-  // Arrange: the supervisor boot creates the certificates and the row; the test then removes the row.
+  // Arrange: the supervisor boot creates the row; the test then removes the row.
   const { dir, port } = await makeGatewayBase();
   try {
     await runGateway(dir, port, async () => {});
     editDatabase(dir, "DELETE FROM app_meta WHERE key = 'runtime_version'");
-    // Act: the child role alone boots until its redirect port answers, then the rows are read.
+    // Act: the child role alone boots until its port answers, then the rows are read.
     const rows = await runGateway(
       dir,
       port,
@@ -730,234 +854,6 @@ test.each([
   expect(status).toBe(400);
 });
 
-// ---- TLS and HTTPS gateway ----
-
-// Runs `api-gateway --generate-certs` in `dir` with a minimal environment.
-async function generateCerts(dir: string) {
-  const child = Bun.spawn(
-    ['/usr/bin/env', '-i', join(dir, 'api-gateway'), '--generate-certs'],
-    { cwd: dir, stdout: 'pipe', stderr: 'pipe' },
-  );
-  try {
-    const code = await Promise.race([
-      child.exited,
-      Bun.sleep(30_000).then(() => {
-        throw new Error('--generate-certs did not exit within 30 s');
-      }),
-    ]);
-    return {
-      code,
-      stdout: await new Response(child.stdout).text(),
-      stderr: await new Response(child.stderr).text(),
-    };
-  } finally {
-    child.kill();
-    await child.exited;
-  }
-}
-
-const mode = async (path: string) => (await stat(path)).mode & 0o777;
-const exists = (path: string) =>
-  stat(path).then(
-    () => true,
-    () => false,
-  );
-
-test('--generate-certs prints the CA fingerprint and path as one JSON line and exits 0 without a listener or database', async () => {
-  const { dir, port, httpsPort } = await makeGatewayBase();
-  try {
-    const run = await generateCerts(dir);
-    const line = JSON.parse(run.stdout) as {
-      caSha256: string;
-      caCertPath: string;
-    };
-    const expected = createHash('sha256')
-      .update(new X509Certificate(await Bun.file(caPath(dir)).text()).raw)
-      .digest('hex');
-    const listening = await Promise.all(
-      [port, httpsPort].map((p) =>
-        fetch(`http://127.0.0.1:${p}/`).then(
-          () => true,
-          () => false,
-        ),
-      ),
-    );
-    expect(run.code).toBe(0);
-    expect(run.stdout.trim().split('\n')).toHaveLength(1);
-    expect(line.caSha256).toBe(expected);
-    expect(line.caCertPath).toBe(caPath(dir));
-    expect(listening).toEqual([false, false]);
-    expect(await exists(join(dir, 'data'))).toBe(false);
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-});
-
-test('--generate-certs writes the files with private keys 0600 and the directory 0700', async () => {
-  const { dir } = await makeGatewayBase();
-  try {
-    await generateCerts(dir);
-    const modes = await Promise.all(keyPaths(dir).map(mode));
-    const certs = await Promise.all([caPath(dir), leafPath(dir)].map(exists));
-    expect(await mode(join(dir, 'certs'))).toBe(0o700);
-    expect(modes).toEqual([0o600, 0o600]);
-    expect(certs).toEqual([true, true]);
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-});
-
-test('a second --generate-certs leaves the CA certificate byte-identical', async () => {
-  const { dir } = await makeGatewayBase();
-  try {
-    await generateCerts(dir);
-    const first = await Bun.file(caPath(dir)).bytes();
-    const second = await generateCerts(dir);
-    expect(second.code).toBe(0);
-    expect(await Bun.file(caPath(dir)).bytes()).toEqual(first);
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-});
-
-test('a changed extraNames reissues the leaf and keeps the CA', async () => {
-  const { dir, port, httpsPort } = await makeGatewayBase();
-  try {
-    await generateCerts(dir);
-    const ca = await Bun.file(caPath(dir)).bytes();
-    const leaf = await Bun.file(leafPath(dir)).bytes();
-    await writeFile(
-      join(dir, 'config', 'config.json'),
-      netConfig(port, { httpsPort }, undefined, { extraNames: ['box.lan'] }),
-    );
-    await generateCerts(dir);
-    expect(await Bun.file(caPath(dir)).bytes()).toEqual(ca);
-    expect(await Bun.file(leafPath(dir)).bytes()).not.toEqual(leaf);
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-});
-
-test('extraNames appear in the leaf SAN', async () => {
-  const { dir } = await makeGatewayBase(undefined, {
-    extraNames: ['gateway.lan', '10.1.2.3'],
-  });
-  try {
-    await generateCerts(dir);
-    const san = new X509Certificate(await Bun.file(leafPath(dir)).text())
-      .subjectAltName;
-    expect(san).toContain('DNS:gateway.lan');
-    expect(san).toContain('IP Address:10.1.2.3');
-    expect(san).toContain('DNS:localhost');
-    expect(san).toContain('IP Address:127.0.0.1');
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-});
-
-test('HTTPS /api/health answers 200 verified against the generated CA', async () => {
-  const { dir, port } = await makeGatewayBase();
-  try {
-    const res = await runGateway(dir, port, (base) =>
-      tfetch(`${base}/api/health`),
-    );
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ status: 'ok' });
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-});
-
-test('HTTPS without the CA is refused', async () => {
-  const { dir, port } = await makeGatewayBase();
-  try {
-    const outcome = await runGateway(dir, port, (base) =>
-      fetch(`${base}/api/health`).then(
-        () => 'accepted',
-        () => 'refused',
-      ),
-    );
-    expect(outcome).toBe('refused');
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-});
-
-test('the served leaf is issued and signed by the generated CA', async () => {
-  const { dir } = await makeGatewayBase();
-  try {
-    await generateCerts(dir);
-    const ca = new X509Certificate(await Bun.file(caPath(dir)).text());
-    const leaf = new X509Certificate(await Bun.file(leafPath(dir)).text());
-    expect(leaf.checkIssued(ca)).toBe(true);
-    expect(leaf.verify(ca.publicKey)).toBe(true);
-    expect(leaf.ca).toBe(false);
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-});
-
-test('plain HTTP with an allowed Host answers 308 to the exact HTTPS location', async () => {
-  const { dir, port, httpsPort } = await makeGatewayBase();
-  try {
-    const res = await runGateway(dir, port, () =>
-      fetch(`http://127.0.0.1:${port}/some/route?x=1&y=2`, {
-        redirect: 'manual',
-      }),
-    );
-    expect(res.status).toBe(308);
-    expect(res.headers.get('location')).toBe(
-      `https://127.0.0.1:${httpsPort}/some/route?x=1&y=2`,
-    );
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-});
-
-test('plain HTTP with an unknown Host answers 400 and never echoes it', async () => {
-  const { dir, port } = await makeGatewayBase();
-  try {
-    const res = await runGateway(dir, port, () =>
-      fetch(`http://127.0.0.1:${port}/`, {
-        redirect: 'manual',
-        headers: { Host: 'evil.example' },
-      }),
-    );
-    const body = await res.text();
-    expect(res.status).toBe(400);
-    expect(res.headers.get('location')).toBeNull();
-    expect(body).not.toContain('evil.example');
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-});
-
-test('POST on plain HTTP answers 405', async () => {
-  const { dir, port } = await makeGatewayBase();
-  try {
-    const res = await runGateway(dir, port, () =>
-      fetch(`http://127.0.0.1:${port}/api/vectors`, {
-        method: 'POST',
-        redirect: 'manual',
-        body: '{}',
-      }),
-    );
-    expect(res.status).toBe(405);
-    expect(res.headers.get('location')).toBeNull();
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-});
-
-test('an httpsPort equal to httpPort exits 78', async () => {
-  const port = await freePort();
-  const { code, stderr } = await startupFailure(
-    netConfig(port, { httpsPort: port }),
-  );
-  expect(code).toBe(78);
-  expect(stderr).toContain('net.httpsPort');
-});
-
 // ---- Supervisor and sidecar protocol ----
 
 type Status = {
@@ -991,7 +887,6 @@ async function withSupervisor<T>(
   act: (sup: {
     dir: string;
     port: number;
-    httpsPort: number;
     proc: ReturnType<typeof Bun.spawn>;
     lines: string[];
     statuses: () => Status[];
@@ -1001,15 +896,11 @@ async function withSupervisor<T>(
   prepare: (ctx: {
     dir: string;
     port: number;
-    httpsPort: number;
   }) => Promise<void | (() => void)> = async () => {},
+  tls?: Record<string, unknown>,
 ): Promise<T> {
-  const { dir, port, httpsPort } = await makeGatewayBase(
-    undefined,
-    undefined,
-    supervisor,
-  );
-  const cleanup = await prepare({ dir, port, httpsPort });
+  const { dir, port } = await makeGatewayBase(undefined, tls, supervisor);
+  const cleanup = await prepare({ dir, port });
   const cwd = await mkdtemp(join(tmpdir(), 'gateway-e2e-cwd-'));
   const proc = Bun.spawn(['/usr/bin/env', '-i', join(dir, 'api-gateway')], {
     cwd,
@@ -1047,7 +938,6 @@ async function withSupervisor<T>(
     return await act({
       dir,
       port,
-      httpsPort,
       proc,
       lines,
       statuses,
@@ -1055,7 +945,6 @@ async function withSupervisor<T>(
       childPids,
     });
   } finally {
-    trustedCa.delete(`https://127.0.0.1:${httpsPort}`);
     proc.kill();
     if (
       !(await Promise.race([
@@ -1085,20 +974,12 @@ const lastRunningPid = (statuses: () => Status[]) =>
     .filter((s) => s.state === 'running')
     .at(-1)!.childPid!;
 
-async function trust(dir: string, httpsPort: number) {
-  trustedCa.set(
-    `https://127.0.0.1:${httpsPort}`,
-    await Bun.file(caPath(dir)).text(),
-  );
-}
-
 test('stdout carries only JSON status lines and the gateway answers as soon as the first running line is read', async () => {
   const outcome = await withSupervisor(
     {},
-    async ({ dir, httpsPort, lines, statuses }) => {
+    async ({ port, lines, statuses }) => {
       const seen = await until(() => runningCount(statuses) >= 1);
-      await trust(dir, httpsPort);
-      const res = await tfetch(`https://127.0.0.1:${httpsPort}/api/health`);
+      const res = await tfetch(`http://127.0.0.1:${port}/api/health`);
       return { seen, res, lines: [...lines], statuses: statuses() };
     },
   );
@@ -1210,24 +1091,20 @@ test('an invalid stdin line is dropped and the supervisor keeps running', async 
 });
 
 test('a SIGKILLed child leads to restarting, then running with a new pid, and health answers again', async () => {
-  const outcome = await withSupervisor(
-    {},
-    async ({ dir, httpsPort, statuses }) => {
-      await until(() => runningCount(statuses) >= 1);
-      const first = lastRunningPid(statuses);
-      process.kill(first, 'SIGKILL');
-      const again = await until(() => runningCount(statuses) >= 2);
-      await trust(dir, httpsPort);
-      const res = await tfetch(`https://127.0.0.1:${httpsPort}/api/health`);
-      return {
-        again,
-        first,
-        second: lastRunningPid(statuses),
-        states: statuses().map((s) => s.state),
-        status: res.status,
-      };
-    },
-  );
+  const outcome = await withSupervisor({}, async ({ port, statuses }) => {
+    await until(() => runningCount(statuses) >= 1);
+    const first = lastRunningPid(statuses);
+    process.kill(first, 'SIGKILL');
+    const again = await until(() => runningCount(statuses) >= 2);
+    const res = await tfetch(`http://127.0.0.1:${port}/api/health`);
+    return {
+      again,
+      first,
+      second: lastRunningPid(statuses),
+      states: statuses().map((s) => s.state),
+      status: res.status,
+    };
+  });
   expect(outcome.again).toBe(true);
   expect(outcome.states).toEqual([
     'starting',
@@ -1313,10 +1190,10 @@ test('a child that exits before ready is restarted and the supervisor ends in fa
       const code = await proc.exited;
       return { code, states: statuses().map((s) => s.state), stderr: stderr() };
     },
-    async ({ httpsPort }) => {
+    async ({ port }) => {
       const blocker = Bun.listen({
         hostname: '127.0.0.1',
-        port: httpsPort,
+        port,
         socket: { data() {} },
       });
       return () => blocker.stop(true);
@@ -1344,8 +1221,7 @@ test('killing the supervisor with SIGKILL makes the child exit', async () => {
 test('a config without the supervisor block exits 78 naming the block', async () => {
   const port = await freePort();
   const withoutBlock = JSON.stringify({
-    net: { bind: '127.0.0.1', httpPort: port, httpsPort: port + 1 },
-    tls: { extraNames: [] },
+    net: { bind: '127.0.0.1', port },
     db: { engine: 'sqlite', file: 'app.sqlite' },
   });
   const { code, stderr } = await startupFailure(withoutBlock);
@@ -1386,13 +1262,12 @@ function rawRequest(
 ): Promise<{ status: number; body: string }> {
   const { hostname, port } = new URL(base);
   return new Promise((done, fail) => {
-    const req = httpsRequest(
+    const req = httpRequest(
       {
         host: hostname,
         port: Number(port),
         path,
         method: 'GET',
-        ca: trustedCa.get(base),
       },
       (res) => {
         let body = '';
@@ -1464,52 +1339,6 @@ test.each([
   },
 );
 
-test('the CA key becomes unreadable after the first boot and the supervised gateway still reaches running', async () => {
-  const outcome = await withSupervisor(
-    {},
-    async ({ dir, statuses, stderr }) => {
-      await until(() => runningCount(statuses) >= 1);
-      await chmod(keyPaths(dir)[0]!, 0o000);
-      process.kill(lastRunningPid(statuses), 'SIGKILL');
-      const again = await until(() => runningCount(statuses) >= 2);
-      return {
-        again,
-        states: statuses().map((s) => s.state),
-        stderr: stderr(),
-      };
-    },
-  );
-  expect(outcome.again).toBe(true);
-  expect(outcome.states).toEqual([
-    'starting',
-    'running',
-    'restarting',
-    'running',
-  ]);
-  expect(outcome.stderr).not.toContain('tls:');
-});
-
-test('a busy HTTP port makes the child exit before ready: the supervisor ends failed with 75 and never reports running', async () => {
-  const outcome = await withSupervisor(
-    { maxRestarts: 1 },
-    async ({ proc, statuses, stderr }) => {
-      const code = await proc.exited;
-      return { code, states: statuses().map((s) => s.state), stderr: stderr() };
-    },
-    async ({ port }) => {
-      const blocker = Bun.listen({
-        hostname: '127.0.0.1',
-        port,
-        socket: { data() {} },
-      });
-      return () => blocker.stop(true);
-    },
-  );
-  expect(outcome.code).toBe(75);
-  expect(outcome.states).toEqual(['starting', 'restarting', 'failed']);
-  expect(outcome.stderr).toContain('before ready');
-});
-
 test('existing data and logs directories left at mode 0755 become 0700 on boot', async () => {
   const { dir, port } = await makeGatewayBase();
   try {
@@ -1527,16 +1356,6 @@ test('existing data and logs directories left at mode 0755 become 0700 on boot',
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
-});
-
-test('a tls.extraNames entry with an IPv6 zone id exits 78 and names the field', async () => {
-  const port = await freePort();
-  const { code, stderr } = await startupFailure(
-    netConfig(port, {}, undefined, { extraNames: ['fe80::1%eth0'] }),
-  );
-  expect(code).toBe(78);
-  expect(stderr).toContain('tls.extraNames');
-  expect(stderr).toContain('zone id');
 });
 
 test('a pg config whose ssl is not a boolean exits 78 naming db.ssl', async () => {
@@ -1559,377 +1378,3 @@ test('a pg config whose ssl is not a boolean exits 78 naming db.ssl', async () =
   expect(code).toBe(78);
   expect(stderr).toContain('db.ssl');
 });
-
-test('--generate-certs prints a trust command whose quoted CA path survives a shell round trip', async () => {
-  const parent = await mkdtemp(join(await realpath(tmpdir()), 'gateway-e2e-'));
-  const dir = join(parent, "base dir's");
-  try {
-    await mkdir(dir);
-    await copyFile(binary, join(dir, 'api-gateway'));
-    await chmod(join(dir, 'api-gateway'), 0o755);
-    await mkdir(join(dir, 'config'));
-    await writeFile(
-      join(dir, 'config', 'config.json'),
-      netConfig(await freePort()),
-    );
-    const run = await generateCerts(dir);
-    const line = JSON.parse(run.stdout) as {
-      caCertPath: string;
-      trustCommandMacos: string;
-    };
-    const prefix =
-      'security add-trusted-cert -r trustRoot -p ssl -k "$HOME/Library/Keychains/login.keychain-db" ';
-    const echoed = Bun.spawnSync([
-      '/bin/sh',
-      '-c',
-      `printf '%s' ${line.trustCommandMacos.slice(prefix.length)}`,
-    ]).stdout.toString();
-    expect(run.code).toBe(0);
-    expect(line.trustCommandMacos.startsWith(prefix)).toBe(true);
-    expect(echoed).toBe(line.caCertPath);
-  } finally {
-    await rm(parent, { recursive: true, force: true });
-  }
-});
-
-// ---- Certificate lifecycle (S5) ----
-
-const DAY_MS = 86_400_000;
-type Pem = { certPem: string; keyPem: string };
-type CertName = 'caCert' | 'caKey' | 'leafCert' | 'leafKey';
-
-// A CA built with the lib; `daysLeft` from now (negative: already expired). Its lifetime is one year, so any `daysLeft` in that range is reachable.
-function caWithDaysLeft(daysLeft: number): Pem {
-  const notAfter = new Date(Date.now() + daysLeft * DAY_MS);
-  const now = new Date(notAfter);
-  now.setUTCFullYear(now.getUTCFullYear() - 1);
-  return createCa({ commonName: 'Test CA', years: 1, now });
-}
-
-const freshCa = (): Pem =>
-  createCa({ commonName: 'Test CA', years: 10, now: new Date() });
-
-// A leaf for the names the gateway wants (localhost, loopback, the machine hostname), issued at `now` for `days`.
-function leafFor(ca: Pem, days: number, now = new Date()): Pem {
-  const wanted = wantedNames(machineHostname(), []);
-  return issueLeaf({
-    ca,
-    commonName: 'LAN Solution Gateway',
-    dnsNames: wanted.dnsNames,
-    ipAddresses: wanted.ipAddresses,
-    days,
-    now,
-  });
-}
-
-// Writes the given files into <base>/certs before the binary starts: private keys 0600, certificates 0644.
-async function writeCertFiles(
-  dir: string,
-  files: Partial<Record<CertName, string>>,
-): Promise<void> {
-  await mkdir(join(dir, 'certs'), { recursive: true, mode: 0o700 });
-  const paths: Record<CertName, string> = {
-    caCert: caPath(dir),
-    caKey: keyPaths(dir)[0]!,
-    leafCert: leafPath(dir),
-    leafKey: keyPaths(dir)[1]!,
-  };
-  for (const name of Object.keys(files) as CertName[]) {
-    await writeFile(paths[name], files[name]!);
-    await chmod(paths[name], name.endsWith('Key') ? 0o600 : 0o644);
-  }
-}
-
-const pemText = (path: string) => Bun.file(path).text();
-const sha256Of = (pem: string) =>
-  createHash('sha256').update(new X509Certificate(pem).raw).digest('hex');
-
-// SHA-256 of the leaf the gateway serves on the HTTPS port, read from the handshake; the CA is the only trust root.
-function servedLeafSha256(httpsPort: number, caPem: string): Promise<string> {
-  return new Promise((done, fail) => {
-    const socket = connect(
-      {
-        host: '127.0.0.1',
-        port: httpsPort,
-        ca: caPem,
-        servername: 'localhost',
-      },
-      () => {
-        const der = socket.getPeerCertificate().raw;
-        socket.end();
-        done(createHash('sha256').update(der).digest('hex'));
-      },
-    );
-    socket.on('error', fail);
-  });
-}
-
-test('an expired CA exits 70, names its expiry date and file, and never listens', async () => {
-  // Arrange: an expired CA and nothing else.
-  const port = await freePort();
-  const ca = caWithDaysLeft(-2);
-  const validTo = new X509Certificate(ca.certPem).validTo;
-  // Act.
-  const { dir, code, stderr } = await startupFailure(
-    netConfig(port),
-    [],
-    (base) => writeCertFiles(base, { caCert: ca.certPem, caKey: ca.keyPem }),
-  );
-  const reachable = await redirectListenerReady(port);
-  // Assert.
-  expect(code).toBe(70);
-  expect(stderr).toContain(validTo);
-  expect(stderr).toContain(caPath(dir));
-  expect(reachable).toBe(false);
-});
-
-test('a CA expiring in less than 90 days boots and warns on stderr with its expiry date and the days left', async () => {
-  // Arrange: a CA with 60 days left.
-  const ca = caWithDaysLeft(60);
-  const validTo = new X509Certificate(ca.certPem).validTo;
-  // Act: the supervisor boots with it.
-  const outcome = await withSupervisor(
-    {},
-    async ({ statuses, stderr }) => {
-      const running = await until(() => runningCount(statuses) >= 1);
-      await until(() => stderr().includes('days left'));
-      return { running, stderr: stderr() };
-    },
-    (ctx) => writeCertFiles(ctx.dir, { caCert: ca.certPem, caKey: ca.keyPem }),
-  );
-  // Assert.
-  expect(outcome.running).toBe(true);
-  expect(outcome.stderr).toContain(validTo);
-  expect(outcome.stderr).toMatch(/\((5[89]|60) days left\)/);
-});
-
-test('an orphan CA private key is recovered: a new CA pair is created, logged, and the gateway reaches running', async () => {
-  // Arrange: a CA private key with no CA certificate.
-  const orphan = freshCa();
-  // Act.
-  const outcome = await withSupervisor(
-    {},
-    async ({ dir, statuses, stderr }) => {
-      const running = await until(() => runningCount(statuses) >= 1);
-      await until(() => stderr().includes('orphan CA private key'));
-      const caPem = await pemText(caPath(dir));
-      const keyPem = await pemText(keyPaths(dir)[0]!);
-      return {
-        running,
-        stderr: stderr(),
-        keyReplaced: keyPem !== orphan.keyPem,
-        pairMatches: new X509Certificate(caPem).checkPrivateKey(
-          createPrivateKey(keyPem),
-        ),
-      };
-    },
-    (ctx) => writeCertFiles(ctx.dir, { caKey: orphan.keyPem }),
-  );
-  // Assert.
-  expect(outcome.running).toBe(true);
-  expect(outcome.stderr).toContain('orphan CA private key');
-  expect(outcome.keyReplaced).toBe(true);
-  expect(outcome.pairMatches).toBe(true);
-});
-
-test('an orphan CA certificate without its private key exits 70 and names the missing file as unrecoverable', async () => {
-  // Arrange: a CA certificate with no private key.
-  const ca = freshCa();
-  const port = await freePort();
-  // Act.
-  const { dir, code, stderr } = await startupFailure(
-    netConfig(port),
-    [],
-    (base) => writeCertFiles(base, { caCert: ca.certPem }),
-  );
-  // Assert.
-  expect(code).toBe(70);
-  expect(stderr).toContain(keyPaths(dir)[0]!);
-  expect(stderr).toContain('cannot be recovered');
-  expect(stderr.trim().split('\n')).toHaveLength(1);
-});
-
-test('an expired leaf under a live CA is reissued and the new leaf verifies against the CA', async () => {
-  const { dir } = await makeGatewayBase();
-  try {
-    // Arrange: a 30-day leaf issued 60 days ago, so it expired 30 days ago.
-    const ca = freshCa();
-    const expired = leafFor(ca, 30, new Date(Date.now() - 60 * DAY_MS));
-    await writeCertFiles(dir, {
-      caCert: ca.certPem,
-      caKey: ca.keyPem,
-      leafCert: expired.certPem,
-      leafKey: expired.keyPem,
-    });
-    // Act: the certificate boot.
-    const run = await generateCerts(dir);
-    // Assert.
-    const leafPem = await pemText(leafPath(dir));
-    const leaf = new X509Certificate(leafPem);
-    const issuer = new X509Certificate(await pemText(caPath(dir)));
-    expect(run.code).toBe(0);
-    expect(sha256Of(leafPem)).not.toBe(sha256Of(expired.certPem));
-    expect(new Date(leaf.validTo).getTime()).toBeGreaterThan(Date.now());
-    expect(leaf.checkIssued(issuer) && leaf.verify(issuer.publicKey)).toBe(
-      true,
-    );
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-});
-
-test('a leaf expiring in less than 30 days is reissued', async () => {
-  const { dir } = await makeGatewayBase();
-  try {
-    // Arrange: a leaf with 20 days left under a live CA.
-    const ca = freshCa();
-    const soon = leafFor(ca, 20);
-    await writeCertFiles(dir, {
-      caCert: ca.certPem,
-      caKey: ca.keyPem,
-      leafCert: soon.certPem,
-      leafKey: soon.keyPem,
-    });
-    // Act.
-    const run = await generateCerts(dir);
-    // Assert.
-    const leafPem = await pemText(leafPath(dir));
-    const leaf = new X509Certificate(leafPem);
-    expect(run.code).toBe(0);
-    expect(sha256Of(leafPem)).not.toBe(sha256Of(soon.certPem));
-    expect(new Date(leaf.validTo).getTime() - Date.now()).toBeGreaterThan(
-      300 * DAY_MS,
-    );
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-});
-
-test('a leaf whose key does not match its certificate is reissued with a matching key', async () => {
-  const { dir } = await makeGatewayBase();
-  try {
-    // Arrange: the leaf certificate of one pair with the key of another.
-    const ca = freshCa();
-    const leaf = leafFor(ca, 397);
-    const other = leafFor(ca, 397);
-    await writeCertFiles(dir, {
-      caCert: ca.certPem,
-      caKey: ca.keyPem,
-      leafCert: leaf.certPem,
-      leafKey: other.keyPem,
-    });
-    // Act.
-    const run = await generateCerts(dir);
-    // Assert.
-    const served = new X509Certificate(await pemText(leafPath(dir)));
-    const key = createPrivateKey(await pemText(keyPaths(dir)[1]!));
-    expect(run.code).toBe(0);
-    expect(sha256Of(await pemText(leafPath(dir)))).not.toBe(
-      sha256Of(leaf.certPem),
-    );
-    expect(served.checkPrivateKey(key)).toBe(true);
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-});
-
-test('a leaf issued when the CA has 20 days left ends with the CA and the next boot keeps its bytes', async () => {
-  const { dir } = await makeGatewayBase();
-  try {
-    // Arrange: a CA with 20 days left and a leaf the lib issued for 397 days.
-    const ca = caWithDaysLeft(20);
-    const leaf = leafFor(ca, 397);
-    await writeCertFiles(dir, {
-      caCert: ca.certPem,
-      caKey: ca.keyPem,
-      leafCert: leaf.certPem,
-      leafKey: leaf.keyPem,
-    });
-    // Act: two certificate boots.
-    await generateCerts(dir);
-    const validToAfterFirst = new X509Certificate(await pemText(leafPath(dir)))
-      .validTo;
-    const firstBytes = await Bun.file(leafPath(dir)).bytes();
-    await generateCerts(dir);
-    const secondBytes = await Bun.file(leafPath(dir)).bytes();
-    // Assert.
-    expect(validToAfterFirst).toBe(new X509Certificate(ca.certPem).validTo);
-    expect(secondBytes).toEqual(firstBytes);
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-});
-
-test('a leaf that turns near expiry while the supervisor runs is reissued by a planned restart that does not use the restart budget', async () => {
-  const outcome = await withSupervisor(
-    { certCheckIntervalMs: 300, maxRestarts: 1 },
-    async ({ dir, httpsPort, proc, statuses }) => {
-      // Arrange: running with the boot leaf.
-      await until(() => runningCount(statuses) >= 1);
-      const caPem = await pemText(caPath(dir));
-      const caPair = {
-        certPem: caPem,
-        keyPem: await pemText(keyPaths(dir)[0]!),
-      };
-      const before = await servedLeafSha256(httpsPort, caPem);
-      const renewals = () =>
-        statuses().filter(
-          (s) => s.state === 'restarting' && s.reason === 'leaf renewed',
-        ).length;
-      // Act: two near-expiry leaves, each signed by the same CA while the supervisor runs.
-      for (let round = 1; round <= 2; round += 1) {
-        const near = leafFor(caPair, 10);
-        await writeCertFiles(dir, {
-          leafCert: near.certPem,
-          leafKey: near.keyPem,
-        });
-        await until(() => renewals() >= round);
-        await until(() => runningCount(statuses) >= round + 1);
-      }
-      const after = await servedLeafSha256(httpsPort, caPem);
-      const onDisk = await pemText(leafPath(dir));
-      return {
-        before,
-        after,
-        onDisk: sha256Of(onDisk),
-        validDays:
-          (new Date(new X509Certificate(onDisk).validTo).getTime() -
-            Date.now()) /
-          DAY_MS,
-        exited: proc.exitCode,
-        renewals: renewals(),
-        states: statuses().map((s) => s.state),
-      };
-    },
-  );
-  // Assert: the planned restarts ran, the supervisor is still up, the served leaf is the fresh one.
-  expect(outcome.exited).toBeNull();
-  expect(outcome.renewals).toBeGreaterThanOrEqual(2);
-  expect(outcome.states).not.toContain('failed');
-  expect(outcome.after).not.toBe(outcome.before);
-  expect(outcome.after).toBe(outcome.onDisk);
-  expect(outcome.validDays).toBeGreaterThan(300);
-});
-
-test.each([
-  ['missing', undefined],
-  ['a string', '300'],
-  ['zero', 0],
-  ['a fraction', 1.5],
-])(
-  'supervisor.certCheckIntervalMs (%s) exits 78 and names the field',
-  async (_label, value) => {
-    // Arrange: the example config with the field changed.
-    const port = await freePort();
-    const config = JSON.parse(netConfig(port)) as {
-      supervisor: Record<string, unknown>;
-    };
-    if (value === undefined) delete config.supervisor.certCheckIntervalMs;
-    else config.supervisor.certCheckIntervalMs = value;
-    // Act.
-    const { code, stderr } = await startupFailure(JSON.stringify(config));
-    // Assert.
-    expect(code).toBe(78);
-    expect(stderr).toContain('supervisor.certCheckIntervalMs');
-  },
-);

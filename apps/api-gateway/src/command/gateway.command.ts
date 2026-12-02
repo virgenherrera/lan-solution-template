@@ -1,8 +1,7 @@
-import type { Server } from 'node:http';
 import type { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { baseDir, loadConfig } from '@lan-solution-template/config';
-import { createRedirectServer, loadCerts } from '@lan-solution-template/tls';
+import { loadTlsFiles } from '@lan-solution-template/tls';
 import { DbAdapter } from '../db/db-adapter.js';
 import { DbChildService } from '../db/db-child.service.js';
 import { parseIpcMessage } from '../ipc.schema.js';
@@ -12,7 +11,6 @@ import { RootModule } from '../root.module.js';
 
 export class GatewayCommand {
   private app: INestApplication | undefined = undefined;
-  private redirect: Server | undefined = undefined;
   private db: DbAdapter | undefined = undefined;
   private resolveExit: ((code: number) => void) | undefined = undefined;
 
@@ -31,7 +29,6 @@ export class GatewayCommand {
     await Promise.race([
       (async () => {
         await this.app?.close().catch(() => undefined);
-        await this.closeRedirect();
         await this.db?.close().catch(() => undefined);
       })(),
       Bun.sleep(2000),
@@ -39,46 +36,27 @@ export class GatewayCommand {
     this.resolveExit?.(EXIT_OK);
   }
 
-  private closeRedirect(): Promise<void> {
-    return new Promise((done) => {
-      const redirect = this.redirect;
-      if (redirect === undefined || !redirect.listening) return done();
-      redirect.close(() => done());
-      redirect.closeAllConnections();
-    });
-  }
-
   private async boot(): Promise<void> {
     const config = loadConfig();
+    const tls =
+      config.tls === undefined
+        ? undefined
+        : loadTlsFiles(baseDir(), config.tls);
     const probe = await NestFactory.createApplicationContext(
       BootModule.forConfig(config),
       { logger: false },
     );
     const verified = await probe.get(DbChildService).openVerified();
     await probe.close();
-    const certs = loadCerts(baseDir());
     const app = await NestFactory.create(
       RootModule.register(config, verified),
-      {
-        httpsOptions: { key: certs.leafKeyPem, cert: certs.leafCertPem },
-      },
+      tls === undefined
+        ? {}
+        : { httpsOptions: { key: tls.key, cert: tls.cert } },
     );
     this.app = app;
     this.db = verified;
-    await app.listen(config.net.httpsPort, config.net.bind);
-    const redirect = createRedirectServer(certs.names, config.net.httpsPort);
-    this.redirect = redirect;
-    await this.listen(redirect, config.net.httpPort, config.net.bind);
+    await app.listen(config.net.port, config.net.bind);
     process.send?.({ kind: 'ready' });
-  }
-
-  private listen(server: Server, port: number, host: string): Promise<void> {
-    return new Promise((done, reject) => {
-      server.once('error', reject);
-      server.listen(port, host, () => {
-        server.off('error', reject);
-        done();
-      });
-    });
   }
 }

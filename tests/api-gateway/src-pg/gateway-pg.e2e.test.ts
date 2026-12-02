@@ -47,18 +47,16 @@ async function freePort(): Promise<number> {
   return (await freePorts(1))[0]!;
 }
 
-// Two distinct free ports, for an HTTP and an HTTPS listener.
-async function twoFreePorts(): Promise<[number, number]> {
-  const [first, second] = await freePorts(2);
-  return [first!, second!];
-}
-
-// Ready means the redirect listener itself answered 308; a refused connection or any other answer is not the gateway.
-async function redirectListenerReady(port: number): Promise<boolean> {
-  return fetch(`http://127.0.0.1:${port}/`, { redirect: 'manual' }).then(
-    async (res) => {
-      await res.body?.cancel();
-      return res.status === 308;
+// Ready means the gateway port accepts a TCP connection; it is opened last, right before the ready message.
+async function portOpen(port: number): Promise<boolean> {
+  return Bun.connect({
+    hostname: '127.0.0.1',
+    port,
+    socket: { data() {} },
+  }).then(
+    (socket) => {
+      socket.end();
+      return true;
     },
     () => false,
   );
@@ -162,13 +160,11 @@ const supervisorDefaults = {
   maxRestarts: 5,
   stableResetMs: 60000,
   stopGraceMs: 5000,
-  certCheckIntervalMs: 86400000,
 };
 
 interface Base {
   dir: string;
   port: number;
-  httpsPort: number;
 }
 
 interface PgOptions {
@@ -183,14 +179,13 @@ async function makePgBase(options: PgOptions): Promise<Base> {
   const dir = await mkdtemp(join(await realpath(tmpdir()), 'gateway-pg-e2e-'));
   await copyFile(binary, join(dir, 'api-gateway'));
   await chmod(join(dir, 'api-gateway'), 0o755);
-  const [port, httpsPort] = await twoFreePorts();
+  const port = await freePort();
   await mkdir(join(dir, 'config'));
   await mkdir(join(dir, 'data'), { mode: 0o700 });
   await writeFile(
     join(dir, 'config', 'config.json'),
     JSON.stringify({
-      net: { bind: '127.0.0.1', httpPort: port, httpsPort },
-      tls: { extraNames: [] },
+      net: { bind: '127.0.0.1', port },
       db: {
         engine: 'pg',
         host: '127.0.0.1',
@@ -205,7 +200,7 @@ async function makePgBase(options: PgOptions): Promise<Base> {
   const file = join(dir, 'data', 'pg-password');
   await writeFile(file, `${options.password ?? adminPassword}\n`);
   await chmod(file, options.passwordMode ?? 0o600);
-  return { dir, port, httpsPort };
+  return { dir, port };
 }
 
 // Same layout on SQLite, for the parity test.
@@ -213,29 +208,26 @@ async function makeSqliteBase(): Promise<Base> {
   const dir = await mkdtemp(join(await realpath(tmpdir()), 'gateway-pg-e2e-'));
   await copyFile(binary, join(dir, 'api-gateway'));
   await chmod(join(dir, 'api-gateway'), 0o755);
-  const [port, httpsPort] = await twoFreePorts();
+  const port = await freePort();
   await mkdir(join(dir, 'config'));
   await writeFile(
     join(dir, 'config', 'config.json'),
     JSON.stringify({
-      net: { bind: '127.0.0.1', httpPort: port, httpsPort },
-      tls: { extraNames: [] },
+      net: { bind: '127.0.0.1', port },
       db: { engine: 'sqlite', file: 'app.sqlite' },
       supervisor: supervisorDefaults,
     }),
   );
-  return { dir, port, httpsPort };
+  return { dir, port };
 }
 
-const caPath = (dir: string) => join(dir, 'certs', ['ca', 'crt'].join('.'));
 const spawnEnv = ['/usr/bin/env', '-i'];
 
 async function waitReady(child: Bun.Subprocess, port: number): Promise<void> {
-  // The redirect listener starts after the HTTPS one, so its 308 means both are up.
   for (let attempt = 0; attempt < 150; attempt += 1) {
     if (child.exitCode !== null)
       throw new Error(`gateway exited early with code ${child.exitCode}`);
-    const up = await redirectListenerReady(port);
+    const up = await portOpen(port);
     if (up) return;
     await Bun.sleep(100);
   }
@@ -260,12 +252,8 @@ async function runGateway<T>(
   });
   try {
     await waitReady(child, base.port);
-    const ca = await Bun.file(caPath(base.dir)).text();
     const get: Fetcher = (path, init = {}) =>
-      fetch(`https://127.0.0.1:${base.httpsPort}${path}`, {
-        ...init,
-        tls: { ca },
-      } as RequestInit);
+      fetch(`http://127.0.0.1:${base.port}${path}`, init);
     return await act(get);
   } finally {
     child.kill();

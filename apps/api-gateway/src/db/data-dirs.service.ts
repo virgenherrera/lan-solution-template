@@ -11,7 +11,7 @@ export class DataDirsService {
 
   ensure(): { readonly data: string } {
     const base = baseDir();
-    for (const name of ['data', 'logs', 'certs']) {
+    for (const name of ['data', 'logs']) {
       const dir = join(base, name);
       mkdirSync(dir, { recursive: true, mode: 0o700 });
       chmodSync(dir, 0o700);

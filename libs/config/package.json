@@ -23,7 +23,6 @@
     }
   },
   "dependencies": {
-    "@lan-solution-template/tls": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
