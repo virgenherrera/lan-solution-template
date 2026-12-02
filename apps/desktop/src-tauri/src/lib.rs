@@ -1,4 +1,3 @@
-mod ca_check;
 mod sidecar;
 
 use std::path::PathBuf;
@@ -36,11 +35,6 @@ fn fail(code: i32, message: &str) -> ! {
 }
 
 pub fn run() {
-    let args: Vec<String> = std::env::args().collect();
-    if args.len() == 3 && args[1] == "--check-ca" {
-        std::process::exit(ca_check::run_cli(&args[2]));
-    }
-
     tauri::Builder::default()
         // Registered first: a second instance only focuses the first one.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_main(app)))
@@ -171,16 +165,10 @@ fn stop_sidecar(app: &AppHandle) {
 
 fn build_tray(app: &App) -> tauri::Result<()> {
     let show = MenuItem::with_id(app, "show", "Show", true, None::<&str>)?;
-    let trust = MenuItem::with_id(app, "trust", "Trust CA", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&show, &trust, &quit])?;
+    let menu = Menu::with_items(app, &[&show, &quit])?;
     let mut tray = TrayIconBuilder::new().menu(&menu).on_menu_event(|app, event| match event.id.as_ref() {
         "show" => show_main(app),
-        // Off the event loop: security may wait for a keychain prompt.
-        "trust" => {
-            let handle = app.clone();
-            std::thread::spawn(move || trust_ca(&handle));
-        }
         "quit" => app.exit(0),
         _ => {}
     });
@@ -189,50 +177,6 @@ fn build_tray(app: &App) -> tauri::Result<()> {
     }
     tray.build(app)?;
     Ok(())
-}
-
-// Validates <dir>/certs/ca.crt, stages the validated bytes in a 0600 file, trusts that copy, removes it.
-fn trust_ca(app: &AppHandle) {
-    let dir = app.state::<HostInfo>().dir.clone();
-    let source = dir.join("certs").join("ca.crt");
-    let checked = match ca_check::check(&source) {
-        Ok(checked) => checked,
-        Err(reason) => {
-            eprintln!("trust: {reason}");
-            return;
-        }
-    };
-    let staged = std::env::temp_dir().join(format!("lan-ca-{}-{}.crt", std::process::id(), checked.sha256));
-    let _ = std::fs::remove_file(&staged);
-    if let Err(e) = write_private(&staged, &checked.bytes) {
-        eprintln!("trust: cannot stage CA: {e}");
-        return;
-    }
-    let keychain = std::env::var("HOME").map(|home| format!("{home}/Library/Keychains/login.keychain-db"));
-    let result = match keychain {
-        Ok(path) => std::process::Command::new("/usr/bin/security")
-            .args(["add-trusted-cert", "-r", "trustRoot", "-p", "ssl", "-k", &path])
-            .arg(&staged)
-            .status(),
-        Err(e) => Err(std::io::Error::other(e)),
-    };
-    let _ = std::fs::remove_file(&staged);
-    match result {
-        Ok(status) if status.success() => eprintln!("trust: CA sha256 {} trusted", checked.sha256),
-        Ok(status) => eprintln!("trust: security exited {status}; sha256 {}", checked.sha256),
-        Err(e) => eprintln!("trust: cannot run security: {e}"),
-    }
-}
-
-fn write_private(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
-    use std::io::Write;
-    use std::os::unix::fs::OpenOptionsExt;
-    let mut file = std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(path)?;
-    file.write_all(bytes)
 }
 
 fn install_signal_handlers() {

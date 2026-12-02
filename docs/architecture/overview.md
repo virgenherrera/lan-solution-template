@@ -185,26 +185,24 @@ Source: `apps/api-gateway/src/main.ts`, `src/command/*`, `src/supervisor/*`. One
 
 ## Desktop shell
 
-Source: `apps/desktop/src-tauri/src/{main,lib,sidecar,ca_check}.rs`, `tauri.conf.json`, `capabilities/default.json`, `scripts/desktop.sh`. Decisions: [ADR-002](adr/ADR-002-desktop-csp-and-sidecar.md).
+Source: `apps/desktop/src-tauri/src/{main,lib,sidecar}.rs`, `tauri.conf.json`, `capabilities/default.json`, `scripts/desktop.sh`. Decisions: [ADR-002](adr/ADR-002-desktop-csp-and-sidecar.md).
 
 Build: `pnpm nx run desktop:build` runs `api-gateway:build`, copies `dist/api-gateway` to `src-tauri/binaries/api-gateway-<host triple>` (git-ignored) and runs `cargo build` with `CARGO_TARGET_DIR=$TMPDIR/lan-desktop-target`, outside the repo. Measured 2026-11-30 (macOS arm64, Tauri 2.12.7): the target dir is 1.5 GB after the first build; the binary is 23 MB.
 
-Verified by `pnpm nx run desktop-e2e:test:e2e --skip-nx-cache` (10 tests in `tests/desktop/src/desktop.e2e.test.ts`: 10 pass, 0 fail, exit 0 on 2026-11-30, real window server; run after the review fixes of commit adc9557):
+Verified by `pnpm nx run desktop-e2e:test:e2e --skip-nx-cache` (3 tests in `tests/desktop/src/desktop.e2e.test.ts`: 3 pass, 0 fail, exit 0 on 2026-12-02 after T19, real window server):
 
 - The host spawns the sidecar with no arguments from its own directory, pre-binds `net.port`, reads the status lines and loads `<scheme>://<host>:<net.port>/` once `running` (`https` only when the config has a `tls` block, otherwise `http`). Test: `/api/health` answers 200 `{"status":"ok"}` over http.
 - SIGTERM to the host: exit 0, http health stops answering, no sidecar process left (`pgrep`).
 - Busy port: exit 70, `port busy` on stderr, no sidecar, nothing answering on the port once the test releases it.
 - Exit codes (code, `lib.rs`): 70 for an unavailable resource (busy port, sidecar missing, window), 78 for a config problem (`config: ...` on stderr). Only the 70 busy-port case is covered by a test.
-- `lan-desktop --check-ca <path>` (one JSON line; exit 0 accepted, 1 refused) refuses a symlink, a file over 64 KiB, a file with a private key block, a non-CA certificate, a valid CA followed by a second PEM block and a valid CA followed by garbage (review finding B02), and accepts a CA certificate and prints its SHA-256 fingerprint (the tests build the certificates with `node:crypto`; the gateway no longer generates a CA). The tray item and `--check-ca` are removed in T19. The file is read through an `O_NOFOLLOW` descriptor; the bytes handed to the trust step are re-encoded from the validated DER.
 - The window origin and the navigation filter are derived from `net.bind`, `net.port` and the scheme (https only with a `tls` block): `0.0.0.0` becomes `127.0.0.1`, `::` becomes `[::1]`, any other IP literal is used as is (review finding B03). Test: `derives the window host from a 0.0.0.0 bind: the gateway answers on 127.0.0.1 and stops on SIGTERM`.
 - The host waits `supervisor.stopGraceMs` + 2 s, read from the config, before the final kill (B04). The final kill only signals pids that are still alive and still match the snapshot by pid and start time (B05). Only SIGTERM is tested; the grace-expiry kill is code only.
 - The suite refuses to start while a `lan-desktop` process runs, because the single-instance guard would make the host exit at once (review finding B10). The guard is `assertNoRunningHost` in `desktop.e2e.test.ts`; no test checks that a running host blocks the suite: not verified by a test.
-- Trust CA (tray): `/usr/bin/security add-trusted-cert -r trustRoot -p ssl` on a worker thread, with the staged bytes from `ca_check`; `/bin/ps` is called by absolute path (B06). The effect of `-p ssl` in the keychain: not verified (needs GUI automation and a keychain prompt).
 - Manual run (B11): `apps/desktop/scripts/desktop.sh build` prints the real path of the built `lan-desktop` and the layout the host needs. By hand: copy `lan-desktop`, `api-gateway` (from `dist/api-gateway`) and `config/config.json` into one real directory with no symlinked component, then run that copy of `lan-desktop`; the host refuses symlinked paths. Code and script only, not run by a test.
 
 Code only, not run by a test: the single-instance plugin (a second launch only focuses the first window), `freezePrototype` in `tauri.conf.json`, the symlink refusal for `current_exe`, Quit and SIGINT/SIGHUP (only SIGTERM is tested), the host not restarting the sidecar, the kill of descendants after the grace (`stopGraceMs` + 2 s).
 
-Not verified: needs GUI automation. Tray items (Show, Trust CA, Quit from the menu), close-to-tray, the navigation filter on a real navigation, new-window denial, the splash rendering, the keychain prompt of Trust CA, the autostart toggle, the CSP effect on the splash. The autostart plugin is registered and never enabled.
+Not verified: needs GUI automation. Tray items (Show, Quit from the menu), close-to-tray, the navigation filter on a real navigation, new-window denial, the splash rendering, the autostart toggle, the CSP effect on the splash. The autostart plugin is registered and never enabled.
 
 Web app (`apps/web`, review finding B07): `tsconfig.json` sets `strict` and `strictTemplates` (plus `strictInjectionParameters` and `strictInputAccessModifiers`); `pnpm run test:types` (`ngc --noEmit`) is the check. The PWA manifest (`apps/web/public/manifest.webmanifest`, B13) has `name` and `short_name` `LAN solution template`, `theme_color` `#1f2937` and `background_color` `#ffffff`; the install prompt and the colours in a browser: not verified (needs GUI automation).
 

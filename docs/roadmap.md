@@ -6,8 +6,8 @@ What the pre-reset design had or specified that the current tree does not have, 
 
 | Item | Status | Spike |
 |---|---|---|
-| `trust-ca` command (the gateway only prints the macOS trust command and the desktop tray item runs `security add-trusted-cert` itself, not verified; Windows and Linux steps do not exist) | dropped by [ADR-006](architecture/adr/ADR-006-http-same-origin-on-the-lan.md), decision 4; the tray item and `--check-ca` are still in the tree | `docs/evidence/g4-pg-crypto.md` (spike code removed in M1) |
-| Desktop GUI automation: tray, close to tray, navigation filter in a real window, splash, Trust CA keychain action and its `-p ssl` effect, autostart | deferred to its own feature by decision (human, 2026-11-30); not verified: blocker: no UI driver in the repo (the upstream WebDriver feature is not built) | none |
+| OS-trust command (the gateway printed a macOS trust command and the desktop tray item ran the OS trust tool itself, never verified) | dropped by [ADR-006](architecture/adr/ADR-006-http-same-origin-on-the-lan.md), decision 4; the tray item and its CLI check were removed in T19 | `docs/evidence/g4-pg-crypto.md` (spike code removed in M1) |
+| Desktop GUI automation: tray, close to tray, navigation filter in a real window, splash, autostart | deferred to its own feature by decision (human, 2026-11-30); not verified: blocker: no UI driver in the repo (the upstream WebDriver feature is not built) | none |
 | Installers (macOS `.pkg`, trust package), code signing | not built; delivery work outside this proof of concept, see [product-scope.md](product-scope.md) | none |
 | CI and release pipeline | not built by design: the template documents the gates in [ci-guide.md](ci-guide.md) and each implementer writes the pipeline | none |
 | Platforms other than macOS arm64 (Windows, Linux, real x64) | not built | none |

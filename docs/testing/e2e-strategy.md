@@ -4,7 +4,7 @@
 
 Rules come from [AGENTS.md](../../AGENTS.md). The only tests are app-level black-box E2E through the assembled app. There are no unit or integration suites.
 
-Counts at a glance (re-count with the commands in "Run"): SQLite gateway suite 96 tests (68 `test(` calls and 5 `test.each` calls that expand to 28 cases), desktop suite 10 tests, PostgreSQL suite 9 tests. The SQLite suite was measured after the handshake commit `2b96c7b` (2026-11-30: `96 pass`, `0 fail`). The desktop suite was measured after `e421e7f` and was not re-run for this change. The PostgreSQL suite was measured after the review fixes; its 9 of 9 run on 2026-11-30 after `2b96c7b` is recorded in the task brief and was not re-run in the documentation pass.
+Counts at a glance (re-count with the commands in "Run"): SQLite gateway suite 96 tests (68 `test(` calls and 5 `test.each` calls that expand to 28 cases), desktop suite 3 tests, PostgreSQL suite 9 tests. The SQLite suite was measured after the handshake commit `2b96c7b` (2026-11-30: `96 pass`, `0 fail`). The desktop suite was measured after `e421e7f` and was not re-run for this change. The PostgreSQL suite was measured after the review fixes; its 9 of 9 run on 2026-11-30 after `2b96c7b` is recorded in the task brief and was not re-run in the documentation pass.
 
 ## What the suite starts
 
@@ -167,27 +167,18 @@ From `tests/api-gateway/src-pg/gateway-pg.e2e.test.ts`:
 
 No pg test covers `ssl: true` (TLS to PostgreSQL): not verified by a test.
 
-## Current tests: desktop suite (`desktop-e2e`, 10 tests)
+## Current tests: desktop suite (`desktop-e2e`, 3 tests)
 
 Run with `pnpm nx run desktop-e2e:test:e2e --skip-nx-cache` (or `pnpm run test:e2e` for both the SQLite and desktop suites). It builds the desktop host (Cargo target outside the repo) and drives the real binary; the host opens a real window, so it needs a window server (macOS). The suite refuses to start while a `lan-desktop` process is running (B10).
 
-`--check-ca` (7 tests):
-
-1. refuses a symlink that points at a valid CA
-2. refuses a file larger than 64 KiB
-3. refuses a file that contains a private key block
-4. refuses a certificate that is not a CA
-5. accepts a CA certificate and prints its SHA-256 fingerprint (the certificates are made by the test with `node:crypto`)
-6. refuses a valid CA followed by a second PEM block (B02)
-7. refuses a valid CA followed by garbage (B02)
 
 Host and sidecar lifecycle (3 tests):
 
-8. starts the sidecar, serves /api/health over http, and stops the sidecar on SIGTERM
-9. derives the window host from a 0.0.0.0 bind: the gateway answers on 127.0.0.1 and stops on SIGTERM (B03)
-10. refuses to spawn the sidecar when the port is busy
+1. starts the sidecar, serves /api/health over http, and stops the sidecar on SIGTERM
+2. derives the window host from a 0.0.0.0 bind: the gateway answers on 127.0.0.1 and stops on SIGTERM (B03)
+3. refuses to spawn the sidecar when the port is busy
 
-Result after T18 (2026-12-02): exit 0, `10 pass`, `0 fail`.
+Result after T19 (2026-12-02): exit 0, `3 pass`, `0 fail`.
 
 ## Not verified
 
@@ -196,7 +187,6 @@ Result after T18 (2026-12-02): exit 0, `10 pass`, `0 fail`.
 - The `older` branch of the child handshake (an applied version below the shipped one): no test. The PostgreSQL handshake path is covered only through the supervised pg suite (`tests/api-gateway/src-pg/`); no pg test isolates it.
 - The suite on any platform other than macOS arm64.
 - Hashed-name immutability rule and the newer media types of serve-blob: no test.
-- Trusting a CA in the macOS keychain: the desktop tray still runs its own `security` call (`-p ssl`), removed in T19; the effect of `-p ssl` in the keychain was never run: not verified.
 - The suite against a binary that was not built on the same machine.
 - The service worker registering in a browser, and not registering under `web:serve`: the suite has no browser, and the compiled binary carries the production build only.
-- Desktop GUI effects (tray items, close-to-tray, navigation filter on a real navigation, new-window denial, splash rendering, keychain prompt of Trust CA, autostart toggle, CSP effect on the splash): not verified, needs GUI automation (no UI driver in the repo).
+- Desktop GUI effects (tray items, close-to-tray, navigation filter on a real navigation, new-window denial, splash rendering, autostart toggle, CSP effect on the splash): not verified, needs GUI automation (no UI driver in the repo).
