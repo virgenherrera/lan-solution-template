@@ -66,7 +66,7 @@ Not verified here (web platform rules and external research of 2026-12-01, no co
 
 ## Not verified
 
-- I1: the Rust side of a Tauri app completes https to the LAN address accepting exactly one self-signed public key, and refuses a different key.
+- I1, in part: a plain Rust client (reqwest with a rustls custom verifier) did complete https to the LAN address accepting exactly one public key and refused a different key, no key and a replaced server ([i1-pinned-https.md](../../evidence/i1-pinned-https.md), macOS arm64, client and server on the same machine). Not verified: the same code inside a Tauri command, a second device, WebSocket.
 - I2: one replacement of the Angular `HttpClient` backend covers signal-based resources and large bodies.
 - I3: a federated Angular module loads in the webview through a custom protocol that the Rust side serves with the pinned client.
 - I4: the Tauri app builds for Android and connects from the emulator.

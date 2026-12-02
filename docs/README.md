@@ -18,7 +18,7 @@ Every doc states a fact only when a command or test in this repository reproduce
 10. [architecture/gateway-runtime.md](architecture/gateway-runtime.md): runtime contracts of the gateway (read-only child, writer serialization, restart budget, pg connection discard, exit codes).
 11. [testing/e2e-strategy.md](testing/e2e-strategy.md): how the black-box suite works and how to add a test. [quality-gates.md](quality-gates.md) covers the script names that run it.
 12. [roadmap.md](roadmap.md): what the old design had that this tree does not have yet.
-13. [evidence/](evidence/): measured gate results G1-G5 that ADR-001 cites and the extension probes P1 to P7 ([summary](evidence/extension-probes.md)). Reference only, read after the ADRs.
+13. [evidence/](evidence/): measured gate results G1-G5 that ADR-001 cites the extension probes P1 to P7 ([summary](evidence/extension-probes.md)) and probe I1 of ADR-006 ([i1-pinned-https.md](evidence/i1-pinned-https.md)). Reference only, read after the ADRs.
 
 ## Index
 
