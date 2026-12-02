@@ -42,7 +42,7 @@ A PostgreSQL connection is discarded unless the error carries a SQLSTATE: socket
 
 - stdout carries only status JSON lines; logs go to stderr.
 - Under `bun run` the execPath is bun, so the script path comes first; the compiled binary takes the role flag directly (R8, ADR-001).
-- The supervisor resolves 75 when the restart budget is exhausted and 0 on a requested stop.
+- The supervisor resolves 75 when any child exhausts its restart budget (the other children are killed) and 0 on a requested stop. Each declared child has its own budget, ready timer and stable timer; `running` is emitted once, when every child is ready. A pinged child (the extension host) is ready only after its pong. The extension host is a stub: ready, pong, nothing else.
 - A synchronous spawn failure takes the same path as an asynchronous `error` before `exit`. A closed IPC channel is ended by the kill or grace timer. `ESRCH` on a group kill means the group is already gone.
 
 ## Restart policy and message schemas

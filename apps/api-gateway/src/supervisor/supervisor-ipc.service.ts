@@ -1,18 +1,27 @@
 import type { ChildProcess } from 'node:child_process';
-import { parseIpcMessage } from '../ipc.schema.js';
+import { type IpcMessage, parseIpcMessage } from '../ipc.schema.js';
 
 export class SupervisorIpc {
   sendShutdown(child: ChildProcess): void {
+    this.send(child, { kind: 'shutdown' });
+  }
+
+  sendPing(child: ChildProcess): void {
+    this.send(child, { kind: 'ping' });
+  }
+
+  onMessage(child: ChildProcess, handler: (message: IpcMessage) => void): void {
+    child.on('message', (message: unknown) => {
+      const parsed = parseIpcMessage(message);
+      if (parsed !== undefined) handler(parsed);
+    });
+  }
+
+  private send(child: ChildProcess, message: IpcMessage): void {
     try {
-      child.send({ kind: 'shutdown' });
+      child.send(message);
     } catch {
       return;
     }
-  }
-
-  onReady(child: ChildProcess, handler: () => void): void {
-    child.on('message', (message: unknown) => {
-      if (parseIpcMessage(message)?.kind === 'ready') handler();
-    });
   }
 }

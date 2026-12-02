@@ -3,8 +3,6 @@ import { type DynamicModule, Module } from '@nestjs/common';
 import { GATEWAY_CONFIG } from '../config/config.tokens.js';
 import { ChildProcessService } from './child-process.service.js';
 import { ProcessSignals } from './process-signals.service.js';
-import { RestartGovernor } from './restart-governor.service.js';
-import { RestartBudget } from './restart-policy.js';
 import { StdinCommandReader } from './stdin-command.reader.js';
 import { SupervisorIpc } from './supervisor-ipc.service.js';
 import { SupervisorOutput } from './supervisor-output.service.js';
@@ -24,18 +22,6 @@ export class SupervisorModule {
         { provide: SupervisorOutput, useClass: SupervisorOutput },
         { provide: ProcessSignals, useClass: ProcessSignals },
         {
-          provide: RestartGovernor,
-          useFactory: (cfg: ConfigData) =>
-            new RestartGovernor(
-              new RestartBudget(
-                cfg.supervisor.restartWindowMs,
-                cfg.supervisor.maxRestarts,
-              ),
-              cfg.supervisor.restartBackoffBaseMs,
-            ),
-          inject: [GATEWAY_CONFIG],
-        },
-        {
           provide: StdinCommandReader,
           useFactory: (state: SupervisorState, output: SupervisorOutput) =>
             new StdinCommandReader(state, output),
@@ -47,7 +33,6 @@ export class SupervisorModule {
             cfg: ConfigData,
             state: SupervisorState,
             children: ChildProcessService,
-            governor: RestartGovernor,
             ipc: SupervisorIpc,
             output: SupervisorOutput,
             signals: ProcessSignals,
@@ -57,7 +42,6 @@ export class SupervisorModule {
               cfg,
               state,
               children,
-              governor,
               ipc,
               output,
               signals,
@@ -67,7 +51,6 @@ export class SupervisorModule {
             GATEWAY_CONFIG,
             SupervisorState,
             ChildProcessService,
-            RestartGovernor,
             SupervisorIpc,
             SupervisorOutput,
             ProcessSignals,

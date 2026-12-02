@@ -2,8 +2,8 @@ import { type ChildProcess, spawn } from 'node:child_process';
 import { isCompiled } from '@lan-solution-template/config';
 
 export class ChildProcessService {
-  spawnGateway(): ChildProcess {
-    return spawn(process.execPath, this.childArgs(), {
+  spawnChild(name: string): ChildProcess {
+    return spawn(process.execPath, this.childArgs(name), {
       shell: false,
       stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
       serialization: 'advanced',
@@ -20,7 +20,7 @@ export class ChildProcessService {
     }
   }
 
-  private childArgs(): string[] {
-    return [...(isCompiled() ? [] : [Bun.main]), '--service', 'gateway'];
+  private childArgs(name: string): string[] {
+    return [...(isCompiled() ? [] : [Bun.main]), '--service', name];
   }
 }

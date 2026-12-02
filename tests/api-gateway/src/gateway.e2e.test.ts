@@ -862,6 +862,8 @@ type Status = {
   childPid?: number;
   restarts?: number;
   reason?: string;
+  child?: string;
+  children?: Record<string, number>;
 };
 
 const alive = (pid: number) => {
@@ -898,16 +900,20 @@ async function withSupervisor<T>(
     port: number;
   }) => Promise<void | (() => void)> = async () => {},
   tls?: Record<string, unknown>,
+  env: string[] = [],
 ): Promise<T> {
   const { dir, port } = await makeGatewayBase(undefined, tls, supervisor);
   const cleanup = await prepare({ dir, port });
   const cwd = await mkdtemp(join(tmpdir(), 'gateway-e2e-cwd-'));
-  const proc = Bun.spawn(['/usr/bin/env', '-i', join(dir, 'api-gateway')], {
-    cwd,
-    stdin: 'pipe',
-    stdout: 'pipe',
-    stderr: 'pipe',
-  });
+  const proc = Bun.spawn(
+    ['/usr/bin/env', '-i', ...env, join(dir, 'api-gateway')],
+    {
+      cwd,
+      stdin: 'pipe',
+      stdout: 'pipe',
+      stderr: 'pipe',
+    },
+  );
   const lines: string[] = [];
   let err = '';
   const pump = async (
@@ -1216,6 +1222,139 @@ test('killing the supervisor with SIGKILL makes the child exit', async () => {
     return { before, gone };
   });
   expect(outcome).toEqual({ before: true, gone: true });
+});
+
+const children = (statuses: () => Status[]) =>
+  statuses()
+    .filter((s) => s.state === 'running')
+    .at(-1)!.children!;
+
+test('both children run, the extension host answers the ping and the pong is recorded', async () => {
+  const outcome = await withSupervisor({}, async ({ statuses, stderr }) => {
+    await until(() => runningCount(statuses) >= 1);
+    const pids = children(statuses);
+    return {
+      pids,
+      states: statuses().map((s) => s.state),
+      stderr: stderr(),
+      alive: Object.values(pids).map(alive),
+    };
+  });
+  expect(Object.keys(outcome.pids)).toEqual(['gateway', 'extension-host']);
+  expect(outcome.alive).toEqual([true, true]);
+  expect(outcome.states).toEqual(['starting', 'running']);
+  expect(outcome.stderr).toContain('extension-host pong');
+});
+
+test('an extension host killed alone is restarted while the gateway keeps its pid', async () => {
+  const outcome = await withSupervisor({}, async ({ port, statuses }) => {
+    await until(() => runningCount(statuses) >= 1);
+    const first = children(statuses);
+    process.kill(first['extension-host']!, 'SIGKILL');
+    const again = await until(() => runningCount(statuses) >= 2);
+    const second = children(statuses);
+    const res = await tfetch(`http://127.0.0.1:${port}/api/health`);
+    return {
+      again,
+      first,
+      second,
+      status: res.status,
+      states: statuses().map((s) => s.state),
+      restarting: statuses().find((s) => s.state === 'restarting'),
+    };
+  });
+  expect(outcome.again).toBe(true);
+  expect(outcome.states).toEqual([
+    'starting',
+    'running',
+    'restarting',
+    'running',
+  ]);
+  expect(outcome.restarting?.child).toBe('extension-host');
+  expect(outcome.second.gateway).toBe(outcome.first.gateway!);
+  expect(outcome.second['extension-host']).not.toBe(
+    outcome.first['extension-host']!,
+  );
+  expect(outcome.status).toBe(200);
+});
+
+test('a gateway killed alone is restarted while the extension host keeps its pid', async () => {
+  const outcome = await withSupervisor({}, async ({ statuses }) => {
+    await until(() => runningCount(statuses) >= 1);
+    const first = children(statuses);
+    process.kill(first.gateway!, 'SIGKILL');
+    const again = await until(() => runningCount(statuses) >= 2);
+    return { again, first, second: children(statuses) };
+  });
+  expect(outcome.again).toBe(true);
+  expect(outcome.second['extension-host']).toBe(
+    outcome.first['extension-host']!,
+  );
+  expect(outcome.second.gateway).not.toBe(outcome.first.gateway!);
+});
+
+test.each(['never-ready', 'no-pong'])(
+  'an extension host that fails with %s ends in failed with exit 75 and no child survives',
+  async (fault) => {
+    const outcome = await withSupervisor(
+      { readyTimeoutMs: 5000, maxRestarts: 1 },
+      async ({ proc, statuses, stderr }) => {
+        const code = await proc.exited;
+        return {
+          code,
+          states: statuses().map((s) => s.state),
+          stderr: stderr(),
+          // The group kill is a signal: give the OS a moment to reap.
+          gatewayGone: await until(
+            () =>
+              !statuses().some(
+                (s) => s.childPid !== undefined && alive(s.childPid),
+              ),
+            5000,
+          ),
+        };
+      },
+      async () => {},
+      undefined,
+      [`EXTENSION_HOST_STUB_FAULT=${fault}`],
+    );
+    expect(outcome.code).toBe(75);
+    expect(outcome.states.at(-1)).toBe('failed');
+    expect(outcome.stderr).toContain('ready timeout after 5000 ms');
+    expect(outcome.gatewayGone).toBe(true);
+  },
+);
+
+test('the extension host role sends ready and answers a ping with a pong', async () => {
+  const dir = await makeBase(null);
+  try {
+    const seen: unknown[] = [];
+    const child = Bun.spawn(
+      [join(dir, 'api-gateway'), '--service', 'extension-host'],
+      {
+        cwd: dir,
+        env: {},
+        stdout: 'ignore',
+        stderr: 'ignore',
+        ipc(message) {
+          seen.push(message);
+        },
+      },
+    );
+    try {
+      const ready = await until(() => seen.length >= 1, 8000);
+      child.send({ kind: 'ping' });
+      const ponged = await until(() => seen.length >= 2, 8000);
+      expect(ready).toBe(true);
+      expect(ponged).toBe(true);
+      expect(seen).toEqual([{ kind: 'ready' }, { kind: 'pong' }]);
+    } finally {
+      child.kill();
+      await child.exited;
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
 
 test('a config without the supervisor block exits 78 naming the block', async () => {
