@@ -18,15 +18,15 @@ const STOP_MARGIN: Duration = Duration::from_secs(2);
 #[derive(Deserialize, Clone, Debug)]
 pub struct NetConfig {
     pub bind: String,
-    #[serde(rename = "httpPort")]
-    pub http_port: u16,
-    #[serde(rename = "httpsPort")]
-    pub https_port: u16,
+    pub port: u16,
 }
 
 #[derive(Deserialize)]
 struct ConfigFile {
     net: NetConfig,
+    // Present = the gateway serves https on net.port (its files are the gateway's business); absent = plain http.
+    #[serde(default)]
+    tls: Option<serde_json::Value>,
     #[serde(default)]
     supervisor: SupervisorConfig,
 }
@@ -71,21 +71,22 @@ pub fn host_dir() -> Result<PathBuf, String> {
 }
 
 // The sidecar reads <base>/config/config.json with base = its own directory (same as this host).
-// Returns the net block and the stop grace (supervisor.stopGraceMs + 2 s).
-pub fn read_config(dir: &Path) -> Result<(NetConfig, Duration), String> {
+// Returns the net block, the scheme the gateway serves (https only when a tls block is configured) and the stop grace
+// (supervisor.stopGraceMs + 2 s).
+pub fn read_config(dir: &Path) -> Result<(NetConfig, &'static str, Duration), String> {
     let path = dir.join("config").join("config.json");
     let text = std::fs::read_to_string(&path).map_err(|e| format!("config: cannot read {}: {e}", path.display()))?;
     let parsed: ConfigFile = serde_json::from_str(&text).map_err(|e| format!("config: {e}"))?;
     let grace = Duration::from_millis(parsed.supervisor.stop_grace_ms) + STOP_MARGIN;
-    Ok((parsed.net, grace))
+    let scheme = if parsed.tls.is_some() { "https" } else { "http" };
+    Ok((parsed.net, scheme, grace))
 }
 
-// Busy port = refuse to spawn. Both ports are bound and released before the child starts.
+// Busy port = refuse to spawn. The port is bound and released before the child starts.
 pub fn pre_bind(net: &NetConfig) -> Result<(), String> {
     let ip: IpAddr = net.bind.parse().map_err(|_| format!("config: net.bind is not an IP: {}", net.bind))?;
-    for port in [net.http_port, net.https_port] {
-        TcpListener::bind(SocketAddr::new(ip, port)).map_err(|e| format!("port busy: {port} ({e})"))?;
-    }
+    let port = net.port;
+    TcpListener::bind(SocketAddr::new(ip, port)).map_err(|e| format!("port busy: {port} ({e})"))?;
     Ok(())
 }
 

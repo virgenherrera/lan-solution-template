@@ -9,9 +9,11 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
+import { X509Certificate, createHash } from 'node:crypto';
 import { createServer, type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { selfSigned } from './self-signed.js';
 
 // Black-box E2E of the desktop host binary and its sidecar. Binaries come from `nx run desktop:build`
 // (host: $TMPDIR/lan-desktop-target/debug/lan-desktop) and `nx run api-gateway:build` (dist/api-gateway).
@@ -24,8 +26,7 @@ interface Layout {
   dir: string;
   host: string;
   sidecar: string;
-  httpPort: number;
-  httpsPort: number;
+  port: number;
 }
 
 const scratch: string[] = [];
@@ -53,14 +54,12 @@ async function makeLayout(bind = '127.0.0.1'): Promise<Layout> {
   const sidecar = join(dir, 'api-gateway');
   copyFileSync(HOST_SRC, host);
   copyFileSync(SIDECAR_SRC, sidecar);
-  const httpPort = await freePort();
-  const httpsPort = await freePort();
+  const port = await freePort();
   mkdirSync(join(dir, 'config'));
   writeFileSync(
     join(dir, 'config', 'config.json'),
     JSON.stringify({
-      net: { bind, httpPort, httpsPort },
-      tls: { extraNames: [] },
+      net: { bind, port },
       db: { engine: 'sqlite', file: 'app.sqlite' },
       supervisor: {
         readyTimeoutMs: 30000,
@@ -69,25 +68,25 @@ async function makeLayout(bind = '127.0.0.1'): Promise<Layout> {
         maxRestarts: 5,
         stableResetMs: 60000,
         stopGraceMs: 10000,
-        certCheckIntervalMs: 86400000,
       },
     }),
   );
-  return { dir, host, sidecar, httpPort, httpsPort };
+  return { dir, host, sidecar, port };
 }
 
-// `api-gateway --generate-certs` creates the CA and leaf under <dir>/certs and prints the CA fingerprint.
-function generateCerts(layout: Layout): string {
-  const run = Bun.spawnSync([layout.sidecar, '--generate-certs'], {
-    cwd: layout.dir,
-    stdout: 'pipe',
-    stderr: 'pipe',
-  });
-  if (run.exitCode !== 0)
-    throw new Error(
-      `--generate-certs exited ${run.exitCode}: ${run.stderr.toString()}`,
-    );
-  return JSON.parse(run.stdout.toString().trim()).caSha256 as string;
+// Writes a CA certificate, a non-CA certificate and a private key under <dir>/certs (made here: the gateway never creates certificates).
+function writeCerts(layout: Layout): { caFingerprint: string } {
+  const ca = selfSigned(true);
+  const leaf = selfSigned(false);
+  mkdirSync(join(layout.dir, 'certs'));
+  writeFileSync(join(layout.dir, 'certs', 'ca.crt'), ca.certPem);
+  writeFileSync(join(layout.dir, 'certs', 'ca.key'), ca.keyPem);
+  writeFileSync(join(layout.dir, 'certs', 'leaf.crt'), leaf.certPem);
+  return {
+    caFingerprint: createHash('sha256')
+      .update(new X509Certificate(ca.certPem).raw)
+      .digest('hex'),
+  };
 }
 
 function checkCa(
@@ -107,12 +106,9 @@ function checkCa(
   };
 }
 
-async function healthOk(layout: Layout, caPem: string): Promise<boolean> {
+async function healthOk(layout: Layout): Promise<boolean> {
   try {
-    const response = await fetch(
-      `https://127.0.0.1:${layout.httpsPort}/api/health`,
-      { tls: { ca: caPem } },
-    );
+    const response = await fetch(`http://127.0.0.1:${layout.port}/api/health`);
     return (
       response.status === 200 &&
       ((await response.json()) as { status?: string }).status === 'ok'
@@ -145,11 +141,9 @@ function assertNoRunningHost(): void {
     );
 }
 
-// Starts the host from the layout, waits for /api/health over HTTPS, sends SIGTERM and records what is observable.
+// Starts the host from the layout, waits for /api/health over http, sends SIGTERM and records what is observable.
 async function runLifecycle(layout: Layout) {
   assertNoRunningHost();
-  generateCerts(layout);
-  const caPem = readFileSync(join(layout.dir, 'certs', 'ca.crt'), 'utf8');
   const host = Bun.spawn([layout.host], {
     cwd: layout.dir,
     stdout: 'ignore',
@@ -157,17 +151,17 @@ async function runLifecycle(layout: Layout) {
   });
 
   const deadline = Date.now() + CHECK_TIMEOUT_MS;
-  while (!(await healthOk(layout, caPem)) && Date.now() < deadline) {
+  while (!(await healthOk(layout)) && Date.now() < deadline) {
     await Bun.sleep(250);
   }
-  const healthyBeforeStop = await healthOk(layout, caPem);
+  const healthyBeforeStop = await healthOk(layout);
   host.kill('SIGTERM');
   const exitCode = await host.exited;
 
   return {
     healthyBeforeStop,
     exitCode,
-    healthyAfterStop: await healthOk(layout, caPem),
+    healthyAfterStop: await healthOk(layout),
     sidecarRunning: sidecarRunning(layout),
   };
 }
@@ -175,7 +169,7 @@ async function runLifecycle(layout: Layout) {
 describe('desktop CA check (--check-ca)', () => {
   test('refuses a symlink that points at a valid CA', async () => {
     const layout = await makeLayout();
-    generateCerts(layout);
+    writeCerts(layout);
     const link = join(layout.dir, 'linked-ca.crt');
     symlinkSync(join(layout.dir, 'certs', 'ca.crt'), link);
 
@@ -199,7 +193,7 @@ describe('desktop CA check (--check-ca)', () => {
 
   test('refuses a file that contains a private key block', async () => {
     const layout = await makeLayout();
-    generateCerts(layout);
+    writeCerts(layout);
     const mixed = join(layout.dir, 'mixed.crt');
     writeFileSync(
       mixed,
@@ -215,7 +209,7 @@ describe('desktop CA check (--check-ca)', () => {
 
   test('refuses a certificate that is not a CA', async () => {
     const layout = await makeLayout();
-    generateCerts(layout);
+    writeCerts(layout);
 
     const result = checkCa(layout.host, join(layout.dir, 'certs', 'leaf.crt'));
 
@@ -223,9 +217,9 @@ describe('desktop CA check (--check-ca)', () => {
     expect(result.json.reason).toContain('not a CA');
   });
 
-  test('accepts the generated CA and prints the fingerprint --generate-certs prints', async () => {
+  test('accepts a CA certificate and prints its SHA-256 fingerprint', async () => {
     const layout = await makeLayout();
-    const fingerprint = generateCerts(layout);
+    const { caFingerprint: fingerprint } = writeCerts(layout);
 
     const result = checkCa(layout.host, join(layout.dir, 'certs', 'ca.crt'));
 
@@ -235,7 +229,7 @@ describe('desktop CA check (--check-ca)', () => {
 
   test('refuses a valid CA followed by a second PEM block', async () => {
     const layout = await makeLayout();
-    generateCerts(layout);
+    writeCerts(layout);
     const twoBlocks = join(layout.dir, 'two-blocks.crt');
     writeFileSync(
       twoBlocks,
@@ -252,7 +246,7 @@ describe('desktop CA check (--check-ca)', () => {
 
   test('refuses a valid CA followed by garbage', async () => {
     const layout = await makeLayout();
-    generateCerts(layout);
+    writeCerts(layout);
     const trailing = join(layout.dir, 'trailing-garbage.crt');
     writeFileSync(
       trailing,
@@ -270,7 +264,7 @@ describe('desktop CA check (--check-ca)', () => {
 
 describe('desktop host and sidecar lifecycle', () => {
   test(
-    'starts the sidecar, serves /api/health over HTTPS, and stops the sidecar on SIGTERM',
+    'starts the sidecar, serves /api/health over http, and stops the sidecar on SIGTERM',
     async () => {
       const layout = await makeLayout();
 
@@ -300,13 +294,13 @@ describe('desktop host and sidecar lifecycle', () => {
   );
 
   test(
-    'refuses to spawn the sidecar when the HTTPS port is busy',
+    'refuses to spawn the sidecar when the port is busy',
     async () => {
       const layout = await makeLayout();
       assertNoRunningHost();
       const holder = Bun.listen({
         hostname: '127.0.0.1',
-        port: layout.httpsPort,
+        port: layout.port,
         socket: { data() {} },
       });
       try {
@@ -321,8 +315,10 @@ describe('desktop host and sidecar lifecycle', () => {
         expect(exitCode).toBe(70);
         expect(stderr).toContain('port busy');
         expect(sidecarRunning(layout)).toBe(false);
+        // The holder owned the port until now; once released, nothing may answer there.
+        holder.stop(true);
         await expect(
-          fetch(`http://127.0.0.1:${layout.httpPort}/api/health`),
+          fetch(`http://127.0.0.1:${layout.port}/api/health`),
         ).rejects.toThrow();
       } finally {
         holder.stop(true);

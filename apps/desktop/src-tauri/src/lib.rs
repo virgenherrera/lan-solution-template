@@ -17,7 +17,8 @@ static TERMINATE: AtomicBool = AtomicBool::new(false);
 
 struct HostInfo {
     dir: PathBuf,
-    https_port: u16,
+    port: u16,
+    scheme: &'static str,
     gateway_host: String,
     stop_grace: Duration,
 }
@@ -70,15 +71,16 @@ pub fn run() {
 
 fn setup(app: &mut App) {
     let dir = sidecar::host_dir().unwrap_or_else(|e| fail(EXIT_UNAVAILABLE, &e));
-    let (net, stop_grace) = sidecar::read_config(&dir).unwrap_or_else(|e| fail(EXIT_CONFIG, &e));
+    let (net, scheme, stop_grace) = sidecar::read_config(&dir).unwrap_or_else(|e| fail(EXIT_CONFIG, &e));
     sidecar::pre_bind(&net).unwrap_or_else(|e| fail(EXIT_UNAVAILABLE, &e));
-    let https_port = net.https_port;
+    let port = net.port;
     let gateway_host = sidecar::gateway_host(&net.bind).unwrap_or_else(|e| fail(EXIT_CONFIG, &e));
     let nav_host = gateway_host.clone();
 
     app.manage(HostInfo {
         dir,
-        https_port,
+        port,
+        scheme,
         gateway_host,
         stop_grace,
     });
@@ -87,7 +89,7 @@ fn setup(app: &mut App) {
     WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
         .title("LAN Solution")
         .inner_size(800.0, 600.0)
-        .on_navigation(move |url| navigation_allowed(url, &nav_host, https_port))
+        .on_navigation(move |url| navigation_allowed(url, scheme, &nav_host, port))
         .build()
         .unwrap_or_else(|e| fail(EXIT_UNAVAILABLE, &format!("window: {e}")));
 
@@ -109,18 +111,18 @@ fn setup(app: &mut App) {
 }
 
 // Only the splash (tauri: scheme) and the gateway origin (host derived from net.bind) may load. New windows are never created.
-fn navigation_allowed(url: &Url, gateway_host: &str, https_port: u16) -> bool {
+fn navigation_allowed(url: &Url, scheme: &str, gateway_host: &str, port: u16) -> bool {
     match url.scheme() {
         "tauri" => true,
-        "https" => url.host_str() == Some(gateway_host) && url.port_or_known_default() == Some(https_port),
+        s if s == scheme => url.host_str() == Some(gateway_host) && url.port_or_known_default() == Some(port),
         _ => false,
     }
 }
 
 fn start_sidecar(app: AppHandle) {
-    let (dir, https_port, gateway_host, stop_grace) = {
+    let (dir, port, scheme, gateway_host, stop_grace) = {
         let info = app.state::<HostInfo>();
-        (info.dir.clone(), info.https_port, info.gateway_host.clone(), info.stop_grace)
+        (info.dir.clone(), info.port, info.scheme, info.gateway_host.clone(), info.stop_grace)
     };
     let (child, stdout) = match sidecar::spawn(&dir, stop_grace) {
         Ok(spawned) => spawned,
@@ -134,7 +136,7 @@ fn start_sidecar(app: AppHandle) {
             if state == "running" {
                 let handle = app.clone();
                 let host = gateway_host.clone();
-                let _ = app.run_on_main_thread(move || show_gateway(&handle, &host, https_port));
+                let _ = app.run_on_main_thread(move || show_gateway(&handle, scheme, &host, port));
             }
         });
         // No auto-restart by the host: the supervisor owns restarts.
@@ -142,9 +144,9 @@ fn start_sidecar(app: AppHandle) {
     });
 }
 
-fn show_gateway(app: &AppHandle, gateway_host: &str, https_port: u16) {
+fn show_gateway(app: &AppHandle, scheme: &str, gateway_host: &str, port: u16) {
     let Some(window) = app.get_webview_window("main") else { return };
-    match format!("https://{gateway_host}:{https_port}/").parse::<Url>() {
+    match format!("{scheme}://{gateway_host}:{port}/").parse::<Url>() {
         Ok(url) => {
             let _ = window.navigate(url);
         }
