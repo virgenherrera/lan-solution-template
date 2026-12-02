@@ -1,6 +1,6 @@
 # Extension probes: results and decisions
 
-Summary of probes P1 to P5 and P7 run on 2026-12-01 and 2026-12-02 on macOS arm64 (Apple M1 Pro), with Docker for linux/arm64 and linux/amd64 (emulated). Each row links to the evidence file that holds the commands, exit codes and hashes. Anything not measured is written "not verified". P6 (phones) is not run yet.
+Summary of probes P1 to P7 run on 2026-12-01 and 2026-12-02 on macOS arm64 (Apple M1 Pro), with Docker for linux/arm64 and linux/amd64 (emulated). Each row links to the evidence file that holds the commands, exit codes and hashes. Anything not measured is written "not verified". P6 ran on the Android emulator and partly on a real iPhone.
 
 ## Results
 
@@ -11,6 +11,7 @@ Summary of probes P1 to P5 and P7 run on 2026-12-01 and 2026-12-02 on macOS arm6
 | P3 | Can the server resolve a per-surface manifest from a signed pairing token? | PASS 53 of 53 checks; authorization is a model only | [p3-surface-manifest.md](p3-surface-manifest.md) |
 | P4 | Does Angular's service worker cache runtime remotes and pick up a new versioned URL? | PASS in Chromium with a `/plugins/**` data group | [p4-sw-remotes.md](p4-sw-remotes.md) |
 | P5 | Can one compiled executable run extension backends as child processes? | PASS with an external `node`; as its own runtime only with the undocumented `BUN_BE_BUN=1` | [p5-child-process.md](p5-child-process.md) |
+| P6 | Does a phone-class browser on the LAN open the gateway over https with a private CA, import a remote and register a service worker? | PASS on the Android 15 emulator (Chrome 124) with the CA installed in the user trust list through Settings; the system-store route failed. iPhone: reached the server, shows the untrusted-certificate warning, and the page stays blank after Visit Website; the profile install flow was not completed | [p6-lan-devices.md](p6-lan-devices.md) |
 | P7 | Do the TypeScript scan and sqlite-vector return identical results and ship as one binary? | PASS on macOS arm64, linux arm64, linux amd64 (emulated) | [p7-vectors.md](p7-vectors.md) |
 | P7 timing | How fast and how large, on small hardware profiles? | measured, see below | [p7-vectors-timing.md](p7-vectors-timing.md) |
 
@@ -31,5 +32,5 @@ Facts that bear on a later change:
 ## Limits that apply to every probe
 
 - Browser TLS used a leaf-key pin in P1 and P4; only P2 exercised a trusted CA, on one macOS version.
-- Linux and Windows desktop webviews, phones (P6) and the real gateway CSP in the webview are not verified.
+- Linux and Windows desktop webviews, a trusted private CA on a real iPhone, and the real gateway CSP in the webview are not verified. A manually installed private CA cannot be made tap-free on iOS (research, not measured here).
 - The P3 token model has no device proof, TLS, revocation or persistence.

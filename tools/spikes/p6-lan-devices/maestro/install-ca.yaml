@@ -1,0 +1,24 @@
+appId: com.android.settings
+---
+- launchApp:
+    appId: com.android.settings
+    stopApp: true
+- scrollUntilVisible:
+    element: "Security & privacy"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Security & privacy"
+- scrollUntilVisible:
+    element: "More security & privacy"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "More security & privacy"
+- scrollUntilVisible:
+    element: "Encryption & credentials"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Encryption & credentials"
+- tapOn: "Install a certificate"
+- tapOn: "CA certificate"
+- tapOn: "INSTALL ANYWAY"
+- tapOn: "ca.crt"
