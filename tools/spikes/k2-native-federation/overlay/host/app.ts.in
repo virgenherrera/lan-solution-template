@@ -1,0 +1,44 @@
+import { Component, signal, type Type } from '@angular/core';
+import { NgComponentOutlet } from '@angular/common';
+import { loadRemoteModule } from '@angular-architects/native-federation';
+
+@Component({
+  imports: [NgComponentOutlet],
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  protected readonly remote = signal<Type<unknown> | null>(null);
+  protected readonly failed = signal<string | null>(null);
+  protected readonly clicks = signal(0);
+
+  constructor() {
+    void this.load();
+  }
+
+  protected click(): void {
+    this.clicks.update((n) => n + 1);
+  }
+
+  private async load(): Promise<void> {
+    let remoteLoaded = false;
+    try {
+      const mod = await loadRemoteModule('k2-remote', './Component');
+      this.remote.set(mod.MarkerComponent as Type<unknown>);
+      remoteLoaded = true;
+    } catch (err) {
+      this.failed.set(String(err));
+    }
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const marker = document.querySelector('[data-k2="remote"]');
+    const body = {
+      run: new URLSearchParams(location.search).get('run'),
+      remoteLoaded: remoteLoaded && marker !== null,
+      markerText: marker?.textContent ?? null,
+      isSecureContext,
+      hasServiceWorker: 'serviceWorker' in navigator,
+      origin: location.origin,
+    };
+    await fetch('/report', { method: 'POST', body: JSON.stringify(body) });
+  }
+}
