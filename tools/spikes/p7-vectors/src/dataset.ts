@@ -79,6 +79,6 @@ export function populate(db: Database, count: number, dims: number): void {
   })();
 }
 
-export function bytesOf(v: Float32Array): Uint8Array {
+export function bytesOf(v: ArrayBufferView): Uint8Array {
   return new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
 }

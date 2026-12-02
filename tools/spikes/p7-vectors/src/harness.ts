@@ -41,7 +41,7 @@ function parseArgs(argv: string[]): Args {
   return args;
 }
 
-async function extract(native: Native, dir: string): Promise<string> {
+export async function extract(native: Native, dir: string): Promise<string> {
   const bytes = new Uint8Array(await Bun.file(native.embedded).arrayBuffer());
   const actual = sha256Hex(bytes);
   if (actual !== native.librarySha256)

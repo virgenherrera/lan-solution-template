@@ -6,12 +6,11 @@ shift
 if [ $# -eq 0 ]; then set -- --n 1000 --d 384 --k 10; fi
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-pins="$here/pins/natives.json"
 
 case "$target" in
-  darwin-arm64) bun_target=bun-darwin-arm64; ext=dylib ;;
-  linux-arm64) bun_target=bun-linux-arm64; ext=so; docker_arch=arm64 ;;
-  linux-x64) bun_target=bun-linux-x64; ext=so; docker_arch=amd64 ;;
+  darwin-arm64) ext=dylib; docker_arch= ;;
+  linux-arm64) ext=so; docker_arch=arm64 ;;
+  linux-x64) ext=so; docker_arch=amd64 ;;
   *) echo "unknown target: $target" >&2; exit 2 ;;
 esac
 
@@ -25,63 +24,13 @@ cleanup() {
 }
 trap cleanup EXIT
 
-build="$scratch/build"
-mkdir -p "$build/src" "$build/pins" "$build/native" "$build/out"
-cp "$here"/src/*.ts "$build/src/"
-cp "$pins" "$here/pins/expected.json" "$build/pins/"
-
-bun "$here/fetch-natives.ts" "$pins" "sqlite-vector@1.1.2" "$target" "$build/native/vector.$ext"
-if [ "$target" = darwin-arm64 ]; then
-  bun "$here/fetch-natives.ts" "$pins" "@effect-native/libsqlite@3.51.0" "$target" "$build/native/libsqlite3.dylib"
-  cat > "$build/entry-with-extension.ts" <<EOF
-import expected from './pins/expected.json' with { type: 'json' };
-import natives from './pins/natives.json' with { type: 'json' };
-import vector from './native/vector.dylib' with { type: 'file' };
-import sqlite from './native/libsqlite3.dylib' with { type: 'file' };
-import { runHarness } from './src/harness.ts';
-
-process.exit(
-  await runHarness({
-    expected,
-    extension: {
-      vector: { ...natives['sqlite-vector@1.1.2'].platforms['darwin-arm64'], embedded: vector },
-      sqlite: { ...natives['@effect-native/libsqlite@3.51.0'].platforms['darwin-arm64'], embedded: sqlite },
-    },
-  }),
-);
-EOF
-else
-  cat > "$build/entry-with-extension.ts" <<EOF
-import expected from './pins/expected.json' with { type: 'json' };
-import natives from './pins/natives.json' with { type: 'json' };
-import vector from './native/vector.$ext' with { type: 'file' };
-import { runHarness } from './src/harness.ts';
-
-process.exit(
-  await runHarness({
-    expected,
-    extension: {
-      vector: { ...natives['sqlite-vector@1.1.2'].platforms['$target'], embedded: vector },
-    },
-  }),
-);
-EOF
-fi
-
-cat > "$build/entry-ts-only.ts" <<'EOF'
-import expected from './pins/expected.json' with { type: 'json' };
-import { runHarness } from './src/harness.ts';
-
-process.exit(await runHarness({ expected }));
-EOF
-
-(cd "$build" && bun build --compile --target="$bun_target" ./entry-with-extension.ts --outfile "$build/out/p7-vectors")
-(cd "$build" && bun build --compile --target="$bun_target" ./entry-ts-only.ts --outfile "$build/out/p7-vectors-ts-only")
+out="$scratch/out"
+bash "$here/build.sh" "$target" "$out"
 
 echo "| binary | bytes | sha256 |"
 echo "|---|---|---|"
 for name in p7-vectors p7-vectors-ts-only; do
-  bin="$build/out/$name"
+  bin="$out/$name"
   echo "| $name | $(wc -c < "$bin" | tr -d ' ') | $(shasum -a 256 "$bin" | cut -d ' ' -f1) |"
 done
 echo
@@ -127,8 +76,8 @@ if [ "$target" != darwin-arm64 ]; then runner=run_container; fi
 
 rc_with=0
 rc_ts=0
-$runner with-extension "$build/out/p7-vectors" "$@" || rc_with=$?
-$runner ts-only "$build/out/p7-vectors-ts-only" "$@" || rc_ts=$?
+$runner with-extension "$out/p7-vectors" "$@" || rc_with=$?
+$runner ts-only "$out/p7-vectors-ts-only" "$@" || rc_ts=$?
 
 echo
 echo "| target | variant | exit |"
