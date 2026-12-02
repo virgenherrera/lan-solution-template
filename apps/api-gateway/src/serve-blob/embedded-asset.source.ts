@@ -10,4 +10,8 @@ export class EmbeddedAssetSource implements AssetSource {
     this.cached ??= buildAssetIndex(Bun.embeddedFiles);
     return this.cached;
   }
+
+  async lookup(url: string): Promise<AssetDescriptor | undefined> {
+    return this.index().get(url);
+  }
 }

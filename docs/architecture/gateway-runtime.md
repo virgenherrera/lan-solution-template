@@ -53,3 +53,10 @@ A PostgreSQL connection is discarded unless the error carries a SQLSTATE: socket
 - Backoff is `min(base * 2^n, 30000)` ms, spread by +-20 %, with `random` in [0, 1). The restart budget is a sliding window of restart timestamps; a stable run clears it.
 - argv: three shapes are accepted; anything else is the usage error (exit 2), decided by `CommandRouter`.
 - IPC: messages between supervisor and child that do not match the schema are ignored by the receiver. The only stdin command (after `JSON.parse`) is `shutdown`.
+
+## Disk-served extension assets
+
+- `DiskAssetSource` serves `<baseDir>/plugins` under `/plugins/` and reads the directory on every request, so a directory created after the binary was built is served.
+- It answers "not found" for a URL outside the prefix, a trailing-slash path, a missing directory, a directory (no listing) and any file whose real path after symlink resolution lies outside the directory.
+- A `/plugins/*` URL never falls back to the SPA index: a missing extension asset is a 404.
+- Embedded assets are stable objects, so their ETag is computed once; disk assets are read per request.

@@ -16,6 +16,7 @@ export type Resolution =
 
 const HASHED_NAME = /-([A-Za-z0-9]{8})\.[a-z0-9]+$/;
 const INDEX_URL = '/index.html';
+const PLUGINS_PATH = '/plugins';
 const ALWAYS_REVALIDATE = new Set([
   INDEX_URL,
   '/ngsw-worker.js',
@@ -30,14 +31,16 @@ function isHashed(url: string): boolean {
 
 @Injectable()
 export class ServeBlobProvider {
-  private readonly assets: ReadonlyMap<string, AssetDescriptor>;
-  private readonly etags = new Map<string, string>();
+  private readonly etags = new WeakMap<AssetDescriptor, string>();
 
-  constructor(@Inject(ASSET_SOURCE) source: AssetSource) {
-    this.assets = source.index();
-  }
+  constructor(
+    @Inject(ASSET_SOURCE) private readonly sources: readonly AssetSource[],
+  ) {}
 
-  resolve(rawUrl: string, accept: string | undefined): Resolution {
+  async resolve(
+    rawUrl: string,
+    accept: string | undefined,
+  ): Promise<Resolution> {
     const queryAt = rawUrl.indexOf('?');
     const rawPath = queryAt === -1 ? rawUrl : rawUrl.slice(0, queryAt);
     const parsed = requestPathSchema.safeParse(rawPath);
@@ -50,14 +53,17 @@ export class ServeBlobProvider {
       return { kind: 'pass' };
     }
     const url = path === '/' ? INDEX_URL : path;
-    const exact = this.assets.get(url);
+    const exact = await this.lookup(url);
     if (exact !== undefined) {
       return { kind: 'hit', url, asset: exact };
+    }
+    if (path === PLUGINS_PATH || path.startsWith(`${PLUGINS_PATH}/`)) {
+      return { kind: 'miss' };
     }
     const last = segments.at(-1) ?? '';
     const isNavigation =
       !last.includes('.') && (accept ?? '').includes('text/html');
-    const index = this.assets.get(INDEX_URL);
+    const index = await this.lookup(INDEX_URL);
     if (isNavigation && index !== undefined) {
       return { kind: 'hit', url: INDEX_URL, asset: index };
     }
@@ -70,12 +76,22 @@ export class ServeBlobProvider {
       : 'no-cache';
   }
 
+  private async lookup(url: string): Promise<AssetDescriptor | undefined> {
+    for (const source of this.sources) {
+      const asset = await source.lookup(url);
+      if (asset !== undefined) {
+        return asset;
+      }
+    }
+    return undefined;
+  }
+
   async bytes(asset: AssetDescriptor): Promise<Uint8Array> {
     return new Uint8Array(await asset.blob.arrayBuffer());
   }
 
-  async etag(url: string, asset: AssetDescriptor): Promise<string> {
-    const cached = this.etags.get(url);
+  async etag(asset: AssetDescriptor): Promise<string> {
+    const cached = this.etags.get(asset);
     if (cached !== undefined) {
       return cached;
     }
@@ -84,7 +100,7 @@ export class ServeBlobProvider {
       .digest('hex')
       .slice(0, 32);
     const etag = `"${digest}"`;
-    this.etags.set(url, etag);
+    this.etags.set(asset, etag);
     return etag;
   }
 }

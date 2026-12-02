@@ -50,7 +50,7 @@ export class ServeBlobController {
     next: NextFunction,
     withBody: boolean,
   ): Promise<void> {
-    const resolution = this.provider.resolve(
+    const resolution = await this.provider.resolve(
       req.originalUrl,
       req.headers.accept,
     );
@@ -65,7 +65,7 @@ export class ServeBlobController {
       throw new NotFoundException();
     }
     const { url, asset } = resolution;
-    const etag = await this.provider.etag(url, asset);
+    const etag = await this.provider.etag(asset);
     res.setHeader('Cache-Control', this.provider.cacheControl(url));
     res.setHeader('ETag', etag);
     res.setHeader('X-Content-Type-Options', 'nosniff');

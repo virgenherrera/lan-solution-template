@@ -28,7 +28,7 @@ const MEDIA_TYPES: Readonly<Record<string, string>> = {
   txt: 'text/plain; charset=utf-8',
 };
 
-function mediaTypeOf(url: string): string {
+export function mediaTypeOf(url: string): string {
   const ext = url.slice(url.lastIndexOf('.') + 1).toLowerCase();
   return MEDIA_TYPES[ext] ?? 'application/octet-stream';
 }

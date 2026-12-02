@@ -1,5 +1,6 @@
 import { type DynamicModule, Module } from '@nestjs/common';
-import { ASSET_SOURCE } from './asset-source.tokens.js';
+import { ASSET_SOURCE, type AssetSource } from './asset-source.tokens.js';
+import { DiskAssetSource } from './disk-asset.source.js';
 import { EmbeddedAssetSource } from './embedded-asset.source.js';
 import { ServeBlobController } from './serve-blob.controller.js';
 import { ServeBlobProvider } from './serve-blob.provider.js';
@@ -16,7 +17,16 @@ export class ServeBlobModule {
         controllers: [ServeBlobController],
         providers: [
           ServeBlobProvider,
-          { provide: ASSET_SOURCE, useClass: EmbeddedAssetSource },
+          EmbeddedAssetSource,
+          DiskAssetSource,
+          {
+            provide: ASSET_SOURCE,
+            useFactory: (
+              embedded: EmbeddedAssetSource,
+              disk: DiskAssetSource,
+            ): AssetSource[] => [embedded, disk],
+            inject: [EmbeddedAssetSource, DiskAssetSource],
+          },
         ],
       },
     ];
