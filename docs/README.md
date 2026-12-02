@@ -17,7 +17,7 @@ Every doc states a fact only when a command or test in this repository reproduce
 9. [architecture/gateway-runtime.md](architecture/gateway-runtime.md): runtime contracts of the gateway (read-only child, writer serialization, restart budget, pg connection discard, exit codes).
 10. [testing/e2e-strategy.md](testing/e2e-strategy.md): how the black-box suite works and how to add a test. [quality-gates.md](quality-gates.md) covers the script names that run it.
 11. [roadmap.md](roadmap.md): what the old design had that this tree does not have yet.
-11. [evidence/](evidence/): measured gate results G1-G5 that ADR-001 cites. Reference only, read after the ADRs.
+11. [evidence/](evidence/): measured gate results G1-G5 that ADR-001 cites and the extension probes P1 to P7 ([summary](evidence/extension-probes.md)). Reference only, read after the ADRs.
 
 ## Index
 
@@ -38,7 +38,7 @@ Every doc states a fact only when a command or test in this repository reproduce
 | [quality-gates.md](quality-gates.md) | Echo script system, script taxonomy, workspace matrix, pipeline order, pre-commit and pre-push split. |
 | [ci-guide.md](ci-guide.md) | Commands a pipeline can call, their requirements, and what the implementer decides. |
 | [roadmap.md](roadmap.md) | What the old design had that is not built, and checks never run. |
-| [evidence/](evidence/) | Gate results G1-G5 (`g1-sqlite-vector.md` to `g5-ts-cosine.md`). The spike code was removed in M1; each file says where it is still readable. |
+| [evidence/](evidence/) | Gate results G1-G5 (`g1-sqlite-vector.md` to `g5-ts-cosine.md`) and the extension probes ([extension-probes.md](evidence/extension-probes.md)). The spike code was removed in M1; each file says where it is still readable. |
 
 ## Not built
 
