@@ -14,10 +14,11 @@ Every doc states a fact only when a command or test in this repository reproduce
 6. [architecture/adr/ADR-003-toolchain-split.md](architecture/adr/ADR-003-toolchain-split.md): why Bun runs and compiles, pnpm installs, Nx orchestrates.
 7. [architecture/adr/ADR-004-certificate-lifecycle.md](architecture/adr/ADR-004-certificate-lifecycle.md): certificate lifecycle: clamp, live renewal, CA warning, orphan key recovery, no automatic CA rotation. The rotation steps are in [operations/ca-rotation.md](operations/ca-rotation.md).
 8. [architecture/adr/ADR-005-migrations-as-code.md](architecture/adr/ADR-005-migrations-as-code.md): the schema is TypeScript, the SQL is generated at build time, one migration runner per engine; the supervisor migrates once and the child verifies.
-9. [architecture/gateway-runtime.md](architecture/gateway-runtime.md): runtime contracts of the gateway (read-only child, writer serialization, restart budget, pg connection discard, exit codes).
-10. [testing/e2e-strategy.md](testing/e2e-strategy.md): how the black-box suite works and how to add a test. [quality-gates.md](quality-gates.md) covers the script names that run it.
-11. [roadmap.md](roadmap.md): what the old design had that this tree does not have yet.
-11. [evidence/](evidence/): measured gate results G1-G5 that ADR-001 cites and the extension probes P1 to P7 ([summary](evidence/extension-probes.md)). Reference only, read after the ADRs.
+9. [architecture/adr/ADR-006-native-clients-no-browser-delivery.md](architecture/adr/ADR-006-native-clients-no-browser-delivery.md): direction accepted on 2026-12-02 and not built: no PWA and no browser delivery in this iteration, native clients pin the server key, the sidecar becomes a core runtime.
+10. [architecture/gateway-runtime.md](architecture/gateway-runtime.md): runtime contracts of the gateway (read-only child, writer serialization, restart budget, pg connection discard, exit codes).
+11. [testing/e2e-strategy.md](testing/e2e-strategy.md): how the black-box suite works and how to add a test. [quality-gates.md](quality-gates.md) covers the script names that run it.
+12. [roadmap.md](roadmap.md): what the old design had that this tree does not have yet.
+13. [evidence/](evidence/): measured gate results G1-G5 that ADR-001 cites and the extension probes P1 to P7 ([summary](evidence/extension-probes.md)). Reference only, read after the ADRs.
 
 ## Index
 
@@ -33,6 +34,7 @@ Every doc states a fact only when a command or test in this repository reproduce
 | [architecture/adr/ADR-003-toolchain-split.md](architecture/adr/ADR-003-toolchain-split.md) | Toolchain split: Bun runtime and compiler, pnpm package manager, Nx targets; why `bun install` is not used. |
 | [architecture/adr/ADR-004-certificate-lifecycle.md](architecture/adr/ADR-004-certificate-lifecycle.md) | Certificate lifecycle: clamp, live renewal with planned restart, 90-day CA warning, orphan CA key recovery, no automatic CA rotation; defects D1-D5 and not verified list. |
 | [architecture/adr/ADR-005-migrations-as-code.md](architecture/adr/ADR-005-migrations-as-code.md) | Migrations as code: TypeScript schemas per engine, generated SQL, manifests and expected schema, drift gate, one runner per engine, supervisor migrates and child verifies; alternatives and not verified list. |
+| [architecture/adr/ADR-006-native-clients-no-browser-delivery.md](architecture/adr/ADR-006-native-clients-no-browser-delivery.md) | Direction, not built: PWA and browser delivery not viable in this iteration with the cited evidence, OS-trust path abandoned, native clients with a pinned server key, gateway consumes credentials, sidecar as core runtime; not verified list I1-I4. |
 | [operations/ca-rotation.md](operations/ca-rotation.md) | CA rotation runbook: when the CA is expired or must be replaced, the steps, what each client sees, and what is not verified. |
 | [testing/e2e-strategy.md](testing/e2e-strategy.md) | E2E rules, the current 96 SQLite tests, 10 desktop tests and 9 pg tests, how to add one, how to run. |
 | [quality-gates.md](quality-gates.md) | Echo script system, script taxonomy, workspace matrix, pipeline order, pre-commit and pre-push split. |
