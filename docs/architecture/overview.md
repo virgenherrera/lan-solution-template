@@ -247,7 +247,7 @@ $ curl -s http://localhost:4200/ | grep -o '<app-root>' | head -1
 <app-root>
 ```
 
-Both processes were stopped afterwards; `pgrep` found no `ng serve`, `bun --watch` or `nx.js` process and nothing listened on 3000, 3443 or 4200. `web:serve` without `NODE_EXTRA_CA_CERTS` was not run: not verified (expected to fail certificate verification).
+The run above used the https proxy target of that date; the proxy now targets `http://localhost:3000` and that run was not repeated (not verified). Both processes were stopped afterwards; `pgrep` found no `ng serve`, `bun --watch` or `nx.js` process and nothing listened on 3000, 3443 or 4200. `web:serve` without `NODE_EXTRA_CA_CERTS` was not run: not verified (expected to fail certificate verification).
 
 ## Not verified
 

@@ -18,7 +18,7 @@ All commands run from the repository root after `pnpm install`.
 
 ```bash
 pnpm nx run api-gateway:serve        # API alone under bun --watch, plain http on net.port from config/config.json (3000 in the example); no build step
-pnpm nx run web:serve                # Angular dev server; its /api proxy still names https://localhost:3443 (apps/web/proxy.conf.json) and is not updated yet: point it at http://localhost:3000 by hand
+pnpm nx run web:serve                # Angular dev server; its /api proxy targets http://localhost:3000 (apps/web/proxy.conf.json; changed on 2026-12-02 with the http default, not run)
 pnpm nx run web:build                # Angular production build (with the PWA service worker) into apps/web/dist/web/browser
 pnpm nx run api-gateway:build        # web:build, then bun build --compile into dist/api-gateway
 pnpm nx run migrations:generate      # regenerate the SQL, manifests and expected schema from tools/migrations (commit the result)
