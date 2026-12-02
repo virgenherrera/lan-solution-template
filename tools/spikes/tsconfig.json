@@ -8,9 +8,5 @@
     "rootDir": "../..",
     "types": ["node", "bun"]
   },
-  "include": [
-    "_shared/**/*.ts",
-    "p1-disk-remote/**/*.ts",
-    "p5-child-process/**/*.ts"
-  ]
+  "include": ["**/*.ts"]
 }
