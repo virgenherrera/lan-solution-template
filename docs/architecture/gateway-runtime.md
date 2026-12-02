@@ -12,7 +12,7 @@ SQLite has no cross-process lock here. `BEGIN IMMEDIATE` plus `busy_timeout` ser
 
 ## Planned restart budget
 
-A planned restart (certificate renewed) is not a failure and does not consume the restart budget.
+There is no planned-restart path: the certificate renewal that used one was removed with the generated CA (ADR-006), so every child restart counts against the restart budget.
 
 ## PostgreSQL connection discard
 
@@ -24,7 +24,7 @@ A PostgreSQL connection is discarded unless the error carries a SQLSTATE: socket
 | --- | --- |
 | 0 | clean shutdown |
 | 78 | configuration error (`config:` prefix) |
-| 70 | database, TLS or any other boot failure (`db:`, `tls:`, `gateway:` prefixes) |
+| 70 | database, a configured TLS file that cannot be read, or any other boot failure (`db:`, `tls:`, `gateway:` prefixes) |
 
 ## HTTP input rules
 
@@ -43,15 +43,13 @@ A PostgreSQL connection is discarded unless the error carries a SQLSTATE: socket
 - stdout carries only status JSON lines; logs go to stderr.
 - Under `bun run` the execPath is bun, so the script path comes first; the compiled binary takes the role flag directly (R8, ADR-001).
 - The supervisor resolves 75 when the restart budget is exhausted and 0 on a requested stop.
-- The certificate check runs every `supervisor.certCheckIntervalMs`. A changed leaf triggers a planned restart: the old child receives the shutdown message, the next child starts after it exits, and the budget is untouched. Check failures are logged and never stop the supervisor.
 - A synchronous spawn failure takes the same path as an asynchronous `error` before `exit`. A closed IPC channel is ended by the kill or grace timer. `ESRCH` on a group kill means the group is already gone.
-- A leaf renewed during child startup may have been loaded in its old form, so the ready handler re-checks.
 
 ## Restart policy and message schemas
 
 - Supervisor timing values that tests must shrink come from `config.supervisor`; the two fixed ones live in `restart-policy.ts`.
 - Backoff is `min(base * 2^n, 30000)` ms, spread by +-20 %, with `random` in [0, 1). The restart budget is a sliding window of restart timestamps; a stable run clears it.
-- argv: three shapes are accepted; anything else is the usage error (exit 2), decided by `CommandRouter`.
+- argv: two shapes are accepted; anything else is the usage error (exit 2), decided by `CommandRouter`.
 - IPC: messages between supervisor and child that do not match the schema are ignored by the receiver. The only stdin command (after `JSON.parse`) is `shutdown`.
 
 ## Disk-served extension assets

@@ -38,10 +38,9 @@ Source: `tsconfig.base.json`.
 Source: `apps/api-gateway/src/*.schema.ts`, `apps/api-gateway/src/{vectors,health,serve-blob}/*.schema.ts`, `libs/config/src` (zod 4.6.7, `pnpm-workspace.yaml`).
 
 - A pure input check at an edge (HTTP body, query or path; the config file; IPC messages; argv; the supervisor's stdin command) is a zod schema in a `*.schema.ts` file next to the code that uses it, parsed once at that edge. Examples: `vectors/vectors.schema.ts` (body, id, embedding, nearest query), `health/health.schema.ts` (`?db=1`), `serve-blob/serve-blob.schema.ts` (path), `db/password-file.schema.ts` (pg password file metadata and text), `cli.schema.ts` (argv), `ipc.schema.ts` (IPC messages and the stdin command). The config contract is a zod schema in `libs/config` (the existing rule).
-- A check that depends on database or file state stays code: the stored dimension, a duplicate id and the database probe (`vectors.service.ts`), and the certificate state (`libs/tls`). The filesystem reads of the pg password file (stat, read) stay code; the checks on their results are the schema in `db/password-file.schema.ts`.
+- A check that depends on database or file state stays code: the stored dimension, a duplicate id and the database probe (`vectors.service.ts`), and the reading of the configured TLS files (`libs/tls`). The filesystem reads of the pg password file (stat, read) stay code; the checks on their results are the schema in `db/password-file.schema.ts`.
 - A state machine stays code: the supervisor state machine, its timers and the restart budget (`supervisor/supervisor.service.ts`, `supervisor/restart-policy.ts`).
 - Stayed code on purpose, not zod:
-  - `libs/tls/src/http-redirect.ts`: the method and Host checks use `isIP` and the SAN set; the lib has no zod dependency.
   - `JSON.parse` of a stdin line in `supervisor/stdin-command.reader.ts`: the parse is code; only the parsed value goes through `stdinCommandSchema`.
   - The stateful checks listed above.
 - Moving a check to a schema keeps the HTTP statuses, exit codes and stderr texts unchanged. The E2E suite asserts statuses and exit codes (commits `2a28cd2` and `e3d5bb4`).

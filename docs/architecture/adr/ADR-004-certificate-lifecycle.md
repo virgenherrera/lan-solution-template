@@ -1,6 +1,7 @@
 # ADR-004: Certificate lifecycle: clamp, live renewal, CA warning, orphan key recovery, no automatic CA rotation
 
-- Status: accepted (macOS arm64 only; nothing else was run)
+- Status: superseded by [ADR-006](ADR-006-http-same-origin-on-the-lan.md) (T18, 2026-12-02): the gateway no longer creates a CA or a leaf, renews nothing and starts no redirect server; `libs/tls` only reads configured files. The text below is the record of the removed design.
+- Was: accepted (macOS arm64 only; nothing else was run)
 - Date: 2026-11-30
 - Relates to: ADR-001 (supervisor and gateway child), ADR-002 (desktop trust step), commit `e421e7f` (the fix this record describes), the Rust audit commit `28cbe7c` before it (no certificate change in it)
 
@@ -10,7 +11,7 @@
 2. **Live renewal with a planned restart.** The supervisor runs the certificate check every `supervisor.certCheckIntervalMs` (required, 1 to 86400000). When the check reissues the leaf, the gateway child is replaced by a planned restart: the old child gets the shutdown message, the new child starts, the status line reason is `leaf renewed`. A planned restart does not consume the restart budget (`apps/api-gateway/src/supervisor/supervisor.ts`, `renewChild`; `apps/api-gateway/src/main.ts`, `supervise`).
 3. **CA warning.** When the CA expires within 90 days, one line `tls: CA expires on <date> (<n> days left); plan the CA rotation` goes to stderr at boot. The same check runs at each supervisor tick.
 4. **Orphan key recovery.** A CA private key without a CA certificate was never trusted by anyone, so a new CA pair replaces it automatically, with the notice `tls: orphan CA private key without a CA certificate: created a new CA pair`. A CA certificate without its private key cannot be recovered and is never replaced: exit 70 with a message that names the file.
-5. **Expired CA stops; it is never replaced automatically.** An expired CA exits 70 with `tls: CA expired on <date> (...)`. Every client that trusts the CA would have to trust the new one, and an automatic swap would break them at the next boot without anyone deciding it. The rotation is a manual runbook: [../../operations/ca-rotation.md](../../operations/ca-rotation.md).
+5. **Expired CA stops; it is never replaced automatically.** An expired CA exits 70 with `tls: CA expired on <date> (...)`. Every client that trusts the CA would have to trust the new one, and an automatic swap would break them at the next boot without anyone deciding it. The rotation is a manual runbook: the removed rotation runbook.
 
 ## Why
 

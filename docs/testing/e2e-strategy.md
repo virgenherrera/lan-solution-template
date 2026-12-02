@@ -15,7 +15,7 @@ Suite files: `tests/api-gateway/src/gateway.e2e.test.ts` (target `test:e2e`, SQL
 | Subject | The compiled binary `dist/api-gateway`, copied into a fresh temp base dir per test. |
 | Environment | `/usr/bin/env -i`: empty, plus only the variables a test passes. |
 | Stdin | `pipe`, kept open: the supervisor treats stdin EOF as a shutdown command, so a closed stdin would stop it at once. |
-| Config | `<base>/config/config.json`, written by the test with free ports and `db` `{engine: sqlite, file: app.sqlite}` and a `supervisor` block with shrunken timings (backoff base 50 ms, grace 5 s) and `certCheckIntervalMs` 86400000 (one day, so no check runs during a test unless the test sets a shorter value); the shipped example keeps the values of the old supervisor and the same `certCheckIntervalMs`. |
+| Config | `<base>/config/config.json`, written by the test with one free port (`net.port`), no `tls` block unless the test sets one, `db` `{engine: sqlite, file: app.sqlite}` and a `supervisor` block with shrunken timings (backoff base 50 ms, grace 5 s); the shipped example keeps the values of the old supervisor. |
 | Working directory | An unrelated temp dir, so the cwd is not the base. |
 | Cleanup | `finally` kills the process and removes the temp dirs. Every spawned child is bounded by a timeout and killed in `finally` (review finding A09). |
 | Build | None by hand: the Nx targets `api-gateway-e2e:test:e2e` and `api-gateway-e2e:e2e-pg` depend on `api-gateway:build`, which depends on `web:build`. |
@@ -32,7 +32,8 @@ Reproduce: `pnpm nx show project api-gateway-e2e --json | jq -c '.targets["test:
 |---|---|
 | `withGateway(act, env?)` | Starts the binary with a valid config, waits for `/api/health`, runs `act(baseUrl)`, always cleans up. Readiness throws after its attempts (A08). |
 | `startupFailure(config, env?)` | Runs the binary with the given config text (`null` = no file) and returns exit code, stderr and whether `data` and `config` exist. |
-| `makeGatewayBase(db?)` / `runGateway(dir, port, act)` | Prepare a base with a valid config, then start the binary in it; call `runGateway` twice on one base to test a restart. |
+| `makeGatewayBase(db?, tls?, supervisor?)` / `runGateway(dir, port, act)` | Prepare a base with a valid config (one port), then start the binary in it and wait until the port accepts a connection; the base URL is `http://127.0.0.1:<port>` (`https` only when the config has `tls`). Call `runGateway` twice on one base to test a restart. |
+| `tfetch(url, init?)` / `rawRequest(base, path)` | Plain `fetch` and a raw `node:http` request over http; kept as the shared entry points of the old https helpers. |
 | `withSupervisor(overrides, act, prepare?)` | Starts the supervisor (no arguments) with stdin open and `supervisor` config overrides, collects stdout status lines and stderr, always stops it and its child pids in `finally`. `prepare` may occupy a port. |
 | `makeBase(config)` | Creates the temp base dir with the binary and optional config. |
 | `freePort()` / `freePorts(n)` | Probes for free ports. Probes are held open until all the ports of one boot are chosen, so two probes cannot return the same port (review finding A27). |
@@ -65,7 +66,9 @@ pnpm nx run api-gateway-e2e:e2e-pg --skip-nx-cache
 pnpm nx run desktop-e2e:test:e2e --skip-nx-cache
 ```
 
-Count the calls of each file from the source: `grep -cE "^test\(" tests/api-gateway/src/gateway.e2e.test.ts` counts the plain `test(` calls (68 for the SQLite file); the five `test.each` calls expand to 28 cases, so the run reports 96. The run output is the measured count.
+Count the calls of each file from the source: `grep -cE "^test\(" tests/api-gateway/src/gateway.e2e.test.ts` counts the plain `test(` calls (48 for the gateway file, 2 in `plugins-disk.e2e.test.ts`); the six `test.each` calls expand to 30 cases, so the run reports 80. The run output is the measured count.
+
+Observed on 2026-12-02 after T18 (macOS arm64, Bun 1.4.5, `pnpm nx run api-gateway-e2e:test:e2e --skip-nx-cache`): exit 0, `80 pass`, `0 fail`, `228 expect() calls`, `Ran 80 tests across 2 files` (111.73 s). `pnpm nx run desktop-e2e:test:e2e --skip-nx-cache`: exit 0, 10 tests (`Ran 10 tests across 1 file`). The PostgreSQL suite was not run on 2026-12-02 (Docker not running); its helpers were changed to http and to one port and are not verified by a run.
 
 Observed on 2026-11-30 after the certificate lifecycle commit `e421e7f` (macOS arm64, Bun 1.4.5, `pnpm nx run api-gateway-e2e:test:e2e --skip-nx-cache`): exit 0, `91 pass`, `0 fail`, `225 expect() calls`, `Ran 91 tests across 1 file` (125.23 s).
 
@@ -85,102 +88,68 @@ Second run, same day, before the review fixes: after Docker Desktop was quit and
 
 PostgreSQL suite after the review fixes (commits 249bde7 and f453608), 2026-11-30, after a Docker Desktop factory reset (Docker 29.9.3, `pgvector/pgvector:pg17` pulled again): exit 0, `9 pass`, `0 fail`, `72 expect() calls`, no container left. The pg code changes (ssl option, dead-client discard, advisory lock, migration re-check) ran under this suite; the ssl-enabled TLS path, the dead-client discard and the concurrent-boot race have no test of their own: not verified.
 
-## Current tests: SQLite gateway suite (`test:e2e`, 96 cases)
+## Current tests: gateway suites without Docker (`test:e2e`, 80 cases)
 
-The list has 73 titles: 68 `test(` calls and 5 `test.each` calls (numbers 13, 14, 32, 33 and 68). The five expand to 28 cases (5 + 5 + 6 + 8 + 4), so 68 + 28 = 96 cases, the count `bun test` reports. Items 69 to 73 were added with the handshake and are listed at the end, not at their position in the file.
+Files: `tests/api-gateway/src/gateway.e2e.test.ts` and `tests/api-gateway/src/plugins-disk.e2e.test.ts`. The list has 56 titles: 50 `test(` calls and 6 `test.each` calls (numbers 17, 19, 35, 36, 50, 52); the six expand to 30 cases, so 50 + 30 = 80, the count `bun test` reports. The titles were extracted from the source (the `%s`, `%d` are the `test.each` placeholders). The TLS-about tests of the removed generated CA (certificate creation, CA and leaf lifecycle, renewal, redirect 308, `--generate-certs`: 29 plus their `test.each` cases) were deleted in T18 with the code they tested.
 
-Certificate lifecycle fixtures (tests 59 to 68): the certificates are built with the lib before the binary starts. `freshCa` and `caWithDaysLeft` call `createCa` (`caWithDaysLeft` sets the CA end date from `daysLeft`); `leafFor` calls `issueLeaf` with `days` and `now`; `writeCertFiles` writes them into `<base>/certs` (private keys 0600, certificates 0644); `generateCerts` runs `--generate-certs` on that base. Test 67 runs the supervisor with `certCheckIntervalMs: 300` and writes near-expiry leaves while it runs. Source: `tests/api-gateway/src/gateway.e2e.test.ts`. Review-fix tests are marked with their finding ID.
-
-Health, index and assets:
+Transport fixtures: `tests/api-gateway/src/self-signed.ts` builds a self-signed ECDSA P-256 certificate for 127.0.0.1 and localhost with `node:crypto` (the gateway never creates certificates); the https and missing-file tests write it, or part of it, into `<base>/certs/` before the binary starts.
 
 1. GET /api/health answers 200 with JSON status ok
-2. GET /api/health?db=1 answers ok for the database
-3. GET / serves the Angular index
-4. a hashed JS asset named by the index is served as JavaScript
-5. a missing asset answers 404
-6. an unknown route with Accept text/html falls back to the index
-7. GET /api/nope answers the Nest JSON 404
-8. an unknown /api path is never answered with the index
-9. ngsw.json is served with no-cache as valid JSON listing the index
-10. the service worker script is served as JavaScript with no-cache
-11. the manifest is served as a web manifest with no-cache and is linked by the index
-12. HEAD on the index answers the GET headers with no body (A03)
-13. If-None-Match with %s answers %d on the index: 5 cases, equal tag, list that holds it, `*`, weak tag, another tag (A03, A24)
-14. a path with %s answers 400: 5 cases, `%2f`, `%5c`, `%00`, backslash, `..` segment (A03)
-
-Config and startup:
-
-15. missing config exits 78, names the path on stderr and never listens
-16. a config with an unknown key exits 78
-17. an httpPort out of range exits 78
-18. an httpsPort equal to httpPort exits 78
-19. a PORT env different from the config is ignored
-20. a config without the supervisor block exits 78 naming the block
-21. a tls.extraNames entry with an IPv6 zone id exits 78 and names the field (A19)
-22. a pg config whose ssl is not a boolean exits 78 naming db.ssl (A14)
-23. a db.file with a separator exits 78 and creates no data dir
-24. an unknown argument exits 2 with a usage line
-
-Database and vectors:
-
-25. first boot creates data, logs and certs with mode 0700 and the database file, and never config
-26. existing data and logs directories left at mode 0755 become 0700 on boot (A13)
-27. a missing config directory is not created by the boot
-28. a second boot applies no migration again
-29. a tampered migration checksum exits 70 with a db line and never listens
-30. a vector inserted persists across a restart and is found nearest
-31. nearest ranks by cosine without assuming unit length
-32. a rejected insert (%s) answers %d and leaves stored data unchanged: 6 cases, non-numeric id, empty embedding, zero vector, non-numeric component, dimension mismatch (400), duplicate id (409)
-33. nearest answers 400 for %s: 8 cases (no query, missing k, k 0, k 101, non-numeric k, non-numeric q component, q of the wrong dimension, zero q vector) (A10)
-
-TLS and certificates:
-
-34. --generate-certs prints the CA fingerprint and path as one JSON line and exits 0 without a listener or database
-35. --generate-certs writes the files with private keys 0600 and the directory 0700
-36. a second --generate-certs leaves the CA certificate byte-identical
-37. a changed extraNames reissues the leaf and keeps the CA
-38. extraNames appear in the leaf SAN
-39. HTTPS /api/health answers 200 verified against the generated CA
-40. HTTPS without the CA is refused
-41. the served leaf is issued and signed by the generated CA
-42. plain HTTP with an allowed Host answers 308 to the exact HTTPS location
-43. plain HTTP with an unknown Host answers 400 and never echoes it
-44. POST on plain HTTP answers 405
-45. --generate-certs prints a trust command whose quoted CA path survives a shell round trip (A21)
-
-Supervisor and sidecar protocol:
-
-46. stdout carries only JSON status lines and the gateway answers as soon as the first running line is read
-47. the supervisor itself never listens: only its child holds the ports
-48. stdin shutdown exits 0, reports stopped, closes the port and ends the child
-49. stdin EOF exits 0, reports stopped, closes the port and ends the child
-50. an invalid stdin line is dropped and the supervisor keeps running
-51. a SIGKILLed child leads to restarting, then running with a new pid, and health answers again
-52. more child failures than maxRestarts end in failed and exit 75
-53. a stable run resets the restart counter
-54. a child that never reports ready is killed at readyTimeoutMs and ends in failed
-55. a child that exits before ready is restarted and the supervisor ends in failed with exit 75
-56. killing the supervisor with SIGKILL makes the child exit
-57. the CA key becomes unreadable after the first boot and the supervised gateway still reaches running (A01)
-58. a busy HTTP port makes the child exit before ready: the supervisor ends failed with 75 and never reports running (A02)
-
-Certificate lifecycle (S5):
-
-59. an expired CA exits 70, names its expiry date and file, and never listens
-60. a CA expiring in less than 90 days boots and warns on stderr with its expiry date and the days left
-61. an orphan CA private key is recovered: a new CA pair is created, logged, and the gateway reaches running
-62. an orphan CA certificate without its private key exits 70 and names the missing file as unrecoverable
-63. an expired leaf under a live CA is reissued and the new leaf verifies against the CA
-64. a leaf expiring in less than 30 days is reissued
-65. a leaf whose key does not match its certificate is reissued with a matching key
-66. a leaf issued when the CA has 20 days left ends with the CA and the next boot keeps its bytes
-67. a leaf that turns near expiry while the supervisor runs is reissued by a planned restart that does not use the restart budget
-68. supervisor.certCheckIntervalMs (%s) exits 78 and names the field: 4 cases, missing, a string, zero, a fraction
-69. the gateway child on a never-migrated database exits 70 with one db line saying it is not migrated and never listens
-70. the gateway child on a database newer than this build exits 70 with one db line saying it is newer and never listens
-71. the gateway child whose last applied checksum differs exits 70 with one db line naming the checksum and never listens
-72. a supervised boot writes the app_meta runtime_version row
-73. a gateway child boot never writes app_meta
+2. GET / serves the Angular index
+3. a hashed JS asset named by the index is served as JavaScript
+4. a missing asset answers 404
+5. an unknown route with Accept text/html falls back to the index
+6. GET /api/nope answers the Nest JSON 404
+7. ngsw.json is served with no-cache as valid JSON listing the index
+8. the service worker script is served as JavaScript with no-cache
+9. the manifest is served as a web manifest with no-cache and is linked by the index
+10. an unknown /api path is never answered with the index
+11. missing config exits 78, names the path on stderr and never listens
+12. a config with an unknown key exits 78
+13. a port out of range exits 78
+14. a PORT env different from the config is ignored
+15. without a tls block the gateway serves plain http on net.port
+16. with tls files the gateway serves https on net.port, trusted only through the configured certificate, and starts no redirect listener
+17. a configured tls %s missing exits 70 with one tls line, never listens and creates no certificate (test.each)
+18. the supervisor with a configured but missing tls file never reports running and never listens
+19. a tls block with %s exits 78 naming the field (test.each)
+20. a net block that still carries httpPort and httpsPort exits 78
+21. first boot creates data and logs with mode 0700 and the database file, and never config
+22. a missing config directory is not created by the boot
+23. a second boot applies no migration again
+24. a tampered migration checksum exits 70 with a db line and never listens
+25. the gateway child on a never-migrated database exits 70 with one db line saying it is not migrated and never listens
+26. the gateway child on a database newer than this build exits 70 with one db line saying it is newer and never listens
+27. the gateway child whose last applied checksum differs exits 70 with one db line naming the checksum and never listens
+28. the gateway child on a base with no data directory exits 70 with one db line saying the database file does not exist and creates nothing
+29. a supervised boot writes the app_meta runtime_version row
+30. a gateway child boot never writes app_meta
+31. a db.file with a separator exits 78 and creates no data dir
+32. GET /api/health?db=1 answers ok for the database
+33. a vector inserted persists across a restart and is found nearest
+34. nearest ranks by cosine without assuming unit length
+35. a rejected insert (%s) answers %d and leaves stored data unchanged (test.each)
+36. nearest answers 400 for %s (test.each)
+37. stdout carries only JSON status lines and the gateway answers as soon as the first running line is read
+38. the supervisor itself never listens: only its child holds the ports
+39. stdin shutdown exits 0, reports stopped, closes the port and ends the child
+40. stdin EOF exits 0, reports stopped, closes the port and ends the child
+41. an invalid stdin line is dropped and the supervisor keeps running
+42. a SIGKILLed child leads to restarting, then running with a new pid, and health answers again
+43. more child failures than maxRestarts end in failed and exit 75
+44. a stable run resets the restart counter
+45. a child that never reports ready is killed at readyTimeoutMs and ends in failed
+46. a child that exits before ready is restarted and the supervisor ends in failed
+47. killing the supervisor with SIGKILL makes the child exit
+48. a config without the supervisor block exits 78 naming the block
+49. an unknown argument exits 2 with a usage line
+50. a path with %s answers 400 (test.each)
+51. HEAD on the index answers the GET headers with no body
+52. If-None-Match with %s answers %d on the index (test.each)
+53. existing data and logs directories left at mode 0755 become 0700 on boot
+54. a pg config whose ssl is not a boolean exits 78 naming db.ssl
+55. a file under base/plugins is served over http with the embedded-asset rules, and a directory is not listed
+56. a traversal path and a missing plugins dir are rejected without leaking a path
 
 ## Current tests: PostgreSQL suite (`e2e-pg`, 9 tests)
 
@@ -208,17 +177,17 @@ Run with `pnpm nx run desktop-e2e:test:e2e --skip-nx-cache` (or `pnpm run test:e
 2. refuses a file larger than 64 KiB
 3. refuses a file that contains a private key block
 4. refuses a certificate that is not a CA
-5. accepts the generated CA and prints the fingerprint `--generate-certs` prints
+5. accepts a CA certificate and prints its SHA-256 fingerprint (the certificates are made by the test with `node:crypto`)
 6. refuses a valid CA followed by a second PEM block (B02)
 7. refuses a valid CA followed by garbage (B02)
 
 Host and sidecar lifecycle (3 tests):
 
-8. starts the sidecar, serves /api/health over HTTPS, and stops the sidecar on SIGTERM
+8. starts the sidecar, serves /api/health over http, and stops the sidecar on SIGTERM
 9. derives the window host from a 0.0.0.0 bind: the gateway answers on 127.0.0.1 and stops on SIGTERM (B03)
-10. refuses to spawn the sidecar when the HTTPS port is busy
+10. refuses to spawn the sidecar when the port is busy
 
-Result after the review fixes (2026-11-30): exit 0, `10 pass`, `0 fail`.
+Result after T18 (2026-12-02): exit 0, `10 pass`, `0 fail`.
 
 ## Not verified
 
@@ -226,10 +195,8 @@ Result after the review fixes (2026-11-30): exit 0, `10 pass`, `0 fail`.
 - The PostgreSQL ssl-enabled connection, the dead-client discard (A04) and the concurrent dimension and migration races (A05, A06) have no test that provokes them: not verified. The suites themselves pass (SQLite 96 after `2b96c7b`; desktop 10 after `e421e7f`; PostgreSQL 9 on 2026-11-30 after `2b96c7b`, as recorded in the task brief).
 - The `older` branch of the child handshake (an applied version below the shipped one): no test. The PostgreSQL handshake path is covered only through the supervised pg suite (`tests/api-gateway/src-pg/`); no pg test isolates it.
 - The suite on any platform other than macOS arm64.
-- Lifecycle, not verified by a test: the periodic check error path; a CA that expires while the supervisor runs (the repeated warning); the timer that must not keep a stopping supervisor alive; a leaf renewed while a child is starting; the kill of a planned-restart child after `stopGraceMs` (code only); the rotation sequence as a whole ([ca-rotation.md](../operations/ca-rotation.md)).
-- The expired CA, the orphan CA keys and the boot warning are tested (items 59 to 62); their remaining limits are listed in [ADR-004](../architecture/adr/ADR-004-certificate-lifecycle.md).
 - Hashed-name immutability rule and the newer media types of serve-blob: no test.
-- Trusting the CA in the macOS keychain: the gateway only prints the command; the desktop tray runs its own `security` call (`-p ssl`); the effect of `-p ssl` in the keychain was never run: not verified.
+- Trusting a CA in the macOS keychain: the desktop tray still runs its own `security` call (`-p ssl`), removed in T19; the effect of `-p ssl` in the keychain was never run: not verified.
 - The suite against a binary that was not built on the same machine.
 - The service worker registering in a browser, and not registering under `web:serve`: the suite has no browser, and the compiled binary carries the production build only.
 - Desktop GUI effects (tray items, close-to-tray, navigation filter on a real navigation, new-window denial, splash rendering, keychain prompt of Trust CA, autostart toggle, CSP effect on the splash): not verified, needs GUI automation (no UI driver in the repo).

@@ -49,7 +49,7 @@ R7  | refused (malformed pin, exit 1, no panic) | refused exit=1   | PASS
 - No pin: plain `reqwest::Client::builder()`; reqwest feature `rustls` verifies through `rustls-platform-verifier` (the OS verifier). It only reads the OS trust; nothing was added to the keychain or trust store.
 - Not used: `rustls-pin` 0.1.2. The custom verifier is about 60 lines and the brief requires delegating signatures to the real provider; an extra crate adds a dependency to audit without removing code. Its maintenance and rustls compatibility were not evaluated.
 
-The pinned certificates are leaves issued by a throwaway CA per pair (`libs/tls` `createCa` / `issueLeaf`); the CA is never written or sent, so the server key is not a literal self-signed (issuer = subject) certificate. The pin and the verifier look only at the leaf SPKI, so this does not change what the probe shows. A literal self-signed certificate is not verified.
+The pinned certificates were first leaves issued by a throwaway CA per pair (`libs/tls` `createCa` / `issueLeaf`, removed from the tree by T18; `make-keys.ts` now makes two independent self-signed pairs with the test helper `tests/api-gateway/src/self-signed.ts`); the CA is never written or sent, so the server key is not a literal self-signed (issuer = subject) certificate. The pin and the verifier look only at the leaf SPKI, so this does not change what the probe shows. A literal self-signed certificate is not verified.
 
 ## Environment (measured)
 
