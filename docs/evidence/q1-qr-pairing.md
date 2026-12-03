@@ -43,8 +43,11 @@ Q6.4 the Mac token is untouched                      200   PASS
 
 ## Not verified
 
-- A camera scanning the QR: the phone opened the same URL through `adb`, not through a scan.
 - Persistence of devices and tokens across a restart, token lifetime and renewal, brute-force limits on the code.
 - A code leaked on the LAN before its use (the first redeemer wins).
 - An iPhone, Windows, Linux; the desktop window as a paired client.
 - Encryption: the code and the token cross the LAN in clear text (ADR-007 decision 4).
+
+## Camera scan on a physical phone (2026-12-03)
+
+`bun tools/spikes/q1-qr-pairing/server.ts 24777 <reportFile> 600000` on the Mac, one code created from loopback, its pairing URL turned into a 700 px PNG with `pnpm dlx qrcode@1.5.4` and shown on the Mac screen in Preview. The Galaxy A35 camera app (opened with `adb shell am start -a android.media.action.STILL_IMAGE_CAMERA`) was pointed at the screen by the owner. The server received, from `192.168.1.14`, `{"state":"paired","deviceId":"770ee6ec34ad","isSecureContext":false}` and 511 ms later `{"state":"authorized"}`; `GET /admin/devices` then listed that device with `revoked: false`, and Chrome was the foreground app on the phone. So a real camera scan of the QR opened the URL, redeemed the code and authorized the device. Not measured: how many taps the Samsung camera banner needed, and other camera apps.
