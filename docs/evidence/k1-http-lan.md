@@ -26,7 +26,7 @@ K1.2 | recorded (default plist, LAN IP)                       | arrived         
 K1.3 | report arrives (NSAllowsLocalNetworking, LAN IP)       | arrived                                       | PASS
 K1.4 | fetchOk and importOk true on LAN IP                    | fetchOk=true importOk=true                    | PASS
 K1.5 | no report with server stopped                          | no report (server was stopped)                | PASS
-K1.6 | Android emulator (not the owner's phone)               | report arrived, fetchOk and importOk true     |
+K1.6 | Android emulator, then a physical Galaxy A35 on the Wi-Fi | report arrived from 192.168.1.14, fetchOk and importOk true | PASS
 ```
 
 Reports (server log, remote address is the Mac's own LAN IP for the LAN rows):
@@ -67,7 +67,7 @@ The built bundle contained exactly this block (read back with `grep -A4`).
 
 - Windows, Linux (WebView2, WebKitGTK).
 - A second computer connecting to the app or to the server.
-- A physical phone: not run. Run `bash tools/spikes/k1-http-lan/serve-for-phone.sh`, open the printed URL, read the report line.
+- iPhone: not run.
 
 ## K1.6 on an Android emulator (2026-12-02)
 
@@ -75,3 +75,7 @@ Android 15 emulator (`sdk_gphone64_arm64`, AVD `Maestro_ANDROID_pixel_6_android-
 - Whether macOS shows a Local Network permission prompt on a first run: none was observed (reports arrived); a fresh machine was not tested.
 - Release profile, signed or notarized bundles, other macOS versions.
 - Whether the default plist passes because WKWebView page loads are not subject to ATS here or for another reason: only the outcome was measured.
+
+## K1.6 on a physical phone (2026-12-03)
+
+Samsung Galaxy A35 (`SM-A356E`, Android 16, Chrome 134), USB debugging, Wi-Fi `mega-casa`, phone at `192.168.1.14`, Mac at `192.168.1.9`. `bash tools/spikes/k1-http-lan/serve-for-phone.sh 23456` on the Mac, then `adb shell am start -a android.intent.action.VIEW -d "http://192.168.1.9:23456/?run=k1.6-a35" com.android.chrome`. Chrome opened the plain http LAN address with no certificate step. The server logged the report `{"run":"k1.6-a35","fetchOk":true,"importOk":true,"isSecureContext":false,"hasSubtle":false,"hasRandomUUID":false,"hasServiceWorker":false,"origin":"http://192.168.1.9:23456","remote":"192.168.1.14"}` from a non-Mac address. Same-origin fetch and dynamic import work over http on a real device; the secure-context APIs are absent. Not verified: macOS Local Network prompt on a fresh machine, behavior after an IP change.
