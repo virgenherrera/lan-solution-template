@@ -33,3 +33,7 @@ The pattern of these products: thick clients talk to a database on the LAN with 
 - Windows and Linux clients.
 - The pairing flow itself: no code exists.
 - Pinned-key encryption inside a companion app.
+
+## Addendum 2026-12-03: desktop clients discover, they do not scan
+
+A desktop client has no camera flow. It lists the servers announced on the LAN through DNS-SD (the way printer apps do), the user picks one, and the same one-time code (typed instead of scanned) is redeemed for a per-device token. Discovery is not trust: only the code grants a token. Spike D1 measured a Bun advertiser and a Rust browser on one Mac ([`d1-discovery.md`](../../evidence/d1-discovery.md)); nothing across two hosts, and browsers cannot browse mDNS.
