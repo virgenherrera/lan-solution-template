@@ -6,25 +6,27 @@ Every doc states a fact only when a command or test in this repository reproduce
 
 ## Reading order
 
-1. [../README.md](../README.md): quick start and configuration.
-2. [product-scope.md](product-scope.md) and [engineering-rules.md](engineering-rules.md): what this is and the rules that keep it reproducible.
-3. [architecture/overview.md](architecture/overview.md): what exists today, each fact with its reproducing command.
-4. [architecture/adr/ADR-001-bun-compile-runtime.md](architecture/adr/ADR-001-bun-compile-runtime.md): why Bun `build --compile`, and the build rules.
-5. [architecture/adr/ADR-002-desktop-csp-and-sidecar.md](architecture/adr/ADR-002-desktop-csp-and-sidecar.md): desktop CSP, sidecar slot and host contract.
-6. [architecture/adr/ADR-003-toolchain-split.md](architecture/adr/ADR-003-toolchain-split.md): why Bun runs and compiles, pnpm installs, Nx orchestrates.
-7. [architecture/adr/ADR-004-certificate-lifecycle.md](architecture/adr/ADR-004-certificate-lifecycle.md): superseded by ADR-006 on 2026-12-02: the certificate lifecycle (clamp, live renewal, CA warning, orphan key recovery) of the removed generated CA.
-8. [architecture/adr/ADR-005-migrations-as-code.md](architecture/adr/ADR-005-migrations-as-code.md): the schema is TypeScript, the SQL is generated at build time, one migration runner per engine; the supervisor migrates once and the child verifies.
-9. [architecture/adr/ADR-006-http-same-origin-on-the-lan.md](architecture/adr/ADR-006-http-same-origin-on-the-lan.md): direction accepted on 2026-12-02; the gateway part (http by default, https only from configured files, no generated CA) is built, the desktop and sidecar parts are not: plain http and one origin on the LAN, https only from configured files, the PWA parked until browsers trust the certificate, the OS-trust path dropped, the sidecar as a core runtime.
-10. [architecture/adr/ADR-007-companion-apps-and-qr-pairing.md](architecture/adr/ADR-007-companion-apps-and-qr-pairing.md): direction accepted on 2026-12-03, not built: companion apps without offline, QR pairing with a per-device token, LAN encryption later in the client.
-11. [architecture/gateway-runtime.md](architecture/gateway-runtime.md): runtime contracts of the gateway (read-only child, writer serialization, restart budget, pg connection discard, exit codes).
-12. [testing/e2e-strategy.md](testing/e2e-strategy.md): how the black-box suite works and how to add a test. [quality-gates.md](quality-gates.md) covers the script names that run it.
-13. [roadmap.md](roadmap.md): what the old design had that this tree does not have yet.
-14. [evidence/](evidence/): measured gate results G1-G5 that ADR-001 cites the extension probes P1 to P7 ([summary](evidence/extension-probes.md)) and probe I1 cited by ADR-006 ([i1-pinned-https.md](evidence/i1-pinned-https.md)). Reference only, read after the ADRs.
+1. [reference/README.md](reference/README.md): what a LAN-first solution can and cannot do with these technologies: yes, no or not verified per capability, with the evidence file and the code that proves it. Start here.
+2. [../README.md](../README.md): quick start and configuration.
+3. [product-scope.md](product-scope.md) and [engineering-rules.md](engineering-rules.md): what this is and the rules that keep it reproducible.
+4. [architecture/overview.md](architecture/overview.md): what exists today, each fact with its reproducing command.
+5. [architecture/adr/ADR-001-bun-compile-runtime.md](architecture/adr/ADR-001-bun-compile-runtime.md): why Bun `build --compile`, and the build rules.
+6. [architecture/adr/ADR-002-desktop-csp-and-sidecar.md](architecture/adr/ADR-002-desktop-csp-and-sidecar.md): desktop CSP, sidecar slot and host contract.
+7. [architecture/adr/ADR-003-toolchain-split.md](architecture/adr/ADR-003-toolchain-split.md): why Bun runs and compiles, pnpm installs, Nx orchestrates.
+8. [architecture/adr/ADR-004-certificate-lifecycle.md](architecture/adr/ADR-004-certificate-lifecycle.md): superseded by ADR-006 on 2026-12-02: the certificate lifecycle (clamp, live renewal, CA warning, orphan key recovery) of the removed generated CA.
+9. [architecture/adr/ADR-005-migrations-as-code.md](architecture/adr/ADR-005-migrations-as-code.md): the schema is TypeScript, the SQL is generated at build time, one migration runner per engine; the supervisor migrates once and the child verifies.
+10. [architecture/adr/ADR-006-http-same-origin-on-the-lan.md](architecture/adr/ADR-006-http-same-origin-on-the-lan.md): direction accepted on 2026-12-02; the gateway part (http by default, https only from configured files, no generated CA) is built, the desktop and sidecar parts are not: plain http and one origin on the LAN, https only from configured files, the PWA parked until browsers trust the certificate, the OS-trust path dropped, the sidecar as a core runtime.
+11. [architecture/adr/ADR-007-companion-apps-and-qr-pairing.md](architecture/adr/ADR-007-companion-apps-and-qr-pairing.md): direction accepted on 2026-12-03, not built: companion apps without offline, QR pairing with a per-device token, LAN encryption later in the client.
+12. [architecture/gateway-runtime.md](architecture/gateway-runtime.md): runtime contracts of the gateway (read-only child, writer serialization, restart budget, pg connection discard, exit codes).
+13. [testing/e2e-strategy.md](testing/e2e-strategy.md): how the black-box suite works and how to add a test. [quality-gates.md](quality-gates.md) covers the script names that run it.
+14. [roadmap.md](roadmap.md): what the old design had that this tree does not have yet.
+15. [evidence/](evidence/): measured gate results G1-G5 that ADR-001 cites the extension probes P1 to P7 ([summary](evidence/extension-probes.md)) and probe I1 cited by ADR-006 ([i1-pinned-https.md](evidence/i1-pinned-https.md)). Reference only, read after the ADRs.
 
 ## Index
 
 | Doc | Content |
 |---|---|
+| [reference/README.md](reference/README.md) | Decision table (yes, no or not verified per capability) and eight pages by capability family, each with measured numbers, limits, evidence links and code excerpts. |
 | [../README.md](../README.md) | Commands and the config file contract. |
 | [../AGENTS.md](../AGENTS.md) | Rules for agents and contributors: tooling whitelist, test policy, branch and commit rules. |
 | [product-scope.md](product-scope.md) | Intent, out of scope, and what earlier designs specified but never built. |

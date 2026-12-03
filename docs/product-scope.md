@@ -2,14 +2,14 @@
 
 [Home](../README.md) | [Docs](README.md) | [Overview](architecture/overview.md)
 
-What this template is for, what it leaves out on purpose, and what earlier designs specified but never built. This page records scope decisions. It is not a claim about behavior: behavior lives in [overview.md](architecture/overview.md), each fact with its reproducing command.
+What this repository is for, what it leaves out on purpose, and what earlier designs specified but never built. This page records scope decisions. It is not a claim about behavior: behavior lives in [overview.md](architecture/overview.md), each fact with its reproducing command.
 
 ## Intent
 
-- A LAN-first template: one host serves one Angular single-page app and a Nest API from one origin, over plain http in this proof of concept. A desktop window (Tauri) and any browser on the LAN open it. No Internet is needed at set-up or at run time.
+- A LAN-first reference: one host serves one Angular single-page app and a Nest API from one origin, over plain http in this proof of concept. A desktop window (Tauri) and any browser on the LAN open it. No Internet is needed at set-up or at run time.
 - The desktop shell (Tauri) starts a sidecar that is a core runtime for first-party child processes; the gateway is the first child. The gateway also runs on its own as one self-contained binary.
 - This is the direction accepted on 2026-12-02 in [ADR-006](architecture/adr/ADR-006-http-same-origin-on-the-lan.md). The gateway implements its transport part: plain http by default, https only from configured files, no generated CA; the desktop window follows that scheme and has no Trust CA item. The sidecar as a core runtime is not built yet ([overview.md](architecture/overview.md)).
-- The project is a template that nobody consumes yet, so there is no backward compatibility and no obligation to keep any technology.
+- The project is a reference that nobody consumes yet, so there is no backward compatibility and no obligation to keep any technology.
 - One question drives the proof of concept: can Bun `build --compile`, Nx and the rest of the stack deliver that single binary with nothing to build before running the project? [ADR-001](architecture/adr/ADR-001-bun-compile-runtime.md) answers it with measured evidence.
 
 ## Out of scope

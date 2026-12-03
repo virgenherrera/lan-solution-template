@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Greenfield rebuild of a LAN solution template. Previous tree: git tag `archive/pre-bun-reset` (read with `git show archive/pre-bun-reset:<path>`).
+Greenfield rebuild of a LAN solution, kept as a reference of what can and cannot be done (start at `docs/reference/README.md`). Previous tree: git tag `archive/pre-bun-reset` (read with `git show archive/pre-bun-reset:<path>`).
 
 ## Read first
 
@@ -13,7 +13,7 @@ Greenfield rebuild of a LAN solution template. Previous tree: git tag `archive/p
 - Nx is the monorepo tool; running the project must not require a prior build step.
 - Runtime and single-binary target: Bun `build --compile`, accepted on 2026-11-28 after gates G1-G4 passed. Decision, build rules and what is not verified: `docs/architecture/adr/ADR-001-bun-compile-runtime.md`.
 - SQLite loads no extension: vector search there is an exact TypeScript scan; PostgreSQL keeps `pgvector` (same ADR).
-- Nobody consumes this template yet: no backward compatibility.
+- Nobody consumes this reference yet: no backward compatibility.
 
 ## Rules
 

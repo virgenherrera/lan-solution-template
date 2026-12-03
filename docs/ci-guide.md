@@ -2,7 +2,7 @@
 
 [Home](../README.md) | [Docs](README.md) | [Overview](architecture/overview.md)
 
-This template ships no pipeline: there is no `.github/` directory on purpose. Each project that uses it chooses its CI system and gates. This page lists what a pipeline can call, what each command needs, and what was never run in CI. Every command below was run by hand on macOS arm64; none was run in a CI service: not verified.
+This repository ships no pipeline: there is no `.github/` directory on purpose. Each project that copies from it chooses its CI system and gates. This page lists what a pipeline can call, what each command needs, and what was never run in CI. Every command below was run by hand on macOS arm64; none was run in a CI service: not verified.
 
 ## Commands a pipeline can call
 
@@ -23,7 +23,7 @@ This template ships no pipeline: there is no `.github/` directory on purpose. Ea
 
 - Runner OS. Everything measured is macOS arm64. A Linux or Windows runner is a new finding to verify, not a given ([roadmap](roadmap.md)).
 - Which gates block a merge. The cheap gates (install, `test:static`, `test:types`) need no Docker or window server; `test:types` needs Rust for the desktop project, and the no-desktop form above needs neither Rust nor the gateway build. Script taxonomy and hook split: [quality-gates.md](quality-gates.md).
-- Caching. Nx runs with the local cache only; the template uses no Nx Cloud ([engineering rules](engineering-rules.md)). The E2E commands above pass `--skip-nx-cache` because a cache hit would skip the run.
+- Caching. Nx runs with the local cache only; this repository uses no Nx Cloud ([engineering rules](engineering-rules.md)). The E2E commands above pass `--skip-nx-cache` because a cache hit would skip the run.
 - Supply chain. Pin third-party actions or plugins by commit SHA, give the pipeline read-only repository permissions, and keep credentials out of pull request runs. Rust crates: `securityCheck` runs `cargo deny` advisories and the exact-pin check; a new advisory fails it. The gate needs network and `cargo-deny` installed on the runner, which this template does not provide: not verified in any CI service.
 - Pre-push hook. The hook runs the Typecheck no-desktop row above, not `test:types` for every project. A pipeline should run the full `pnpm run test:types` (it covers desktop) or `pnpm run test:doctor`.
 - Releases, installers and signing. Out of scope here ([product-scope.md](product-scope.md)).

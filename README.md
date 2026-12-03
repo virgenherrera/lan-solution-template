@@ -1,6 +1,8 @@
-# LAN solution template
+# LAN solution: reference implementation and decision record
 
-Nest on Bun plus an Angular app, compiled into one binary. Decision and rules: `docs/architecture/adr/ADR-001-bun-compile-runtime.md`. All docs: [docs/README.md](docs/README.md).
+This repository is a reference of what can and cannot be done for a LAN-first solution with Bun, Nest, Nx, Angular, Tauri, SQLite or PostgreSQL, mDNS and MCP. It is not a template. For each capability it records "yes", "no" or "not verified", the device and OS where it was measured, the command that reproduces it, and the evidence file and code that prove it. Start with [docs/reference/README.md](docs/reference/README.md); every other doc is indexed in [docs/README.md](docs/README.md).
+
+What runs here: Nest on Bun plus an Angular app, compiled into one binary. Decision and rules: `docs/architecture/adr/ADR-001-bun-compile-runtime.md`.
 
 ## Toolchain
 

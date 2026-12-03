@@ -29,9 +29,9 @@ The pattern of these products: thick clients talk to a database on the LAN with 
 
 ## Not verified
 
-- An iPhone reaching the gateway over http (the earlier iPhone attempt was over https with an untrusted certificate).
+- An iPhone reaching the gateway itself over http: only the Q1 pairing page was run on an iPhone (see [q1-qr-pairing.md](../../evidence/q1-qr-pairing.md)); the earlier iPhone attempt was over https with an untrusted certificate.
 - Windows and Linux clients.
-- The pairing flow itself: no code exists.
+- The pairing flow inside the gateway: not built; spike Q1 measured the flow in memory.
 - Pinned-key encryption inside a companion app.
 
 ## Addendum 2026-12-03: desktop clients discover, they do not scan
