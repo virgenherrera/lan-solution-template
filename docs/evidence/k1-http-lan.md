@@ -26,7 +26,7 @@ K1.2 | recorded (default plist, LAN IP)                       | arrived         
 K1.3 | report arrives (NSAllowsLocalNetworking, LAN IP)       | arrived                                       | PASS
 K1.4 | fetchOk and importOk true on LAN IP                    | fetchOk=true importOk=true                    | PASS
 K1.5 | no report with server stopped                          | no report (server was stopped)                | PASS
-K1.6 | owner's phone                                          | not run                                       |
+K1.6 | Android emulator (not the owner's phone)               | report arrived, fetchOk and importOk true     |
 ```
 
 Reports (server log, remote address is the Mac's own LAN IP for the LAN rows):
@@ -67,7 +67,11 @@ The built bundle contained exactly this block (read back with `grep -A4`).
 
 - Windows, Linux (WebView2, WebKitGTK).
 - A second computer connecting to the app or to the server.
-- The owner's phone (K1.6): run `bash tools/spikes/k1-http-lan/serve-for-phone.sh`, open the printed URL, read the report line.
+- A physical phone: not run. Run `bash tools/spikes/k1-http-lan/serve-for-phone.sh`, open the printed URL, read the report line.
+
+## K1.6 on an Android emulator (2026-12-02)
+
+Android 15 emulator (`sdk_gphone64_arm64`, AVD `Maestro_ANDROID_pixel_6_android-35`, Chrome 124.0.6367.219), reaching the Mac as `10.0.2.2`. `bash tools/spikes/k1-http-lan/serve-for-phone.sh <port>` on the Mac, then `adb shell am start -a android.intent.action.VIEW -d "http://10.0.2.2:<port>/?run=k1.6-emulator" com.android.chrome`. Chrome opened the plain http address with no certificate step and ran the page. The server received the report `{"run":"k1.6-emulator","fetchOk":true,"importOk":true,"isSecureContext":false,"hasSubtle":false,"hasRandomUUID":false,"hasServiceWorker":false,"origin":"http://10.0.2.2:<port>"}` with a mobile Chrome user agent. Same-origin fetch and dynamic import work over http; the secure-context APIs are absent, as on the Mac LAN origin. The server saw the connection from `127.0.0.1` (the emulator NAT), so this is not a second physical device; a real phone on the Wi-Fi is not verified.
 - Whether macOS shows a Local Network permission prompt on a first run: none was observed (reports arrived); a fresh machine was not tested.
 - Release profile, signed or notarized bundles, other macOS versions.
 - Whether the default plist passes because WKWebView page loads are not subject to ATS here or for another reason: only the outcome was measured.
