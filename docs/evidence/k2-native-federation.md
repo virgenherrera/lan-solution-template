@@ -47,6 +47,10 @@ K2.5 | K2.1 in WebKit 27.2 | marker rendered, report remoteLoaded true, no conso
 ## Not verified
 
 - Tauri window (K1.x window plus K2 inside it): not run (`serve.sh` is written for it).
+
+## K2 on an Android emulator (2026-12-02)
+
+Android 15 emulator (`sdk_gphone64_arm64`, Chrome 124.0.6367.219), reaching the Mac as `10.0.2.2`. `K2_PORT=<port> bash tools/spikes/k2-native-federation/serve.sh` (builds kept with `K2_KEEP=1`), then `adb shell am start -a android.intent.action.VIEW -d "http://10.0.2.2:<port>/?run=k2-emulator" com.android.chrome`. The page rendered the host content and the remote marker (`K2 REMOTE MARKER k2-20261202225120`); the server received `{"run":"k2-emulator","remoteLoaded":true,"markerText":"K2 REMOTE MARKER k2-20261202225120","isSecureContext":false,"hasServiceWorker":false,"origin":"http://10.0.2.2:<port>"}` with a mobile Chrome user agent. The real Native Federation loaded the remote over plain http in mobile Chrome. The server saw `127.0.0.1` (emulator NAT): not a second physical device. The negative control (remote missing) was not repeated on the emulator, and the Tauri window and a physical phone are still not verified.
 - Phone browser on the LAN: not run.
 - Windows, Linux, iOS, Android webviews.
 - https, a service worker actually registering, other ports or hosts than the one used.
