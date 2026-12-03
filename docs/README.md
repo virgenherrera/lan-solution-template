@@ -15,10 +15,11 @@ Every doc states a fact only when a command or test in this repository reproduce
 7. [architecture/adr/ADR-004-certificate-lifecycle.md](architecture/adr/ADR-004-certificate-lifecycle.md): superseded by ADR-006 on 2026-12-02: the certificate lifecycle (clamp, live renewal, CA warning, orphan key recovery) of the removed generated CA.
 8. [architecture/adr/ADR-005-migrations-as-code.md](architecture/adr/ADR-005-migrations-as-code.md): the schema is TypeScript, the SQL is generated at build time, one migration runner per engine; the supervisor migrates once and the child verifies.
 9. [architecture/adr/ADR-006-http-same-origin-on-the-lan.md](architecture/adr/ADR-006-http-same-origin-on-the-lan.md): direction accepted on 2026-12-02; the gateway part (http by default, https only from configured files, no generated CA) is built, the desktop and sidecar parts are not: plain http and one origin on the LAN, https only from configured files, the PWA parked until browsers trust the certificate, the OS-trust path dropped, the sidecar as a core runtime.
-10. [architecture/gateway-runtime.md](architecture/gateway-runtime.md): runtime contracts of the gateway (read-only child, writer serialization, restart budget, pg connection discard, exit codes).
-11. [testing/e2e-strategy.md](testing/e2e-strategy.md): how the black-box suite works and how to add a test. [quality-gates.md](quality-gates.md) covers the script names that run it.
-12. [roadmap.md](roadmap.md): what the old design had that this tree does not have yet.
-13. [evidence/](evidence/): measured gate results G1-G5 that ADR-001 cites the extension probes P1 to P7 ([summary](evidence/extension-probes.md)) and probe I1 cited by ADR-006 ([i1-pinned-https.md](evidence/i1-pinned-https.md)). Reference only, read after the ADRs.
+10. [architecture/adr/ADR-007-companion-apps-and-qr-pairing.md](architecture/adr/ADR-007-companion-apps-and-qr-pairing.md): direction accepted on 2026-12-03, not built: companion apps without offline, QR pairing with a per-device token, LAN encryption later in the client.
+11. [architecture/gateway-runtime.md](architecture/gateway-runtime.md): runtime contracts of the gateway (read-only child, writer serialization, restart budget, pg connection discard, exit codes).
+12. [testing/e2e-strategy.md](testing/e2e-strategy.md): how the black-box suite works and how to add a test. [quality-gates.md](quality-gates.md) covers the script names that run it.
+13. [roadmap.md](roadmap.md): what the old design had that this tree does not have yet.
+14. [evidence/](evidence/): measured gate results G1-G5 that ADR-001 cites the extension probes P1 to P7 ([summary](evidence/extension-probes.md)) and probe I1 cited by ADR-006 ([i1-pinned-https.md](evidence/i1-pinned-https.md)). Reference only, read after the ADRs.
 
 ## Index
 
@@ -35,6 +36,7 @@ Every doc states a fact only when a command or test in this repository reproduce
 | [architecture/adr/ADR-004-certificate-lifecycle.md](architecture/adr/ADR-004-certificate-lifecycle.md) | Certificate lifecycle: clamp, live renewal with planned restart, 90-day CA warning, orphan CA key recovery, no automatic CA rotation; defects D1-D5 and not verified list. |
 | [architecture/adr/ADR-005-migrations-as-code.md](architecture/adr/ADR-005-migrations-as-code.md) | Migrations as code: TypeScript schemas per engine, generated SQL, manifests and expected schema, drift gate, one runner per engine, supervisor migrates and child verifies; alternatives and not verified list. |
 | [architecture/adr/ADR-006-http-same-origin-on-the-lan.md](architecture/adr/ADR-006-http-same-origin-on-the-lan.md) | Direction (gateway part built in T18): plain http and one origin on the LAN, optional https from configured files, PWA parked with the cited evidence, OS-trust path and generated CA dropped, Tauri as desktop shell only, sidecar as core runtime, exit condition; alternatives rejected (pinned key, probe I1) and not verified list K1-K3. |
+| [architecture/adr/ADR-007-companion-apps-and-qr-pairing.md](architecture/adr/ADR-007-companion-apps-and-qr-pairing.md) | Direction, not built: companion apps without offline, QR pairing with a per-device token, LAN encryption later in the client; vendor documentation read as the reference; not verified list. |
 | [testing/e2e-strategy.md](testing/e2e-strategy.md) | E2E rules, the current 96 SQLite tests, 3 desktop tests and 9 pg tests, how to add one, how to run. |
 | [quality-gates.md](quality-gates.md) | Echo script system, script taxonomy, workspace matrix, pipeline order, pre-commit and pre-push split. |
 | [ci-guide.md](ci-guide.md) | Commands a pipeline can call, their requirements, and what the implementer decides. |

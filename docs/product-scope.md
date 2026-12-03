@@ -15,7 +15,7 @@ What this template is for, what it leaves out on purpose, and what earlier desig
 ## Out of scope
 
 - Business applications, cloud deployment, multi-tenant setups and a default LLM.
-- An installable, offline PWA: parked until a certificate that browsers trust exists; the evidence is cited in [ADR-006](architecture/adr/ADR-006-http-same-origin-on-the-lan.md). The PWA code stays. Asking a user to trust a private CA in the operating system is out.
+- An installable, offline PWA: not required (clients are companions of the LAN server, [ADR-007](architecture/adr/ADR-007-companion-apps-and-qr-pairing.md)); parked until a certificate that browsers trust exists; the evidence is cited in [ADR-006](architecture/adr/ADR-006-http-same-origin-on-the-lan.md). The PWA code stays. Asking a user to trust a private CA in the operating system is out.
 - Encryption on the LAN: plain http is accepted only while there is no authentication and no real data (ADR-006, decision 7).
 - Tauri on mobile, the app stores, and running extension code (an extension host): later work, not this proof of concept.
 - Code-signing certificates, installers and release or deployment pipelines. They belong to delivery work after this proof of concept; see [roadmap.md](roadmap.md).

@@ -1,6 +1,6 @@
 # ADR-006: Plain http and one origin on the LAN; the PWA is parked; the OS-trust path is dropped
 
-- Status: accepted as direction (human decision, 2026-12-02; it replaces the first text of this ADR, written the same day, which chose native clients with a pinned server key). The gateway transport part is built since T18 (2026-12-02: http by default, https only from configured files, no generated CA, no renewal, no redirect server); the desktop, Trust CA removal and sidecar parts are not built. Probes K1 to K3 below are not run.
+- Status: accepted as direction; decisions 3 and 7 refined by [ADR-007](ADR-007-companion-apps-and-qr-pairing.md) on 2026-12-03 (human decision, 2026-12-02; it replaces the first text of this ADR, written the same day, which chose native clients with a pinned server key). The gateway transport part is built since T18 (2026-12-02: http by default, https only from configured files, no generated CA, no renewal, no redirect server); the desktop, Trust CA removal and sidecar parts are not built. Probes K1 to K3 below are not run.
 - Date: 2026-12-02
 - Relates to: ADR-002 (desktop CSP and sidecar) and ADR-004 (certificate lifecycle), which describe the tree as it is today and will be rewritten by the slices that implement this decision; evidence [p2-tauri-webview.md](../../evidence/p2-tauri-webview.md), [p4-sw-remotes.md](../../evidence/p4-sw-remotes.md), [p6-lan-devices.md](../../evidence/p6-lan-devices.md), [extension-probes.md](../../evidence/extension-probes.md), [i1-pinned-https.md](../../evidence/i1-pinned-https.md)
 
