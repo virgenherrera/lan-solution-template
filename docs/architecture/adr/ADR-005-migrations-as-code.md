@@ -2,6 +2,7 @@
 
 - Status: accepted (macOS arm64 only; nothing else was run)
 - Date: 2026-11-30
+- Superseded in part 2026-12-03: the PostgreSQL half of this decision is removed (the reference targets small LAN devices where a single-file embedded database is the engine (owner's decision; overhead of a database server: not measured); running a database server is out of scope). Only SQLite remains: `tools/migrations/pg/`, `src/db/migrations/pg/`, `PgMigrationRunner`, the advisory lock and the pg suite are gone from the tree and readable at commit `436bd44` (`git show 436bd44:<path>`). The text below records the decision as accepted; read every "per engine", "both engines" and pg statement as history. The generator now loops over one engine, `sqlite`, and the drift gate compares three paths (the SQLite journal, the SQLite folder and `expected-schema.ts`).
 - Relates to: ADR-001 (SQLite vector scan, supervisor and gateway child), ADR-003 (toolchain split), ADR-004 (same boot-failure rule: a bad state exits 70 before listening), commits `cb9c671` (migrations as code), `2b96c7b` (migrate once and the child handshake), `2a28cd2` and `e3d5bb4` (zod at the edges, not part of this decision)
 
 ## Decision
@@ -27,11 +28,11 @@
 
 - **A restart of the child must not re-run migrations.** The supervisor restarts the child on a crash, a planned restart or a renewed leaf. If the child migrated, each restart would repeat schema work and would depend on migration success.
 - **A service that cannot trust its database dies instead of becoming a zombie.** Before `2b96c7b` the child migrated forward on its own boot, so an older database was upgraded by a child process with no decision by the supervisor. Now a database that is not exactly the one this build expects exits 70 with one line, and nothing listens.
-- **Migration and runtime roles can be separated later.** Today one `db` block and one role run both steps (the pg role must be able to run `CREATE EXTENSION`, see `README.md`). The split is possible because only the supervisor migrates. It is not implemented.
+- **Migration and runtime roles can be separated later.** Today one `db` block and one role run both steps. The split is possible because only the supervisor migrates. It is not implemented.
 
 ## Alternatives considered
 
-- **TypeORM.** Its migrations are `.ts` files; SQL-only output is an open request in its tracker (task brief, not checked here); pgvector types exist (not measured here). No measured path under `bun build --compile` in this repository. Not used.
+- **TypeORM.** Its migrations are `.ts` files; SQL-only output is an open request in its tracker (task brief, not checked here); pgvector types exist (not measured here; PostgreSQL is no longer a target). No measured path under `bun build --compile` in this repository. Not used.
 - **Prisma.** Vector support comes through an extension package that was seen only in release notes (not measured here). No measured path under compile. Not used.
 - **Drizzle at runtime.** Rejected: the binary would import a dev dependency, which breaks decision 2. SQLite has no vector support there either (ADR-001).
 - **Hand-written SQL and a hand-written sha256 (the state before `cb9c671`).** Rejected: the column types were written twice (SQL and the gate), and the checksums were typed by hand.
@@ -47,7 +48,7 @@
 ## When to revisit
 
 - drizzle-orm or drizzle-kit moves off the exact pins.
-- A runtime feature needs a dialect construct the generator cannot express (the pg `vector` column is a `customType` for this reason, `tools/migrations/pg/schema.ts`).
+- A runtime feature needs a dialect construct the generator cannot express (the removed pg `vector` column was a `customType` for this reason).
 - The migration role and the runtime role are split, or a second process needs to migrate.
 - Upstream closes #5122, or drizzle-kit starts returning a non-zero exit on every error (then the output scan can go).
 - A rollback policy is wanted. Today the only answer to a changed applied migration is exit 70.
@@ -59,5 +60,5 @@
 - The bundle input list of `api-gateway:build`: the `0` count above comes from `strings` on the binary only. No metafile was produced.
 - A database created by an older build: the exit 70 on the checksum was not run here.
 - drizzle-kit and the generator on platforms other than macOS arm64.
-- The PostgreSQL handshake path is covered only by the supervised pg suite (`tests/api-gateway/src-pg/`). That suite passed 9 of 9 on 2026-11-30 after this change, as recorded in the task brief; it was not re-run for this document.
+- The PostgreSQL handshake path was covered only by the supervised pg suite; it is removed from the tree and readable at commit `436bd44`.
 - TypeORM and Prisma capabilities listed above: not measured in this repository.

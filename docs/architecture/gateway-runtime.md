@@ -14,10 +14,6 @@ SQLite has no cross-process lock here. `BEGIN IMMEDIATE` plus `busy_timeout` ser
 
 There is no planned-restart path: the certificate renewal that used one was removed with the generated CA (ADR-006), so every child restart counts against the restart budget.
 
-## PostgreSQL connection discard
-
-A PostgreSQL connection is discarded unless the error carries a SQLSTATE: socket-level errors leave the client unusable.
-
 ## Exit-code contract
 
 | Exit | Meaning |

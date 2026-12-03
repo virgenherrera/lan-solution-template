@@ -2,12 +2,13 @@
 
 - Status: accepted
 - Date: 2026-11-28
+- Amended 2026-12-03: PostgreSQL was removed from the tree by the owner's decision (it works with this stack, measured in `docs/evidence/g4-pg-crypto.md` and by 9 of 9 gateway tests on `pgvector/pgvector:pg17`; it is out of scope because a database server is overhead for thin, low-resource LAN PCs; overhead: not measured in this repository). SQLite is the only engine. Where this ADR mentions PostgreSQL, `pg` or `pgvector`, it records the state and the measurements at acceptance; the code, the suite and the Nx targets are readable at commit `436bd44` (`git show 436bd44:<path>`).
 - Supersedes: the Node SEA design of the pre-reset tree (tag `archive/pre-bun-reset`).
 
 ## Decision
 
 1. The runtime and the single-binary target are Bun `build --compile` (Bun 1.4.5). Node SEA is not used.
-2. The SQLite side does not load any SQLite extension. Vector search on SQLite is an exact top-k cosine scan written in TypeScript over BLOB columns, behind one vector-search interface. PostgreSQL keeps `pgvector`.
+2. The SQLite side does not load any SQLite extension. Vector search on SQLite is an exact top-k cosine scan written in TypeScript over BLOB columns, behind one vector-search interface. PostgreSQL kept `pgvector` until it was removed on 2026-12-03 (see the amendment above); the scan is now the only vector search.
 3. The product ships no `libsqlite3` and no `sqlite-vector` library.
 
 ## Why
@@ -19,7 +20,7 @@ The gate rule was written before any result: Bun is accepted only if gates G1-G4
 | G1 `sqlite-vector` under `bun:sqlite` | pass with a workaround that costs a shipped `libsqlite3` on macOS | `docs/evidence/g1-sqlite-vector.md` |
 | G2 compile Nest with embedded assets | pass | `docs/evidence/g2-compile-nest.md` |
 | G3 self-spawn, IPC, process group | pass | `docs/evidence/g3-spawn-ipc.md` |
-| G4 `node:crypto` X.509, Nest HTTPS, `pg` with `pgvector` | pass | `docs/evidence/g4-pg-crypto.md` |
+| G4 `node:crypto` X.509, Nest HTTPS, `pg` with `pgvector` | pass (the `pg` part: removed from the tree on 2026-12-03, readable at commit `436bd44`) | `docs/evidence/g4-pg-crypto.md` |
 | G5 exact top-k cosine in TypeScript | measured | `docs/evidence/g5-ts-cosine.md` |
 
 G1 is the only cost Bun brought: on macOS `bun:sqlite` uses Apple's SQLite, which cannot load extensions, so `sqlite-vector` needs a `libsqlite3` we would ship and maintain. Decision 2 removes that cost instead of paying it:
@@ -68,5 +69,5 @@ Found by the code review of 2026-11-30 (findings A15 and A22 are documented, not
 - Any platform other than macOS arm64 (Linux glibc and musl, Windows, macOS x64).
 - A clean machine without Bun and Node, Gatekeeper with the quarantine attribute, notarization.
 - The G5 scan with real embeddings, under concurrent queries, and its memory use. (Inside a compiled binary it was measured: SQLite-read p95 18.28 ms at 10,000 x 384 and 179.9 ms at 100,000 x 384, see the G5 result.)
-- Result parity between the TypeScript scan and `sqlite-vector`. Parity with `pgvector` is measured: `api-gateway-e2e:e2e-pg`, test "the same vectors give the same ordering and similarity on pg and on SQLite" (7 vectors, 3 dimensions, 4 queries: same id order, scores within 1e-6). Larger data sets and real embeddings: not verified.
+- Result parity between the TypeScript scan and `sqlite-vector`. Parity with `pgvector` was measured before the removal (7 vectors, 3 dimensions, 4 queries: same id order, scores within 1e-6); that suite is removed from the tree and readable at commit `436bd44` (`git show 436bd44:tests/api-gateway/src-pg/gateway-pg.e2e.test.ts`). Larger data sets and real embeddings: not verified.
 - `drizzle-kit` under Bun, `pg` over TLS, HTTP/2, a real Angular build as the embedded assets.

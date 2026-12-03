@@ -14,9 +14,7 @@ bun "$tools/generate.ts" --root "$scratch"
 status=0
 for rel in \
   tools/migrations/sqlite/drizzle \
-  tools/migrations/pg/drizzle \
   apps/api-gateway/src/db/migrations/sqlite \
-  apps/api-gateway/src/db/migrations/pg \
   apps/api-gateway/src/db/migrations/expected-schema.ts; do
   git -C "$repo" diff --no-index --exit-code -- "$repo/$rel" "$scratch/$rel" || status=1
 done

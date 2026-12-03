@@ -28,4 +28,5 @@ What the pre-reset design had or specified that the current tree does not have, 
 | First-run admin bootstrap, authentication and roles | not built, never built in the old tree ([product-scope.md](product-scope.md)) | none |
 | `tools-cli` commands: `db-parity`, `verify-platform`, `stage-sidecar`, `pack-migrations`, smoke checks | not built | none |
 | Aggregate degraded and error states of the supervised services | not built | none |
+| PostgreSQL engine and `pgvector` search | removed from the tree on 2026-12-03 ([ADR-001](architecture/adr/ADR-001-bun-compile-runtime.md) decision 2, [ADR-005](architecture/adr/ADR-005-migrations-as-code.md)): the reference targets small LAN devices where a single-file embedded database is the engine (owner's decision; overhead of a database server: not measured); running a database server is out of scope. Past results stay as evidence, readable at commit `436bd44` | `docs/evidence/g4-pg-crypto.md`, `git show 436bd44:tests/api-gateway/src-pg/gateway-pg.e2e.test.ts` |
 | `sqlite-vector` extension | rejected by ADR-001 decision 2 (exact TypeScript scan instead) | `docs/evidence/g1-sqlite-vector.md` (spike code removed in M1) |

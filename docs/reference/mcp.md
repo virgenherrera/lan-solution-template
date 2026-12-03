@@ -68,4 +68,4 @@ app.use(
 
 ## Not verified
 
-A real AI client (only the SDK client ran); calls over the LAN from another device; stdio transport, resources, prompts, long-running tools; Linux and Windows; fastify; guards reading `McpExecutionContext` in `@nestjs/mcp`; the effect of the extra externals and binary size on the existing PostgreSQL E2E tests.
+A real AI client (only the SDK client ran); calls over the LAN from another device; stdio transport, resources, prompts, long-running tools; Linux and Windows; fastify; guards reading `McpExecutionContext` in `@nestjs/mcp`; the effect of the extra externals and binary size on the existing E2E tests.

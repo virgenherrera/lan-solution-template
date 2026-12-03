@@ -1496,24 +1496,3 @@ test('existing data and logs directories left at mode 0755 become 0700 on boot',
     await rm(dir, { recursive: true, force: true });
   }
 });
-
-test('a pg config whose ssl is not a boolean exits 78 naming db.ssl', async () => {
-  const port = await freePort();
-  const { code, stderr } = await startupFailure(
-    netConfig(
-      port,
-      {},
-      {
-        engine: 'pg',
-        host: '127.0.0.1',
-        port: 5432,
-        database: 'lan',
-        user: 'lan',
-        passwordFile: 'pg-password',
-        ssl: 'yes',
-      },
-    ),
-  );
-  expect(code).toBe(78);
-  expect(stderr).toContain('db.ssl');
-});

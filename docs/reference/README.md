@@ -2,7 +2,7 @@
 
 [Home](../../README.md) | [Docs](../README.md)
 
-This repository is a reference implementation and decision record for a LAN-first solution built with Bun, Nest, Nx, Angular, Tauri, SQLite or PostgreSQL, mDNS and MCP. It is not a template. Each row below answers "yes, no or not verified" and points to the evidence file and to the code that proves it. A claim stands only when a command or test in the repository reproduces it; everything else is "not verified" ([engineering-rules.md](../engineering-rules.md)).
+This repository is a reference implementation and decision record for a LAN-first solution built with Bun, Nest, Nx, Angular, Tauri, SQLite, mDNS and MCP. It is not a template. Each row below answers "yes, no or not verified" and points to the evidence file and to the code that proves it. A claim stands only when a command or test in the repository reproduces it; everything else is "not verified" ([engineering-rules.md](../engineering-rules.md)).
 
 Pages: [runtime and binary](runtime-and-binary.md), [database and vectors](database-and-vectors.md), [transport on the LAN](transport-on-the-lan.md), [pairing and devices](pairing-and-devices.md), [discovery](discovery.md), [MCP](mcp.md), [desktop shell](desktop-shell.md), [quality and tests](quality-and-tests.md).
 
@@ -10,12 +10,13 @@ Reading the table: "Reproduce" is run from the repository root. Phone rows need 
 
 ## YES (measured)
 
+Rows now: 14 YES (Y1-Y3 and Y5-Y15), 12 NO or LIMITED (L1-L12), 13 NOT VERIFIED (N1-N13), 1 removed (Y4, below).
+
 | # | Capability | Verdict | Measured on | Reproduce | Evidence and code |
 |---|---|---|---|---|---|
 | Y1 | Nest plus the Angular build as one Bun binary, no Bun or Node on the target | YES | Apple M1 Pro, macOS 27.2.1 arm64 | `pnpm nx run api-gateway:build` | [g2](../evidence/g2-compile-nest.md), [ADR-001](../architecture/adr/ADR-001-bun-compile-runtime.md); [compile.sh#L19-L26](../../apps/api-gateway/compile.sh#L19-L26) |
 | Y2 | Supervisor runs two first-party children (gateway, stub extension host) with a restart budget each | YES | macOS arm64 | `pnpm nx run api-gateway-e2e:test:e2e --skip-nx-cache` | [g3](../evidence/g3-spawn-ipc.md), [ADR-006](../architecture/adr/ADR-006-http-same-origin-on-the-lan.md); [child-registry.ts#L8-L11](../../apps/api-gateway/src/supervisor/child-registry.ts#L8-L11), [test#L1232-L1247](../../tests/api-gateway/src/gateway.e2e.test.ts#L1232-L1247) |
 | Y3 | Exact top-k cosine on SQLite with no extension (TypeScript scan) | YES | macOS arm64; linux arm64 and amd64 in Docker for P7 | `bash tools/spikes/p7-vectors/run.sh darwin-arm64` | [g5](../evidence/g5-ts-cosine.md), [p7](../evidence/p7-vectors.md); [sqlite.adapter.ts#L70-L85](../../apps/api-gateway/src/db/sqlite/sqlite.adapter.ts#L70-L85) |
-| Y4 | Nearest-vector search on PostgreSQL with `pgvector` | YES | macOS 27.2.1 arm64, Docker `pgvector/pgvector:pg17` | `pnpm run test:e2e:pg` | [g4](../evidence/g4-pg-crypto.md); [pg-queries.ts#L25-L36](../../apps/api-gateway/src/db/pg/pg-queries.ts#L25-L36), [test#L375](../../tests/api-gateway/src-pg/gateway-pg.e2e.test.ts#L375) |
 | Y5 | Gateway serves plain http by default; https only from configured files; a missing file exits 70 before listening | YES | macOS arm64 | `pnpm nx run api-gateway-e2e:test:e2e --skip-nx-cache` | [ADR-006](../architecture/adr/ADR-006-http-same-origin-on-the-lan.md); [gateway.command.ts#L39-L56](../../apps/api-gateway/src/command/gateway.command.ts#L39-L56), [test#L354-L398](../../tests/api-gateway/src/gateway.e2e.test.ts#L354-L398) |
 | Y6 | Android phone browser opens a plain http LAN address; same-origin fetch and dynamic import work | YES | Galaxy A35 (SM-A356E), Android 16, Chrome 134 | `bash tools/spikes/k1-http-lan/serve-for-phone.sh <port>`, then open the URL on the phone | [k1](../evidence/k1-http-lan.md); [server.ts#L14-L39](../../tools/spikes/k1-http-lan/server.ts#L14-L39) |
 | Y7 | iPhone opens a plain http LAN address and completes pairing (Q1 page only) | YES | iPhone, iOS 18_7, Brave (WebKit) | `bun tools/spikes/q1-qr-pairing/server.ts <port> <reportFile> <ttlMs>` | [q1](../evidence/q1-qr-pairing.md); [server.ts#L90-L110](../../tools/spikes/q1-qr-pairing/server.ts#L90-L110) |
@@ -27,6 +28,8 @@ Reading the table: "Reproduce" is run from the repository root. Phone rows need 
 | Y13 | MCP over Nest with `@rekog/mcp-nest` (community) behind a guard | YES | macOS arm64, loopback | `bun tools/spikes/m1-mcp-nest/probe.ts` | [m1-mcp-nest.md](../evidence/m1-mcp-nest.md) (M1); [server.ts#L19-L50](../../tools/spikes/m1-mcp-nest/server.ts#L19-L50) |
 | Y14 | Tauri host starts the gateway as a sidecar, stops it on SIGTERM, refuses a busy port with exit 70 | YES | macOS arm64, real window server | `pnpm nx run desktop-e2e:test:e2e --skip-nx-cache` | [ADR-002](../architecture/adr/ADR-002-desktop-csp-and-sidecar.md); [lib.rs#L141-L148](../../apps/desktop/src-tauri/src/lib.rs#L141-L148), [test#L134-L196](../../tests/desktop/src/desktop.e2e.test.ts#L134-L196) |
 | Y15 | A plain Rust client accepts exactly one pinned server public key over https on a LAN IP | YES | one Mac, `192.168.1.9` | `bash tools/spikes/i1-pinned-https/run.sh` | [i1](../evidence/i1-pinned-https.md); [main.rs#L26-L43](../../tools/spikes/i1-pinned-https/client/src/main.rs#L26-L43) |
+
+Row Y4 (nearest-vector search on PostgreSQL with `pgvector`) was removed from this table on 2026-12-03 together with the code: see row L12 for what is known and how to read the old tree. The number Y4 is not reused.
 
 ## NO or LIMITED (measured)
 
@@ -43,6 +46,7 @@ Reading the table: "Reproduce" is run from the repository root. Phone rows need 
 | L9 | MCP packages inside the compiled binary | LIMITED: `bun build --compile` fails until extra packages are `--external` (13 for M1, 10 for M2); the gateway externalizes `@nestjs/microservices`, which M1 needs bundled | macOS arm64 | `bun tools/spikes/m1-mcp-nest/probe.ts` (Bun run; the compile steps are in the evidence) | [m1-mcp-nest.md](../evidence/m1-mcp-nest.md); [compile.sh#L25](../../apps/api-gateway/compile.sh#L25) |
 | L10 | The compiled binary as the script runtime of its children | LIMITED: external `node` works; the binary itself only with the undocumented `BUN_BE_BUN=1` | Darwin 27.2.0 arm64 | commands in [p5](../evidence/p5-child-process.md), runs (a) and (b) | [p5](../evidence/p5-child-process.md); [parent.ts#L34-L38](../../tools/spikes/p5-child-process/parent.ts#L34-L38) |
 | L11 | Per-surface manifest resolved from a signed token | LIMITED: a model, 53 of 53 checks, no device, TLS, revocation or persistence | Darwin 27.2.0 | `bun tools/spikes/p3-surface-manifest/matrix.ts` | [p3](../evidence/p3-surface-manifest.md); [tokens.ts#L31-L56](../../tools/spikes/p3-surface-manifest/tokens.ts#L31-L56) |
+| L12 | PostgreSQL with `pgvector` as the database of the gateway | POSSIBLE, OUT OF SCOPE BY DECISION: it worked with this stack (9 of 9 gateway tests on `pgvector/pgvector:pg17`; `pg` 8.23.1 and `pgvector` 0.8.7 in `bun run` and in a compiled binary); the owner dropped it because a database server is overhead for thin terminals; overhead: not measured | macOS 27.2.1 arm64, Docker `pgvector/pgvector:pg17` | none in this tree; to read it: `git show 436bd44:tests/api-gateway/src-pg/gateway-pg.e2e.test.ts` (it ran with `pnpm run test:e2e:pg`) | [g4](../evidence/g4-pg-crypto.md), [database-and-vectors.md](database-and-vectors.md); code: `git show 436bd44:apps/api-gateway/src/db/pg/pg-queries.ts` |
 
 ## NOT VERIFIED
 

@@ -25,7 +25,5 @@ function openEngine(
   switch (db.engine) {
     case 'sqlite':
       return strategies.sqlite.open(db, create);
-    case 'pg':
-      return strategies.pg.open(db, create);
   }
 }

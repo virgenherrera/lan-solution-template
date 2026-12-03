@@ -29,16 +29,6 @@
           "command": "bun test --timeout 60000 ./src/",
           "cwd": "{projectRoot}"
         }
-      },
-      "e2e-pg": {
-        "executor": "nx:run-commands",
-        "dependsOn": [
-          "api-gateway:build"
-        ],
-        "options": {
-          "command": "bun test ./src-pg/",
-          "cwd": "{projectRoot}"
-        }
       }
     }
   },

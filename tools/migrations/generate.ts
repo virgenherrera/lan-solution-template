@@ -2,7 +2,7 @@
 // Usage: bun generate.ts [--root <dir>]. Default root is the repository; check.sh passes a scratch root and never writes the repository.
 // Per engine: drizzle-kit generate runs on a scratch copy of the committed journal (tools/migrations/<engine>/drizzle, which keeps
 // the drizzle meta/ snapshots so a later schema change becomes a new, appended migration). Output: the .sql files and a manifest.ts
-// (sha256 computed here) under apps/api-gateway/src/db/migrations/<engine>/, one expected-schema.ts for both engines built from the
+// (sha256 computed here) under apps/api-gateway/src/db/migrations/<engine>/, one expected-schema.ts built from the
 // same column definitions, and the journal back under tools/migrations/<engine>/drizzle. drizzle meta/ never reaches apps/api-gateway.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -18,11 +18,10 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { getTableConfig as getPgTable } from 'drizzle-orm/pg-core';
 import { getTableConfig as getSqliteTable } from 'drizzle-orm/sqlite-core';
 
-type Engine = 'sqlite' | 'pg';
-const ENGINES: readonly Engine[] = ['sqlite', 'pg'];
+type Engine = 'sqlite';
+const ENGINES: readonly Engine[] = ['sqlite'];
 const API_MIGRATIONS = 'apps/api-gateway/src/db/migrations';
 
 const TOOLS = dirname(fileURLToPath(import.meta.url));
@@ -135,9 +134,7 @@ function renderManifest(
 async function describeEngine(
   engine: Engine,
 ): Promise<Record<string, TableDesc>> {
-  const getTable = (engine === 'sqlite'
-    ? getSqliteTable
-    : getPgTable) as unknown as (table: unknown) => TableLike;
+  const getTable = getSqliteTable as unknown as (table: unknown) => TableLike;
   const modules = await Promise.all(
     ['schema.ts', 'history.ts'].map(
       (file) =>
@@ -176,9 +173,8 @@ function renderExpectedSchema(
     'type Schema = Readonly<Record<string, Readonly<Record<string, ColumnInfo>>>>;',
     '',
     '// Schema the shipped migrations must leave behind, per engine. Extra tables or columns are tolerated.',
-    "export const EXPECTED_SCHEMA: Readonly<Record<'sqlite' | 'pg', Schema>> = {",
+    "export const EXPECTED_SCHEMA: Readonly<Record<'sqlite', Schema>> = {",
     `  sqlite: ${indent(JSON.stringify(described.sqlite, null, 2))},`,
-    `  pg: ${indent(JSON.stringify(described.pg, null, 2))},`,
     '};',
     '',
   ].join('\n');
@@ -203,10 +199,7 @@ async function main(): Promise<void> {
       for (const m of migrations) writeFileSync(join(engineDir, m.name), m.sql);
       writeFileSync(
         join(engineDir, 'manifest.ts'),
-        renderManifest(
-          engine === 'sqlite' ? 'MIGRATIONS' : 'PG_MIGRATIONS',
-          migrations,
-        ),
+        renderManifest('MIGRATIONS', migrations),
       );
 
       const journalOut = join(OUT, 'tools', 'migrations', engine, 'drizzle');

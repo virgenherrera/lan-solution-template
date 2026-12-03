@@ -32,13 +32,12 @@ test('without a tls block the gateway serves plain http on net.port', async () =
 
 The root gates (names only; each project defines the same target name, see [quality-gates.md](../quality-gates.md)):
 
-[`package.json` L9-L15](../../package.json#L9-L15)
+[`package.json` L9-L14](../../package.json#L9-L14)
 
 ```json
     "test:static": "nx run-many -t test:static",
     "test:types": "nx run-many -t test:types",
     "test:e2e": "nx run-many -t test:e2e --skip-nx-cache",
-    "test:e2e:pg": "nx run api-gateway-e2e:e2e-pg --skip-nx-cache",
     "test:doctor": "pnpm run cleanup && pnpm run test:static && pnpm run test:types && pnpm run test:e2e",
     "test": "pnpm run cleanup && pnpm run test:static && pnpm run test:types && pnpm run test:e2e",
     "securityCheck": "pnpm audit --audit-level high && nx run-many -t securityCheck",
@@ -49,7 +48,6 @@ The root gates (names only; each project defines the same target name, see [qual
 | Fact | Value | Device and OS | Evidence |
 |---|---|---|---|
 | Gateway suite against the compiled binary, SQLite | `pnpm nx run api-gateway-e2e:test:e2e --skip-nx-cache` | macOS arm64 | counts and dates per run: [quality-gates.md](../quality-gates.md), [e2e-strategy.md](../testing/e2e-strategy.md) |
-| PostgreSQL suite, same binary, `pgvector/pgvector:pg17` | `pnpm run test:e2e:pg`; Docker must run | macOS arm64 | same |
 | Desktop suite (3 tests) | `pnpm nx run desktop-e2e:test:e2e --skip-nx-cache` | macOS arm64, real window server | [ADR-002](../architecture/adr/ADR-002-desktop-csp-and-sidecar.md) |
 | Static and type gates | `pnpm run test:static`, `pnpm run test:types` | macOS arm64 | [quality-gates.md](../quality-gates.md) |
 | Dependency and Rust advisories | `pnpm run securityCheck` | macOS arm64, cargo-deny 0.19.4 | [engineering-rules.md](../engineering-rules.md) |
@@ -57,7 +55,7 @@ The root gates (names only; each project defines the same target name, see [qual
 ## Limits
 
 - Counts in the evidence files are per run and date; re-count with the commands above before quoting them.
-- The PostgreSQL suite fails loudly when Docker is down; it was not run in every slice.
+- The PostgreSQL suite and its `test:e2e:pg` script were removed from the tree on 2026-12-03; they are readable at commit `436bd44`.
 - A rule without a command is written "not built" or "not verified" (the roadmap lists them).
 
 ## Not verified

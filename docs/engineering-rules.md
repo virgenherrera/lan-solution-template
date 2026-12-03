@@ -60,7 +60,7 @@ Source: [e2e-strategy.md](testing/e2e-strategy.md).
 
 - Only app-level black-box E2E through the assembled app. No unit or integration suites. There is no `test:unit` script.
 - Test gates and the echo script names (`test:static`, `test:types`, `test:e2e`) are in [quality-gates.md](quality-gates.md). Pre-commit runs lint-staged; pre-push runs `test:static` and `nx run-many -t test:types --exclude=desktop` (no Rust compile on push; `pnpm run test:types` still covers desktop).
-- Mock only system edges and assert with spies. The database stays real: a SQLite file in a temporary base, PostgreSQL in a container.
+- Mock only system edges and assert with spies. The database stays real: a SQLite file in a temporary base.
 - One Arrange, Act, Assert flow per test. A test asserts every observable effect of the rule it covers and checks it through the public interface.
 
 ## Git

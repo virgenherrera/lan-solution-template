@@ -25,7 +25,6 @@ Root scripts (`package.json`):
 | `test:types:quick` | forwarder | `nx run-many -t test:types --exclude=desktop` | pre-push |
 | `test:types` | forwarder | `nx run-many -t test:types` | `test`, `test:doctor`; pre-push runs `test:types:quick`, the same Nx call with `--exclude=desktop` (see tier split) |
 | `test:e2e` | forwarder | `nx run-many -t test:e2e --skip-nx-cache` (SQLite gateway suite and desktop suite) | `test`, `test:doctor` |
-| `test:e2e:pg` | single target | `nx run api-gateway-e2e:e2e-pg --skip-nx-cache` (Docker suite) | manual, not in `test` |
 | `test:doctor` | composite | `cleanup`, `test:static`, `test:types`, `test:e2e` in that order | manual |
 | `test` | composite | same chain as `test:doctor` | manual |
 | `securityCheck` | forwarder + root audit | `pnpm audit --audit-level high`, then `nx run-many -t securityCheck` (desktop: `scripts/security.sh`, see the matrix) | manual, outside `test:static` |
@@ -53,9 +52,9 @@ Eight Nx projects. Derived from each project's `package.json` (`nx` block and sc
 | `api-gateway-e2e` (tests) | | | | `tsc --noEmit -p tsconfig.json` | `bun test --timeout 60000 ./src/` (depends on `api-gateway:build`) | |
 | `desktop-e2e` (tests) | | | | `tsc --noEmit -p tsconfig.json` | `bun test ./src/` (depends on `desktop:build`, no cache) | |
 
-Also in the same projects, not echo names: `serve` (continuous, no dependencies), `format` (api-gateway, `prettier --write`), `ng` (web), `generate` and `generate:check` (migrations, see the section below), `e2e-pg` (api-gateway-e2e, `bun test ./src-pg/`, depends on `api-gateway:build`).
+Also in the same projects, not echo names: `serve` (continuous, no dependencies), `format` (api-gateway, `prettier --write`), `ng` (web), `generate` and `generate:check` (migrations, see the section below).
 
-`api-gateway-e2e` `test:e2e` runs the SQLite suite in `tests/api-gateway/src/`. `e2e-pg` runs the PostgreSQL suite in `tests/api-gateway/src-pg/` and is reached only through `test:e2e:pg`.
+`api-gateway-e2e` `test:e2e` runs the SQLite suite in `tests/api-gateway/src/`. The PostgreSQL suite and its `test:e2e:pg` script were removed from the tree on 2026-12-03; they are readable at commit `436bd44` (`git show 436bd44:tests/api-gateway/src-pg/gateway-pg.e2e.test.ts`).
 
 The libraries `config` and `tls` define `test:static` (`oxlint --type-aware src/`), each with its own `.oxlintrc.json`. `web` and `desktop` have no `test:static`.
 
@@ -78,7 +77,7 @@ Reproduce the graph: `pnpm nx show project api-gateway-e2e --json | jq -c '.targ
 |---|---|---|---|---|
 | Pre-commit | `.husky/pre-commit` | `pnpm run lintStaged`: `oxlintStaged` on staged `*.ts`, `prettierFix` on staged `*.ts` and `*.json` | staged files only, fast | `pnpm exec lint-staged` with no staged files: exit 0, "could not find any staged files". A staged run was not executed: nothing was staged. |
 | Pre-push | `.husky/pre-push` | `pnpm run test:static && pnpm run test:types:quick` | whole workspace except the desktop host | see the results table; the current command is not verified in a real push |
-| Manual | none | `test:doctor`, `test:e2e`, `test:e2e:pg`, `securityCheck` | whole workspace, needs Rust, a window server, Docker | see the results table |
+| Manual | none | `test:doctor`, `test:e2e`, `securityCheck` | whole workspace, needs Rust, a window server | see the results table |
 
 The hooks are installed by `husky` through `prepare`. Hook scripts are executable (`chmod +x`). `core.hooksPath` points to `.husky/_`. The pre-commit hook ran in a real commit on 2026-11-30 (oxlint and prettier on the staged files passed; prettier rewrote one staged test file in full, so a first commit of an unformatted file carries formatting noise). The earlier pre-push command (`pnpm run test:static && pnpm run test:types`, which included desktop) ran in a real push on 2026-11-30. The current command was not run in a real push: not verified.
 
@@ -124,11 +123,10 @@ Commands run from the repository root, one at a time.
 | `pnpm nx run api-gateway:test:static` | 0 | colon-named target resolves |
 | `pnpm exec lint-staged` | 0 | no staged files; config parsed |
 | `pnpm run test:doctor` | 0 | one run on 2026-11-30, before the review fixes, 1m 11s: `cleanup` (desktop, api-gateway, web), `test:static` (tls, config, api-gateway), `test:types` (all tasks successful), `test:e2e` (`api-gateway-e2e` and `desktop-e2e` successful, real window). Nx hides the output of successful tasks, so per-suite counts are not shown by this run; the counts are in [e2e-strategy.md](testing/e2e-strategy.md) |
-| `pnpm run test:e2e:pg` | 0 | After the review fixes (commits adc9557, 249bde7, f453608), 2026-11-30, after a Docker Desktop factory reset: exit 0, `9 pass`, `0 fail`, `72 expect() calls`, no container left (`docker ps -a --filter label=lan-e2e` empty); the image `pgvector/pgvector:pg17` was pulled again. Earlier the same day, before the fixes, two runs. First: `9 pass`, `0 fail`, `72 expect() calls`, 18.76 s. Second, after Docker Desktop was quit and restarted: `9 pass`, `0 fail`, `72 expect() calls`, 18.16 s. Between the runs Docker Desktop reported "VM stopped unexpectedly" in an error dialog (text as reported to the agent, not captured in a log; memory free 57% at the time). `docker ps -a --filter label=lan-e2e` empty after each run |
 | `pnpm nx run api-gateway:serve` | none (stopped by hand) | 2026-11-30, run with stdin held open: `curl --cacert apps/api-gateway/certs/ca.crt https://127.0.0.1:3443/api/health` gave HTTP 200 `{"status":"ok"}`; the process group was stopped with SIGTERM and ports 3000 and 3443 were free. Run with stdin closed, the supervisor stopped at once (`supervisor: stopping (stdin eof)`, Nx reported success) |
 | `pnpm run bumpDependencies` | 0 | 2026-11-30: lists `pnpm 12.23.0 → 12.25.0 [cooldown] 12.25.1` and `Run ncu --target minor -u`; `git status -s` identical before and after, nothing written |
 
-Not run in this pass: `pnpm run build` as a root command (its targets ran as dependencies of `test:e2e` and `test:doctor`); `pnpm run updatePnpm` (not verified, it may change the tree). `test:doctor`, `test:e2e:pg`, `api-gateway:serve` and `bumpDependencies` ran on 2026-11-30 (table above).
+Not run in this pass: `pnpm run build` as a root command (its targets ran as dependencies of `test:e2e` and `test:doctor`); `pnpm run updatePnpm` (not verified, it may change the tree). `test:doctor`, `api-gateway:serve` and `bumpDependencies` ran on 2026-11-30 (table above).
 
 ## Desktop requirements
 

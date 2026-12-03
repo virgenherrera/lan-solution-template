@@ -15,6 +15,7 @@ What this repository is for, what it leaves out on purpose, and what earlier des
 ## Out of scope
 
 - Business applications, cloud deployment, multi-tenant setups and a default LLM.
+- A database server. SQLite is the only engine. PostgreSQL works with this stack (measured: [g4-pg-crypto.md](evidence/g4-pg-crypto.md), `pgvector` top-k, 9 of 9 gateway tests on `pgvector/pgvector:pg17`) and is out of scope by the owner's decision: a database server is overhead for thin terminals (small, low-resource LAN PCs); overhead: not measured in this repository (no RAM, CPU or disk numbers for a PostgreSQL server against the SQLite file). It was removed from the tree on 2026-12-03; to bring it back, read commit `436bd44` (`git show 436bd44:<path>`).
 - An installable, offline PWA: not required (clients are companions of the LAN server, [ADR-007](architecture/adr/ADR-007-companion-apps-and-qr-pairing.md)); parked until a certificate that browsers trust exists; the evidence is cited in [ADR-006](architecture/adr/ADR-006-http-same-origin-on-the-lan.md). The PWA code stays. Asking a user to trust a private CA in the operating system is out.
 - Encryption on the LAN: plain http is accepted only while there is no authentication and no real data (ADR-006, decision 7).
 - Tauri on mobile, the app stores, and running extension code (an extension host): later work, not this proof of concept.
