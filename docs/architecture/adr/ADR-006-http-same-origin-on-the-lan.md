@@ -16,7 +16,7 @@
 
 ## What the tree has today
 
-This ADR changes no code. Until the slices land, the tree still:
+This ADR changed no code itself. Before slice T18 (2026-12-02) the tree did the following; slice T18 removed the files named here (they no longer exist; read them with `git show <commit before T18>:<path>`):
 
 - serves https only, with a CA and a leaf that the supervisor creates and renews (`libs/tls/src/certs.ts`, `apps/api-gateway/src/command/supervise.command.ts`, `apps/api-gateway/src/supervisor/cert-renewal.scheduler.ts`), plus an http server that only redirects to https (`libs/tls/src/http-redirect.ts`);
 - prints a trust command (`apps/api-gateway/src/command/cert.command.ts`) and has the trust path on the desktop (`trust_ca` in `apps/desktop/src-tauri/src/lib.rs`, `apps/desktop/src-tauri/src/ca_check.rs`);
