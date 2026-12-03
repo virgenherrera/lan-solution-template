@@ -6,7 +6,7 @@ Scope: spike in `tools/spikes/k2-native-federation/`. Not product code. Criteria
 
 ## Verdict
 
-PASS on macOS arm64, one machine (browser and server on the same Mac, connecting to its LAN IP `192.168.1.9` on `en0`, not loopback; the server saw the client as `192.168.1.9`). A host and a remote built with the Angular CLI builder and the library's own schematic loaded the remote through `initFederation` + `loadRemoteModule` over `http://192.168.1.9:<port>` in Playwright Chromium and Playwright WebKit. The missing-remote negative control shows `K2 REMOTE FAILED` and the host stays clickable. Required rows K2.1-K2.3 PASS; K2.5 PASS. The Tauri window and the phone are not run.
+PASS on macOS arm64, one machine (browser and server on the same Mac, connecting to its LAN IP `192.168.1.9` on `en0`, not loopback; the server saw the client as `192.168.1.9`). A host and a remote built with the Angular CLI builder and the library's own schematic loaded the remote through `initFederation` + `loadRemoteModule` over `http://192.168.1.9:<port>` in Playwright Chromium and Playwright WebKit. The missing-remote negative control shows `K2 REMOTE FAILED` and the host stays clickable. Required rows K2.1-K2.3 PASS; K2.5 PASS. The Tauri window is not run; a physical Android phone passed (see the last section).
 
 ## Command
 
@@ -55,3 +55,7 @@ Android 15 emulator (`sdk_gphone64_arm64`, Chrome 124.0.6367.219), reaching the 
 - Windows, Linux, iOS, Android webviews.
 - https, a service worker actually registering, other ports or hosts than the one used.
 - Playwright WebKit is not the Tauri macOS webview; it is the closest available engine.
+
+## K2 on a physical phone (2026-12-03)
+
+Samsung Galaxy A35 (`SM-A356E`, Android 16, Chrome 134) at `192.168.1.14`, Mac at `192.168.1.9`. `K2_KEEP=1 K2_PORT=24290 bash tools/spikes/k2-native-federation/serve.sh`, then `adb shell am start -a android.intent.action.VIEW -d "http://192.168.1.9:24290/?run=k2-a35" com.android.chrome`. The server received, from `192.168.1.14`: `{"run":"k2-a35","remoteLoaded":true,"markerText":"K2 REMOTE MARKER k2-20261203085725","isSecureContext":false,"hasServiceWorker":false,"origin":"http://192.168.1.9:24290"}`. The real Native Federation loaded the remote over plain http in Chrome on a physical device. Not verified: the negative control on the phone, the Tauri window, iPhone.
