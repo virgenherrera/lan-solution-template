@@ -1,40 +1,60 @@
-import { Injectable, type INestApplication } from '@nestjs/common';
+import { Inject, Injectable, type INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { baseDir, loadConfig } from '@lan-solution-template/config';
 import { loadTlsFiles } from '@lan-solution-template/tls';
+import {
+  type Observable,
+  defer,
+  filter,
+  firstValueFrom,
+  ignoreElements,
+  map,
+  merge,
+  of,
+  switchMap,
+  take,
+  timeout,
+} from 'rxjs';
 import { DbAdapter } from '../db/db-adapter.js';
 import { DbChildService } from '../db/db-child.service.js';
-import { parseIpcMessage } from '../ipc.schema.js';
+import { ProcessEvents } from '../process/process-events.service.js';
 import { BootModule } from '../process/boot.module.js';
 import { EXIT_OK } from '../process/exit-codes.js';
 import { RootModule } from '../root.module.js';
+
+const SHUTDOWN_GRACE_MS = 2000;
 
 @Injectable()
 export class GatewayCommand {
   private app: INestApplication | undefined = undefined;
   private db: DbAdapter | undefined = undefined;
-  private resolveExit: ((code: number) => void) | undefined = undefined;
+
+  constructor(@Inject(ProcessEvents) private readonly events: ProcessEvents) {}
 
   run(): Promise<number> {
-    return new Promise((resolve, reject) => {
-      this.resolveExit = resolve;
-      process.on('message', (message: unknown) => {
-        if (parseIpcMessage(message)?.kind === 'shutdown') void this.shutdown();
-      });
-      process.on('disconnect', () => void this.shutdown());
-      this.boot().catch(reject);
-    });
+    const exit$ = merge(
+      this.events.ipcMessages$.pipe(
+        filter((message) => message.kind === 'shutdown'),
+      ),
+      this.events.disconnected$,
+    ).pipe(
+      take(1),
+      switchMap(() => this.shutdown()),
+    );
+    const booted$ = defer(() => this.boot()).pipe(ignoreElements());
+    return firstValueFrom(merge(exit$, booted$));
   }
 
-  private async shutdown(): Promise<void> {
-    await Promise.race([
-      (async () => {
-        await this.app?.close().catch(() => undefined);
-        await this.db?.close().catch(() => undefined);
-      })(),
-      Bun.sleep(2000),
-    ]);
-    this.resolveExit?.(EXIT_OK);
+  private shutdown(): Observable<number> {
+    return defer(() => this.closeAll()).pipe(
+      timeout({ first: SHUTDOWN_GRACE_MS, with: () => of(undefined) }),
+      map(() => EXIT_OK),
+    );
+  }
+
+  private async closeAll(): Promise<void> {
+    await this.app?.close().catch(() => undefined);
+    await this.db?.close().catch(() => undefined);
   }
 
   private async boot(): Promise<void> {

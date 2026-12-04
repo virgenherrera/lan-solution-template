@@ -1,22 +1,32 @@
-import { Injectable } from '@nestjs/common';
-import { parseIpcMessage } from '../ipc.schema.js';
+import { Inject, Injectable } from '@nestjs/common';
+import { EMPTY, filter, firstValueFrom, map, merge, tap } from 'rxjs';
 import { EXIT_OK } from '../process/exit-codes.js';
+import { ProcessEvents } from '../process/process-events.service.js';
 
-// Stub role of the first-party extension host: ready, answers a ping, nothing else (no plugins, no network).
-// `EXTENSION_HOST_STUB_FAULT` (never-ready | no-pong) exists only so the E2E suite can break the stub.
 @Injectable()
 export class ExtensionHostCommand {
+  constructor(@Inject(ProcessEvents) private readonly events: ProcessEvents) {}
+
   run(): Promise<number> {
-    return new Promise((resolve) => {
-      const fault = process.env.EXTENSION_HOST_STUB_FAULT;
-      process.on('message', (message: unknown) => {
-        const kind = parseIpcMessage(message)?.kind;
-        if (kind === 'shutdown') resolve(EXIT_OK);
-        if (kind === 'ping' && fault !== 'no-pong')
-          process.send?.({ kind: 'pong' });
-      });
-      process.on('disconnect', () => resolve(EXIT_OK));
-      if (fault !== 'never-ready') process.send?.({ kind: 'ready' });
-    });
+    const fault = process.env.EXTENSION_HOST_STUB_FAULT;
+    const kinds$ = this.events.ipcMessages$.pipe(
+      map((message) => message.kind),
+    );
+    const pongs$ =
+      fault === 'no-pong'
+        ? EMPTY
+        : kinds$.pipe(
+            filter((kind) => kind === 'ping'),
+            tap(() => process.send?.({ kind: 'pong' })),
+          );
+    const exit$ = merge(
+      kinds$.pipe(filter((kind) => kind === 'shutdown')),
+      this.events.disconnected$,
+    ).pipe(map(() => EXIT_OK));
+
+    const answering = pongs$.subscribe();
+    const exited = firstValueFrom(exit$);
+    if (fault !== 'never-ready') process.send?.({ kind: 'ready' });
+    return exited.finally(() => answering.unsubscribe());
   }
 }

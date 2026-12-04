@@ -1,6 +1,7 @@
 import type { ChildProcess } from 'node:child_process';
 import type { ConfigData } from '@lan-solution-template/config';
 import { Inject, Injectable } from '@nestjs/common';
+import { Subject, firstValueFrom } from 'rxjs';
 import { GATEWAY_CONFIG } from '../config/config.tokens.js';
 import { EXIT_TEMPFAIL } from '../process/exit-codes.js';
 import { CHILD_REGISTRY } from './child-registry.js';
@@ -15,7 +16,7 @@ import { ChildSlot, SupervisorState } from './supervisor.state.js';
 
 @Injectable()
 export class SupervisorService {
-  private resolveRun: ((code: number) => void) | undefined = undefined;
+  private readonly exitCode$ = new Subject<number>();
 
   constructor(
     @Inject(GATEWAY_CONFIG) private readonly config: ConfigData,
@@ -30,16 +31,15 @@ export class SupervisorService {
   ) {}
 
   run(): Promise<number> {
-    return new Promise((resolve) => {
-      this.resolveRun = resolve;
-      this.state.slots = CHILD_REGISTRY.map(
-        (spec) => new ChildSlot(spec, this.newGovernor()),
-      );
-      this.signals.onStop((signal) => this.stop(signal));
-      this.signals.onStdoutClosed(() => this.stop('stdout closed'));
-      this.stdin.start((why) => this.stop(why));
-      for (const slot of this.state.slots) this.start(slot);
-    });
+    const exitCode = firstValueFrom(this.exitCode$);
+    this.state.slots = CHILD_REGISTRY.map(
+      (spec) => new ChildSlot(spec, this.newGovernor()),
+    );
+    this.signals.onStop((signal) => this.stop(signal));
+    this.signals.onStdoutClosed(() => this.stop('stdout closed'));
+    this.stdin.start((why) => this.stop(why));
+    for (const slot of this.state.slots) this.start(slot);
+    return exitCode;
   }
 
   private get cfg(): ConfigData['supervisor'] {
@@ -65,8 +65,7 @@ export class SupervisorService {
     s.finished = true;
     for (const slot of s.slots) slot.clearTimers();
     clearTimeout(s.graceTimer);
-    const resolve = this.resolveRun;
-    this.output.flush(() => resolve?.(code));
+    this.output.flush(() => this.exitCode$.next(code));
   }
 
   private childGone(
