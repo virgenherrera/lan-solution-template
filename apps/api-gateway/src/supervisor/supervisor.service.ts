@@ -1,5 +1,7 @@
 import type { ChildProcess } from 'node:child_process';
 import type { ConfigData } from '@lan-solution-template/config';
+import { Inject, Injectable } from '@nestjs/common';
+import { GATEWAY_CONFIG } from '../config/config.tokens.js';
 import { EXIT_TEMPFAIL } from '../process/exit-codes.js';
 import { CHILD_REGISTRY } from './child-registry.js';
 import { ChildProcessService } from './child-process.service.js';
@@ -11,16 +13,19 @@ import { SupervisorIpc } from './supervisor-ipc.service.js';
 import { SupervisorOutput } from './supervisor-output.service.js';
 import { ChildSlot, SupervisorState } from './supervisor.state.js';
 
+@Injectable()
 export class SupervisorService {
   private resolveRun: ((code: number) => void) | undefined = undefined;
 
   constructor(
-    private readonly config: ConfigData,
-    private readonly state: SupervisorState,
+    @Inject(GATEWAY_CONFIG) private readonly config: ConfigData,
+    @Inject(SupervisorState) private readonly state: SupervisorState,
+    @Inject(ChildProcessService)
     private readonly children: ChildProcessService,
-    private readonly ipc: SupervisorIpc,
-    private readonly output: SupervisorOutput,
-    private readonly signals: ProcessSignals,
+    @Inject(SupervisorIpc) private readonly ipc: SupervisorIpc,
+    @Inject(SupervisorOutput) private readonly output: SupervisorOutput,
+    @Inject(ProcessSignals) private readonly signals: ProcessSignals,
+    @Inject(StdinCommandReader)
     private readonly stdin: StdinCommandReader,
   ) {}
 

@@ -1,6 +1,8 @@
+import { Injectable } from '@nestjs/common';
 import { type ChildProcess, spawn } from 'node:child_process';
 import { isCompiled } from '@lan-solution-template/config';
 
+@Injectable()
 export class ChildProcessService {
   spawnChild(name: string): ChildProcess {
     return spawn(process.execPath, this.childArgs(name), {

@@ -6,23 +6,10 @@ import { SuperviseCommand } from './supervise.command.js';
 
 @Module({
   providers: [
-    { provide: GatewayCommand, useClass: GatewayCommand },
-    { provide: SuperviseCommand, useClass: SuperviseCommand },
-    { provide: ExtensionHostCommand, useClass: ExtensionHostCommand },
-    {
-      provide: CommandRouter,
-      useFactory: (
-        gatewayCommand: GatewayCommand,
-        superviseCommand: SuperviseCommand,
-        extensionHostCommand: ExtensionHostCommand,
-      ) =>
-        new CommandRouter(
-          gatewayCommand,
-          superviseCommand,
-          extensionHostCommand,
-        ),
-      inject: [GatewayCommand, SuperviseCommand, ExtensionHostCommand],
-    },
+    GatewayCommand,
+    SuperviseCommand,
+    ExtensionHostCommand,
+    CommandRouter,
   ],
   exports: [CommandRouter],
 })

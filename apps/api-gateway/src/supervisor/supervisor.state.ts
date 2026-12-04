@@ -1,3 +1,4 @@
+import { Injectable } from '@nestjs/common';
 import type { ChildProcess } from 'node:child_process';
 import type { RestartGovernor } from './restart-governor.service.js';
 import type { ChildSpec } from './child-registry.js';
@@ -22,6 +23,7 @@ export class ChildSlot {
   }
 }
 
+@Injectable()
 export class SupervisorState {
   slots: ChildSlot[] = [];
   announced: 'starting' | 'running' | 'restarting' | undefined = undefined;

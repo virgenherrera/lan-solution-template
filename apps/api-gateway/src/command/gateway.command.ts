@@ -1,4 +1,4 @@
-import type { INestApplication } from '@nestjs/common';
+import { Injectable, type INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { baseDir, loadConfig } from '@lan-solution-template/config';
 import { loadTlsFiles } from '@lan-solution-template/tls';
@@ -9,6 +9,7 @@ import { BootModule } from '../process/boot.module.js';
 import { EXIT_OK } from '../process/exit-codes.js';
 import { RootModule } from '../root.module.js';
 
+@Injectable()
 export class GatewayCommand {
   private app: INestApplication | undefined = undefined;
   private db: DbAdapter | undefined = undefined;

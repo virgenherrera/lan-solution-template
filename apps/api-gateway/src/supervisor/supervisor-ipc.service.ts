@@ -1,6 +1,8 @@
+import { Injectable } from '@nestjs/common';
 import type { ChildProcess } from 'node:child_process';
 import { type IpcMessage, parseIpcMessage } from '../ipc.schema.js';
 
+@Injectable()
 export class SupervisorIpc {
   sendShutdown(child: ChildProcess): void {
     this.send(child, { kind: 'shutdown' });

@@ -1,3 +1,4 @@
+import { Inject, Injectable } from '@nestjs/common';
 import { parseCli } from '../cli.schema.js';
 import { EXIT_USAGE } from '../process/exit-codes.js';
 import { CHILD_NAMES } from '../supervisor/child-registry.js';
@@ -5,10 +6,13 @@ import { ExtensionHostCommand } from './extension-host.command.js';
 import { GatewayCommand } from './gateway.command.js';
 import { SuperviseCommand } from './supervise.command.js';
 
+@Injectable()
 export class CommandRouter {
   constructor(
-    private readonly gatewayCommand: GatewayCommand,
+    @Inject(GatewayCommand) private readonly gatewayCommand: GatewayCommand,
+    @Inject(SuperviseCommand)
     private readonly superviseCommand: SuperviseCommand,
+    @Inject(ExtensionHostCommand)
     private readonly extensionHostCommand: ExtensionHostCommand,
   ) {}
 

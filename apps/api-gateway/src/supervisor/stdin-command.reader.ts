@@ -1,11 +1,13 @@
+import { Inject, Injectable } from '@nestjs/common';
 import { stdinCommandSchema } from '../ipc.schema.js';
-import type { SupervisorOutput } from './supervisor-output.service.js';
-import type { SupervisorState } from './supervisor.state.js';
+import { SupervisorOutput } from './supervisor-output.service.js';
+import { SupervisorState } from './supervisor.state.js';
 
+@Injectable()
 export class StdinCommandReader {
   constructor(
-    private readonly state: SupervisorState,
-    private readonly output: SupervisorOutput,
+    @Inject(SupervisorState) private readonly state: SupervisorState,
+    @Inject(SupervisorOutput) private readonly output: SupervisorOutput,
   ) {}
 
   start(onStop: (why: string) => void): void {
