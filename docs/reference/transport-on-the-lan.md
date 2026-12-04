@@ -10,7 +10,7 @@
 
 The gateway serves http unless a `tls` block names files; missing files exit 70 before listening:
 
-[`apps/api-gateway/src/command/gateway.command.ts` L39-L56](../../apps/api-gateway/src/command/gateway.command.ts#L39-L56)
+[`apps/api-gateway/src/command/gateway.command.ts` L60-L82](../../apps/api-gateway/src/command/gateway.command.ts#L60-L82)
 
 ```ts
   private async boot(): Promise<void> {

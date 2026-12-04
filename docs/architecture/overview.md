@@ -73,7 +73,7 @@ Running the project needs no build: `api-gateway:serve` and `web:serve` have `de
 
 `cleanup` exists in `api-gateway`, `web` and `desktop` (the root `cleanup` runs `nx run-many -t cleanup`). `test:static` exists in `api-gateway`, `config`, `tls` and `migrations` (in `migrations` it is a no-op that depends on `generate:check`); `web`, `desktop` and the two E2E projects have none. The `cleanup` and `test:static` rows were read with `pnpm nx show project <name> --json` on 2026-11-30.
 
-Reproduce typecheck of all projects: `pnpm run test:types` exits 0 (7 projects, run 2026-11-30 with the desktop slice, before `migrations` was added). `pnpm nx run migrations:test:types --skip-nx-cache` exits 0 (2026-11-30). A full `pnpm run test:types` after `cb9c671` was not run: not verified. The pre-push hook runs `pnpm nx run-many -t test:types --exclude=desktop` instead (no Rust compile on push); `pnpm run test:types` and `pnpm run test:doctor` still cover desktop.
+Reproduce typecheck of all projects: `pnpm run test:types` exits 0 (7 projects on 2026-11-30, before `migrations` and `spikes` were added; the workspace has 9 now (`pnpm nx show projects`)). `pnpm nx run migrations:test:types --skip-nx-cache` exits 0 (2026-11-30). A full `pnpm run test:types` after `cb9c671` was not run: not verified. The pre-push hook runs `pnpm nx run-many -t test:types --exclude=desktop` instead (no Rust compile on push); `pnpm run test:types` and `pnpm run test:doctor` still cover desktop.
 
 ## Request routing
 

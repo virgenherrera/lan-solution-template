@@ -1,6 +1,6 @@
 # ADR-004: Certificate lifecycle: clamp, live renewal, CA warning, orphan key recovery, no automatic CA rotation
 
-- Status: superseded by [ADR-006](ADR-006-http-same-origin-on-the-lan.md) (T18, 2026-12-02): the gateway no longer creates a CA or a leaf, renews nothing and starts no redirect server; `libs/tls` only reads configured files. The text below is the record of the removed design.
+- Status: superseded by [ADR-006](ADR-006-http-same-origin-on-the-lan.md) (T18, 2026-12-02): the gateway no longer creates a CA or a leaf, renews nothing and starts no redirect server; `libs/tls` only reads configured files. The text below is the record of the removed design; the files it cites were deleted in `630b70b` and are readable with `git show 630b70b^:<path>`.
 - Was: accepted (macOS arm64 only; nothing else was run)
 - Date: 2026-11-30
 - Relates to: ADR-001 (supervisor and gateway child), ADR-002 (desktop trust step), commit `e421e7f` (the fix this record describes), the Rust audit commit `28cbe7c` before it (no certificate change in it)
