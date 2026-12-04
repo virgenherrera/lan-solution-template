@@ -9,7 +9,7 @@ Every doc states a fact only when a command or test in this repository reproduce
 1. [reference/README.md](reference/README.md): what a LAN-first solution can and cannot do with these technologies: yes, no or not verified per capability, with the evidence file and the code that proves it. Start here.
 2. [../README.md](../README.md): quick start and configuration.
 3. [product-scope.md](product-scope.md) and [engineering-rules.md](engineering-rules.md): what this is and the rules that keep it reproducible.
-4. [architecture/overview.md](architecture/overview.md): what exists today, each fact with its reproducing command. [architecture/invariants.md](architecture/invariants.md): the target architecture and which rules the tree does not meet yet.
+4. [architecture/overview.md](architecture/overview.md): what exists today, each fact with its reproducing command. [architecture/runtime-options.md](architecture/runtime-options.md): the runtime architecture ideas under evaluation, with what is measured.
 5. [architecture/adr/ADR-001-bun-compile-runtime.md](architecture/adr/ADR-001-bun-compile-runtime.md): why Bun `build --compile`, and the build rules.
 6. [architecture/adr/ADR-002-desktop-csp-and-sidecar.md](architecture/adr/ADR-002-desktop-csp-and-sidecar.md): desktop CSP, sidecar slot and host contract.
 7. [architecture/adr/ADR-003-toolchain-split.md](architecture/adr/ADR-003-toolchain-split.md): why Bun runs and compiles, pnpm installs, Nx orchestrates.
@@ -31,7 +31,7 @@ Every doc states a fact only when a command or test in this repository reproduce
 | [../AGENTS.md](../AGENTS.md) | Rules for agents and contributors: tooling whitelist, test policy, branch and commit rules. |
 | [product-scope.md](product-scope.md) | Intent, out of scope, and what earlier designs specified but never built. |
 | [engineering-rules.md](engineering-rules.md) | Docs, dependency, TypeScript, Nx, test and git rules, each with the file that shows it. |
-| [architecture/invariants.md](architecture/invariants.md) | The owner's architecture rules (I1 to I8) and which ones the tree does not meet yet. |
+| [architecture/runtime-options.md](architecture/runtime-options.md) | Runtime architecture ideas for small devices (O1 to O6), what is measured and what is open. |
 | [architecture/overview.md](architecture/overview.md) | Projects, Nx targets, request routing, config contract, base dir rule, compile pipeline. |
 | [architecture/adr/ADR-001-bun-compile-runtime.md](architecture/adr/ADR-001-bun-compile-runtime.md) | Runtime decision, vector search decision, build rules R1-R8, not verified list. |
 | [architecture/adr/ADR-002-desktop-csp-and-sidecar.md](architecture/adr/ADR-002-desktop-csp-and-sidecar.md) | Desktop CSP, sidecar slot, host exit codes and what is verified. |
