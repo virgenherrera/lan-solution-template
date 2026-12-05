@@ -1,0 +1,10 @@
+{"id":"run01-c1-unthrottled","cycle":1,"profile":"unthrottled","order":["ctl","b","c","d","dclose"],"exit":0,"waited_ms":0,"load1_before":1.33,"load1_after":1.51,"noisy":false,"wall_s":7.9,"lines":61,"result_lines":9}
+{"id":"run02-c1-onethread","cycle":1,"profile":"onethread","order":["ctl","b","c","d","dclose"],"exit":0,"waited_ms":0,"load1_before":1.51,"load1_after":1.52,"noisy":false,"wall_s":19.3,"lines":57,"result_lines":9}
+{"id":"run03-c2-unthrottled","cycle":2,"profile":"unthrottled","order":["b","c","d","dclose","ctl"],"exit":0,"waited_ms":0,"load1_before":1.52,"load1_after":1.56,"noisy":false,"wall_s":6.5,"lines":57,"result_lines":9}
+{"id":"run04-c2-onethread","cycle":2,"profile":"onethread","order":["b","c","d","dclose","ctl"],"exit":0,"waited_ms":0,"load1_before":1.56,"load1_after":1.4,"noisy":false,"wall_s":19.4,"lines":57,"result_lines":9}
+{"id":"run05-c3-unthrottled","cycle":3,"profile":"unthrottled","order":["c","d","dclose","ctl","b"],"exit":0,"waited_ms":0,"load1_before":1.4,"load1_after":1.53,"noisy":false,"wall_s":6.7,"lines":57,"result_lines":9}
+{"id":"run06-c3-onethread","cycle":3,"profile":"onethread","order":["c","d","dclose","ctl","b"],"exit":0,"waited_ms":0,"load1_before":1.53,"load1_after":1.52,"noisy":false,"wall_s":18.3,"lines":57,"result_lines":9}
+{"id":"run07-c4-unthrottled","cycle":4,"profile":"unthrottled","order":["d","dclose","ctl","b","c"],"exit":0,"waited_ms":0,"load1_before":1.52,"load1_after":1.48,"noisy":false,"wall_s":6.7,"lines":57,"result_lines":9}
+{"id":"run08-c4-onethread","cycle":4,"profile":"onethread","order":["d","dclose","ctl","b","c"],"exit":0,"waited_ms":0,"load1_before":1.48,"load1_after":1.99,"noisy":false,"wall_s":19.4,"lines":57,"result_lines":9}
+{"id":"run09-c5-unthrottled","cycle":5,"profile":"unthrottled","order":["dclose","ctl","b","c","d"],"exit":0,"waited_ms":0,"load1_before":1.99,"load1_after":1.91,"noisy":false,"wall_s":6.7,"lines":57,"result_lines":9}
+{"id":"run10-c5-onethread","cycle":5,"profile":"onethread","order":["dclose","ctl","b","c","d"],"exit":0,"waited_ms":0,"load1_before":1.91,"load1_after":1.91,"noisy":false,"wall_s":19.3,"lines":57,"result_lines":9}

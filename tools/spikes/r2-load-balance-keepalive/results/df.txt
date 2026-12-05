@@ -1,0 +1,2 @@
+df before e4b: /dev/disk3s1s1   460Gi    13Gi    36Gi    27%    487k  374M    0%   /
+df after e4b: /dev/disk3s1s1   460Gi    13Gi    36Gi    27%    487k  373M    0%   /

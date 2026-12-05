@@ -1,0 +1,16 @@
+-rwxr-xr-x@ 1 hugovirgen  staff  109300728 Dec  5 07:33 /var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gau0rwNR/r2-ctl.Oo8BUn/base/runtime
+-rwxr-xr-x@ 1 hugovirgen  staff  109300728 Dec  5 07:33 /var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gau0rwNR/r2-ctl.Oo8BUn/ctl/runtime
+
+/var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gau0rwNR/r2-ctl.Oo8BUn/base/services:
+total 13120
+-rw-r--r--@ 1 hugovirgen  staff      389 Dec  5 07:33 extension-host.js
+-rw-r--r--@ 1 hugovirgen  staff  2657546 Dec  5 07:33 gateway.js
+-rw-r--r--@ 1 hugovirgen  staff  2140939 Dec  5 07:33 migrate.js
+-rw-r--r--@ 1 hugovirgen  staff  1911158 Dec  5 07:33 supervisor.js
+
+/var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gau0rwNR/r2-ctl.Oo8BUn/ctl/services:
+total 13120
+-rw-r--r--@ 1 hugovirgen  staff      389 Dec  5 07:33 extension-host.js
+-rw-r--r--@ 1 hugovirgen  staff  2657546 Dec  5 07:33 gateway.js
+-rw-r--r--@ 1 hugovirgen  staff  2140939 Dec  5 07:33 migrate.js
+-rw-r--r--@ 1 hugovirgen  staff  1912731 Dec  5 07:33 supervisor.js

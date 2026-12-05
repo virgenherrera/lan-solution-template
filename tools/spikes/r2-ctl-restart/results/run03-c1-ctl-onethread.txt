@@ -1,0 +1,96 @@
+RESULT ctl run=1 health='HTTP/1.1 200 OK' health2='HTTP/1.1 200 OK' sup_pss=26028 gw_pss=65128 eh_pss=12534 total_pss=103694
+SOCK srwxr-xr-x 1 root root 0 Dec  5 13:34 /tmp/lan-ctl.sock
+STATUS initial ok {"budget_used":0,"pids":{"gateway":26,"extension-host":28}}
+CTL restart extension-host rc=0 out='ok extension-host old=28 new=92' old=28 new_by_proc=92 pid_changed=yes ctl_ms=204
+CTL restart gateway rc=0 out='ok gateway old=26 new=116' old=26 new_by_proc=116 pid_changed=yes ctl_ms=198 health_status='HTTP/1.1 200 OK' health_ms_from_call=2304
+STATUS after_two_restarts ok {"budget_used":0,"pids":{"gateway":116,"extension-host":92}}
+NOPE rc=1 out='error: unknown service 'nope' (known: gateway, extension-host)' status_unchanged=yes eh_pid_unchanged=yes gw_pid_unchanged=yes
+BOGUS rc=1 out='error: unknown command 'bogus' (restart <service> | status)'
+ONDEMAND 1 rc=0 out='ok extension-host old=92 new=246'
+ONDEMAND 2 rc=0 out='ok extension-host old=246 new=251'
+ONDEMAND 3 rc=0 out='ok extension-host old=251 new=256'
+ONDEMAND 4 rc=0 out='ok extension-host old=256 new=261'
+ONDEMAND 5 rc=0 out='ok extension-host old=261 new=266'
+ONDEMAND 6 rc=0 out='ok extension-host old=266 new=271'
+STATUS after_8_ondemand ok {"budget_used":0,"pids":{"gateway":116,"extension-host":271}}
+CRASH 1 restarted=yes old=271 new=287 ms=78
+CRASH 2 restarted=yes old=287 new=317 ms=119
+CRASH 3 restarted=yes old=317 new=348 ms=8
+CRASH 4 restarted=yes old=348 new=373 ms=197
+CRASH 5 restarted=yes old=373 new=407 ms=94
+CRASH 6 restarted=no old=407 after_ms=3022
+CRASHES restarted_before_exhaustion=5 (budget max 5 per 60 s; expect 5 if the 8 on-demand restarts took none)
+STATUS end ok {"budget_used":5,"pids":{"gateway":116,"extension-host":407}}
+SOCK_after_exit_check
+EXIT ctl run=1 supervisor_exit=0 sock_left=no
+--- ctl run 1 log
+supervisor: migrate exit=0
+supervisor: started pid=6
+supervisor: extension-host ready pid=28
+supervisor: extension-host pong pid=28
+supervisor: gateway ready pid=26
+supervisor: extension-host exited code=143
+supervisor: on-demand restart extension-host old=28 new=92
+supervisor: extension-host ready pid=92
+supervisor: extension-host pong pid=92
+supervisor: gateway exited code=143
+supervisor: on-demand restart gateway old=26 new=116
+supervisor: gateway ready pid=116
+supervisor: extension-host exited code=143
+supervisor: on-demand restart extension-host old=92 new=246
+supervisor: extension-host ready pid=246
+supervisor: extension-host pong pid=246
+supervisor: extension-host exited code=143
+supervisor: on-demand restart extension-host old=246 new=251
+supervisor: extension-host ready pid=251
+supervisor: extension-host pong pid=251
+supervisor: extension-host exited code=143
+supervisor: on-demand restart extension-host old=251 new=256
+supervisor: extension-host ready pid=256
+supervisor: extension-host pong pid=256
+supervisor: extension-host exited code=143
+supervisor: on-demand restart extension-host old=256 new=261
+supervisor: extension-host ready pid=261
+supervisor: extension-host pong pid=261
+supervisor: extension-host exited code=143
+supervisor: on-demand restart extension-host old=261 new=266
+supervisor: extension-host ready pid=266
+supervisor: extension-host pong pid=266
+supervisor: extension-host exited code=143
+supervisor: on-demand restart extension-host old=266 new=271
+supervisor: extension-host ready pid=271
+supervisor: extension-host pong pid=271
+supervisor: extension-host exited code=137
+supervisor: restarting extension-host after code=137
+supervisor: extension-host exited code=137
+supervisor: restarting extension-host after code=137
+supervisor: extension-host ready pid=317
+supervisor: extension-host pong pid=317
+supervisor: extension-host exited code=137
+supervisor: restarting extension-host after code=137
+supervisor: extension-host exited code=137
+supervisor: restarting extension-host after code=137
+supervisor: extension-host ready pid=373
+supervisor: extension-host pong pid=373
+supervisor: extension-host exited code=137
+supervisor: restarting extension-host after code=137
+supervisor: extension-host exited code=137
+supervisor: extension-host restart budget exhausted
+[31m[Nest] 6  - [39m12/05/2026, 1:34:55 PM [31m  ERROR[39m Error: Subprocess.send() cannot be used after the process has exited.
+    at send (unknown)
+    at onModuleDestroy [90m(/w/ctl/[39mservices/supervisor.js:404:205[90m)[39m
+    at <anonymous> [90m(/w/ctl/[39mservices/supervisor.js:106:177923[90m)[39m
+    at next [90m(/w/ctl/[39mservices/supervisor.js:18:21073[90m)[39m
+    at from (native:1:11)
+    at callModuleDestroyHook [90m(/w/ctl/[39mservices/supervisor.js:106:178320[90m)[39m
+    at callDestroyHook [90m(/w/ctl/[39mservices/supervisor.js:106:186161[90m)[39m
+    at runShutdownSequence [90m(/w/ctl/[39mservices/supervisor.js:106:184372[90m)[39m
+Error: Subprocess.send() cannot be used after the process has exited.
+    at send (unknown)
+    at onModuleDestroy (/w/ctl/services/supervisor.js:404:205)
+    at <anonymous> (/w/ctl/services/supervisor.js:106:177923)
+    at next (/w/ctl/services/supervisor.js:18:21073)
+    at from (native:1:11)
+    at callModuleDestroyHook (/w/ctl/services/supervisor.js:106:178320)
+    at callDestroyHook (/w/ctl/services/supervisor.js:106:186161)
+    at runShutdownSequence (/w/ctl/services/supervisor.js:106:184372)
