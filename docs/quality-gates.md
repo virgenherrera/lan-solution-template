@@ -55,7 +55,7 @@ Nine Nx projects. Derived from each project's `package.json` (`nx` block and scr
 
 Also in the same projects, not echo names: `serve` (continuous, no dependencies), `format` (api-gateway, `prettier --write`), `ng` (web), `generate` and `generate:check` (migrations, see the section below).
 
-`api-gateway-e2e` `test:e2e` runs the SQLite suite in `tests/api-gateway/src/`. The PostgreSQL suite and its `test:e2e:pg` script were removed from the tree on 2026-12-03; they are readable at commit `436bd44` (`git show 436bd44:tests/api-gateway/src-pg/gateway-pg.e2e.test.ts`).
+`api-gateway-e2e` `test:e2e` runs the SQLite suite in `tests/api-gateway/src/` (8 `*.e2e.test.ts` files by capability, shared harness in `support.ts`). The PostgreSQL suite and its `test:e2e:pg` script were removed from the tree on 2026-12-03; they are readable at commit `436bd44` (`git show 436bd44:tests/api-gateway/src-pg/gateway-pg.e2e.test.ts`).
 
 The libraries `config` and `tls` define `test:static` (`oxlint --type-aware src/`), each with its own `.oxlintrc.json`. `web` and `desktop` have no `test:static`.
 
