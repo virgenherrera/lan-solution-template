@@ -30,7 +30,8 @@ export class StdinCommandReader {
     let parsed: unknown;
     try {
       parsed = JSON.parse(line);
-    } catch {
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
       this.output.log('stdin: invalid line dropped');
       return;
     }

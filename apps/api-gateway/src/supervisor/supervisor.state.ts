@@ -1,20 +1,23 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Scope } from '@nestjs/common';
 import type { ChildProcess } from 'node:child_process';
-import type { RestartGovernor } from './restart-governor.service.js';
+import { RestartGovernor } from './restart-governor.service.js';
 import type { ChildSpec } from './child-registry.js';
 
-// Everything one child needs: process, readiness, its own timers and its own restart budget.
+@Injectable({ scope: Scope.TRANSIENT })
 export class ChildSlot {
+  spec!: ChildSpec;
   proc: ChildProcess | undefined = undefined;
   ready = false;
   readyTimer: Timer | undefined = undefined;
   stableTimer: Timer | undefined = undefined;
   restartTimer: Timer | undefined = undefined;
 
-  constructor(
-    readonly spec: ChildSpec,
-    readonly governor: RestartGovernor,
-  ) {}
+  constructor(@Inject(RestartGovernor) readonly governor: RestartGovernor) {}
+
+  bind(spec: ChildSpec): this {
+    this.spec = spec;
+    return this;
+  }
 
   clearTimers(): void {
     clearTimeout(this.readyTimer);

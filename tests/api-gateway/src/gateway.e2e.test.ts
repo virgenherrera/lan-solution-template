@@ -17,6 +17,7 @@ import { join, resolve } from 'node:path';
 import { selfSigned } from './self-signed.js';
 
 const binary = resolve(import.meta.dir, '../../../dist/api-gateway');
+const faultyHost = resolve(import.meta.dir, 'faulty-extension-host.ts');
 
 // Returns `count` distinct free ports: every probe stays open until all are chosen, so no two can be equal.
 async function freePorts(count: number): Promise<number[]> {
@@ -900,20 +901,41 @@ async function withSupervisor<T>(
     port: number;
   }) => Promise<void | (() => void)> = async () => {},
   tls?: Record<string, unknown>,
-  env: string[] = [],
+  fault?: 'never-ready' | 'no-pong',
 ): Promise<T> {
   const { dir, port } = await makeGatewayBase(undefined, tls, supervisor);
   const cleanup = await prepare({ dir, port });
-  const cwd = await mkdtemp(join(tmpdir(), 'gateway-e2e-cwd-'));
-  const proc = Bun.spawn(
-    ['/usr/bin/env', '-i', ...env, join(dir, 'api-gateway')],
-    {
-      cwd,
-      stdin: 'pipe',
-      stdout: 'pipe',
-      stderr: 'pipe',
-    },
-  );
+  if (fault !== undefined) {
+    await writeFile(
+      join(dir, 'tsconfig.json'),
+      JSON.stringify({
+        compilerOptions: {
+          experimentalDecorators: true,
+          emitDecoratorMetadata: true,
+        },
+      }),
+    );
+  }
+  const cwd =
+    fault === undefined
+      ? await mkdtemp(join(tmpdir(), 'gateway-e2e-cwd-'))
+      : dir;
+  const command =
+    fault === undefined
+      ? ['/usr/bin/env', '-i', join(dir, 'api-gateway')]
+      : [
+          '/usr/bin/env',
+          '-i',
+          `EXTENSION_HOST_FAULT=${fault}`,
+          process.execPath,
+          faultyHost,
+        ];
+  const proc = Bun.spawn(command, {
+    cwd,
+    stdin: 'pipe',
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
   const lines: string[] = [];
   let err = '';
   const pump = async (
@@ -1293,7 +1315,7 @@ test('a gateway killed alone is restarted while the extension host keeps its pid
   expect(outcome.second.gateway).not.toBe(outcome.first.gateway!);
 });
 
-test.each(['never-ready', 'no-pong'])(
+test.each(['never-ready', 'no-pong'] as const)(
   'an extension host that fails with %s ends in failed with exit 75 and no child survives',
   async (fault) => {
     const outcome = await withSupervisor(
@@ -1316,7 +1338,7 @@ test.each(['never-ready', 'no-pong'])(
       },
       async () => {},
       undefined,
-      [`EXTENSION_HOST_STUB_FAULT=${fault}`],
+      fault,
     );
     expect(outcome.code).toBe(75);
     expect(outcome.states.at(-1)).toBe('failed');

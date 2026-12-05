@@ -1,10 +1,20 @@
-import { type RestartBudget, backoffMs } from './restart-policy.js';
+import type { ConfigData } from '@lan-solution-template/config';
+import { Inject, Injectable, Scope } from '@nestjs/common';
+import { GATEWAY_CONFIG } from '../config/config.tokens.js';
+import { ConfiguredRestartBudget } from './configured-restart-budget.js';
+import type { RestartBudget } from './restart-policy.js';
+import { backoffMs } from './restart-policy.js';
 
+@Injectable({ scope: Scope.TRANSIENT })
 export class RestartGovernor {
+  private readonly backoffBaseMs: number;
+
   constructor(
-    private readonly budget: RestartBudget,
-    private readonly backoffBaseMs: number,
-  ) {}
+    @Inject(ConfiguredRestartBudget) private readonly budget: RestartBudget,
+    @Inject(GATEWAY_CONFIG) config: ConfigData,
+  ) {
+    this.backoffBaseMs = config.supervisor.restartBackoffBaseMs;
+  }
 
   count(now: number): number {
     return this.budget.count(now);

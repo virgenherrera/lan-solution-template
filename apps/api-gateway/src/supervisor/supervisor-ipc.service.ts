@@ -1,9 +1,15 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type { ChildProcess } from 'node:child_process';
 import { type IpcMessage, parseIpcMessage } from '../ipc.schema.js';
+import { errorCode } from '../log/error-code.js';
+import { SupervisorOutput } from './supervisor-output.service.js';
 
 @Injectable()
 export class SupervisorIpc {
+  constructor(
+    @Inject(SupervisorOutput) private readonly output: SupervisorOutput,
+  ) {}
+
   sendShutdown(child: ChildProcess): void {
     this.send(child, { kind: 'shutdown' });
   }
@@ -22,8 +28,11 @@ export class SupervisorIpc {
   private send(child: ChildProcess, message: IpcMessage): void {
     try {
       child.send(message);
-    } catch {
-      return;
+    } catch (error) {
+      if (errorCode(error) === 'ERR_IPC_CHANNEL_CLOSED') return;
+      this.output.log(
+        `ipc ${message.kind} to ${child.pid} failed: ${String(error)}`,
+      );
     }
   }
 }

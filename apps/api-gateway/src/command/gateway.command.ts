@@ -17,6 +17,7 @@ import {
 } from 'rxjs';
 import { DbAdapter } from '../db/db-adapter.js';
 import { DbChildService } from '../db/db-child.service.js';
+import { StderrLog } from '../log/stderr-log.service.js';
 import { ProcessEvents } from '../process/process-events.service.js';
 import { BootModule } from '../process/boot.module.js';
 import { EXIT_OK } from '../process/exit-codes.js';
@@ -29,7 +30,10 @@ export class GatewayCommand {
   private app: INestApplication | undefined = undefined;
   private db: DbAdapter | undefined = undefined;
 
-  constructor(@Inject(ProcessEvents) private readonly events: ProcessEvents) {}
+  constructor(
+    @Inject(ProcessEvents) private readonly events: ProcessEvents,
+    @Inject(StderrLog) private readonly log: StderrLog,
+  ) {}
 
   run(): Promise<number> {
     const exit$ = merge(
@@ -53,8 +57,12 @@ export class GatewayCommand {
   }
 
   private async closeAll(): Promise<void> {
-    await this.app?.close().catch(() => undefined);
-    await this.db?.close().catch(() => undefined);
+    await this.app
+      ?.close()
+      .catch((error: unknown) => this.log.failure('gateway: app close', error));
+    await this.db
+      ?.close()
+      .catch((error: unknown) => this.log.failure('gateway: db close', error));
   }
 
   private async boot(): Promise<void> {

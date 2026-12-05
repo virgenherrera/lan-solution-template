@@ -1,14 +1,13 @@
 import type { ChildProcess } from 'node:child_process';
 import type { ConfigData } from '@lan-solution-template/config';
 import { Inject, Injectable } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 import { Subject, firstValueFrom } from 'rxjs';
 import { GATEWAY_CONFIG } from '../config/config.tokens.js';
 import { EXIT_TEMPFAIL } from '../process/exit-codes.js';
 import { CHILD_REGISTRY } from './child-registry.js';
 import { ChildProcessService } from './child-process.service.js';
 import { ProcessSignals } from './process-signals.service.js';
-import { RestartGovernor } from './restart-governor.service.js';
-import { RestartBudget } from './restart-policy.js';
 import { StdinCommandReader } from './stdin-command.reader.js';
 import { SupervisorIpc } from './supervisor-ipc.service.js';
 import { SupervisorOutput } from './supervisor-output.service.js';
@@ -28,12 +27,15 @@ export class SupervisorService {
     @Inject(ProcessSignals) private readonly signals: ProcessSignals,
     @Inject(StdinCommandReader)
     private readonly stdin: StdinCommandReader,
+    @Inject(ModuleRef) private readonly modules: ModuleRef,
   ) {}
 
-  run(): Promise<number> {
+  async run(): Promise<number> {
     const exitCode = firstValueFrom(this.exitCode$);
-    this.state.slots = CHILD_REGISTRY.map(
-      (spec) => new ChildSlot(spec, this.newGovernor()),
+    this.state.slots = await Promise.all(
+      CHILD_REGISTRY.map(async (spec) =>
+        (await this.modules.resolve(ChildSlot)).bind(spec),
+      ),
     );
     this.signals.onStop((signal) => this.stop(signal));
     this.signals.onStdoutClosed(() => this.stop('stdout closed'));
@@ -44,14 +46,6 @@ export class SupervisorService {
 
   private get cfg(): ConfigData['supervisor'] {
     return this.config.supervisor;
-  }
-
-  // Each child owns its restart budget and its backoff.
-  private newGovernor(): RestartGovernor {
-    return new RestartGovernor(
-      new RestartBudget(this.cfg.restartWindowMs, this.cfg.maxRestarts),
-      this.cfg.restartBackoffBaseMs,
-    );
   }
 
   private restarts(): number {
