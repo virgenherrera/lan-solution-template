@@ -48,10 +48,10 @@ pub fn host_dir() -> Result<PathBuf, String> {
     let mut walked = PathBuf::new();
     for component in exe.components() {
         walked.push(component);
-        if let Ok(meta) = std::fs::symlink_metadata(&walked) {
-            if meta.file_type().is_symlink() {
-                return Err(format!("refused: current_exe crosses a symlink at {}", walked.display()));
-            }
+        if let Ok(meta) = std::fs::symlink_metadata(&walked)
+            && meta.file_type().is_symlink()
+        {
+            return Err(format!("refused: current_exe crosses a symlink at {}", walked.display()));
         }
     }
     exe.parent()
@@ -113,10 +113,10 @@ pub fn spawn(dir: &Path, grace: Duration) -> Result<(Sidecar, ChildStdout), Stri
 // Stop: shutdown line (EOF also shuts it down), grace from config, then SIGKILL the group and the snapshot.
 pub fn stop(mut sidecar: Sidecar) {
     let snapshot = descendants_of(sidecar.pid);
-    if let Some(mut stdin) = sidecar.stdin.take() {
-        if let Err(e) = stdin.write_all(b"{\"kind\":\"shutdown\"}\n").and_then(|()| stdin.flush()) {
-            eprintln!("host: shutdown line not delivered: {e}");
-        }
+    if let Some(mut stdin) = sidecar.stdin.take()
+        && let Err(e) = stdin.write_all(b"{\"kind\":\"shutdown\"}\n").and_then(|()| stdin.flush())
+    {
+        eprintln!("host: shutdown line not delivered: {e}");
     }
     let deadline = Instant::now() + sidecar.grace;
     let mut reaped = false;
