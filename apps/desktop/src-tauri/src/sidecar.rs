@@ -12,7 +12,6 @@ use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::time::{Duration, Instant};
 
 pub const SIDECAR_NAME: &str = "api-gateway";
-const DEFAULT_STOP_GRACE_MS: u64 = 10_000;
 const STOP_MARGIN: Duration = Duration::from_secs(2);
 
 #[derive(Deserialize, Clone, Debug)]
@@ -27,23 +26,13 @@ struct ConfigFile {
     // Present = the gateway serves https on net.port (its files are the gateway's business); absent = plain http.
     #[serde(default)]
     tls: Option<serde_json::Value>,
-    #[serde(default)]
     supervisor: SupervisorConfig,
 }
 
 #[derive(Deserialize)]
-#[serde(default)]
 struct SupervisorConfig {
     #[serde(rename = "stopGraceMs")]
     stop_grace_ms: u64,
-}
-
-impl Default for SupervisorConfig {
-    fn default() -> Self {
-        Self {
-            stop_grace_ms: DEFAULT_STOP_GRACE_MS,
-        }
-    }
 }
 
 pub struct Sidecar {
@@ -125,8 +114,9 @@ pub fn spawn(dir: &Path, grace: Duration) -> Result<(Sidecar, ChildStdout), Stri
 pub fn stop(mut sidecar: Sidecar) {
     let snapshot = descendants_of(sidecar.pid);
     if let Some(mut stdin) = sidecar.stdin.take() {
-        let _ = stdin.write_all(b"{\"kind\":\"shutdown\"}\n");
-        let _ = stdin.flush();
+        if let Err(e) = stdin.write_all(b"{\"kind\":\"shutdown\"}\n").and_then(|()| stdin.flush()) {
+            eprintln!("host: shutdown line not delivered: {e}");
+        }
     }
     let deadline = Instant::now() + sidecar.grace;
     let mut reaped = false;
@@ -144,7 +134,9 @@ pub fn stop(mut sidecar: Sidecar) {
     for pid in still_running_members(&snapshot) {
         kill_pid(pid);
     }
-    let _ = sidecar.child.wait();
+    if let Err(e) = sidecar.child.wait() {
+        eprintln!("host: waiting for the sidecar failed: {e}");
+    }
 }
 
 // Descendants of the sidecar, each with its start time (pid alone can be reused).

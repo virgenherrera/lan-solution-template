@@ -51,7 +51,9 @@ pub fn run() {
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
-                let _ = window.hide();
+                if let Err(e) = window.hide() {
+                    eprintln!("host: hide window failed: {e}");
+                }
             }
         })
         .build(tauri::generate_context!())
@@ -130,7 +132,9 @@ fn start_sidecar(app: AppHandle) {
             if state == "running" {
                 let handle = app.clone();
                 let host = gateway_host.clone();
-                let _ = app.run_on_main_thread(move || show_gateway(&handle, scheme, &host, port));
+                if let Err(e) = app.run_on_main_thread(move || show_gateway(&handle, scheme, &host, port)) {
+                    eprintln!("host: cannot show gateway: {e}");
+                }
             }
         });
         // No auto-restart by the host: the supervisor owns restarts.
@@ -142,7 +146,9 @@ fn show_gateway(app: &AppHandle, scheme: &str, gateway_host: &str, port: u16) {
     let Some(window) = app.get_webview_window("main") else { return };
     match format!("{scheme}://{gateway_host}:{port}/").parse::<Url>() {
         Ok(url) => {
-            let _ = window.navigate(url);
+            if let Err(e) = window.navigate(url) {
+                eprintln!("host: navigate failed: {e}");
+            }
         }
         Err(e) => eprintln!("host: bad gateway url: {e}"),
     }
@@ -150,8 +156,12 @@ fn show_gateway(app: &AppHandle, scheme: &str, gateway_host: &str, port: u16) {
 
 fn show_main(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
-        let _ = window.show();
-        let _ = window.set_focus();
+        if let Err(e) = window.show() {
+            eprintln!("host: show window failed: {e}");
+        }
+        if let Err(e) = window.set_focus() {
+            eprintln!("host: focus window failed: {e}");
+        }
     }
 }
 
