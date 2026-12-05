@@ -1,0 +1,7 @@
+RESULT b run=4 health_ms=5002 ready_ms=5185
+--- b run 4 log
+supervisor: migrate exit=0
+supervisor: started pid=11
+supervisor: extension-host ready pid=149
+supervisor: extension-host pong pid=149
+supervisor: gateway ready pid=142

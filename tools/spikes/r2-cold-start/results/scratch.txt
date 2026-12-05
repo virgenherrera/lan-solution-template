@@ -1,0 +1,2 @@
+scratch: /var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv
+had_image=1
