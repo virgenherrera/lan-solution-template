@@ -1,0 +1,9 @@
+run01-c1-base-unthrottled waited_s=40 load1_before=1.99 load1_after=1.91 lines=      14 result_lines=1
+run02-c1-ctl-unthrottled waited_s=0 load1_before=1.91 load1_after=2.01 lines=      96 result_lines=1
+run03-c1-ctl-onethread waited_s=6 load1_before=1.85 load1_after=1.80 lines=      96 result_lines=1
+run04-c2-base-unthrottled waited_s=0 load1_before=1.80 load1_after=1.82 lines=      10 result_lines=1
+run05-c2-ctl-unthrottled waited_s=0 load1_before=1.82 load1_after=1.83 lines=      96 result_lines=1
+run06-c2-ctl-onethread waited_s=0 load1_before=1.83 load1_after=1.59 lines=      92 result_lines=1
+run07-c3-base-unthrottled waited_s=0 load1_before=1.59 load1_after=1.54 lines=      10 result_lines=1
+run08-c3-ctl-unthrottled waited_s=0 load1_before=1.54 load1_after=1.46 lines=      96 result_lines=1
+run09-c3-ctl-onethread waited_s=0 load1_before=1.46 load1_after=1.62 lines=      92 result_lines=1

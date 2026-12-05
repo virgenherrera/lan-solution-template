@@ -1,0 +1,56 @@
+ENV kernel=7.0.14-linuxkit arch=aarch64 nproc=4 cgroup_cpu_max=26000 100000 mem_max=536870912
+VARIANT ctl begin 1796477800011
+--- ctl.log
+listening ctl1 pid=15 port=3000 reusePort=false
+RESULT {"bun":"1.4.5","phase":"ctl-c8","total":1000,"conns":8,"counts":{"ctl1":1000},"errors":{},"perConn":[{"ctl1":125},{"ctl1":125},{"ctl1":125},{"ctl1":125},{"ctl1":125},{"ctl1":125},{"ctl1":125},{"ctl1":125}],"wall_ms":698,"processes":[{"pid":15,"label":"http:ctl1","pss_kb":32880}]}
+client ctl-c8 exit=0
+RESULT {"bun":"1.4.5","phase":"ctl-c64","total":1000,"conns":64,"counts":{"ctl1":1000},"errors":{},"perConn":[{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":16},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15},{"ctl1":15}],"wall_ms":793,"processes":[{"pid":15,"label":"http:ctl1","pss_kb":33898}]}
+client ctl-c64 exit=0
+VARIANT ctl end 1796477802797
+VARIANT b begin 1796477802798
+--- b.log
+listening w1 pid=48 port=3000 reusePort=false
+worker id=1 pid=48 listening
+listening w2 pid=51 port=3000 reusePort=false
+worker id=2 pid=51 listening
+listening primary pid=40
+RESULT {"bun":"1.4.5","phase":"b-c8","total":1000,"conns":8,"counts":{"w1":500,"w2":500},"errors":{},"perConn":[{"w1":125},{"w2":125},{"w2":125},{"w1":125},{"w2":125},{"w1":125},{"w2":125},{"w1":125}],"wall_ms":1387,"processes":[{"pid":40,"label":"cluster","pss_kb":8381},{"pid":48,"label":"cluster","pss_kb":19713},{"pid":51,"label":"cluster","pss_kb":20087}]}
+client b-c8 exit=0
+RESULT {"bun":"1.4.5","phase":"b-c64","total":1000,"conns":64,"counts":{"w1":530,"w2":470},"errors":{},"perConn":[{"w1":16},{"w1":16},{"w1":16},{"w2":16},{"w1":16},{"w1":16},{"w2":16},{"w2":16},{"w2":16},{"w1":16},{"w2":16},{"w2":16},{"w2":16},{"w2":16},{"w2":16},{"w2":16},{"w1":16},{"w1":16},{"w1":16},{"w2":16},{"w2":16},{"w1":16},{"w1":16},{"w1":16},{"w2":16},{"w1":16},{"w1":16},{"w2":16},{"w2":16},{"w1":16},{"w2":16},{"w2":16},{"w1":16},{"w2":16},{"w1":16},{"w1":16},{"w1":16},{"w2":16},{"w2":16},{"w1":16},{"w2":15},{"w2":15},{"w1":15},{"w2":15},{"w2":15},{"w1":15},{"w1":15},{"w2":15},{"w1":15},{"w1":15},{"w2":15},{"w1":15},{"w1":15},{"w2":15},{"w1":15},{"w1":15},{"w2":15},{"w1":15},{"w1":15},{"w2":15},{"w1":15},{"w1":15},{"w1":15},{"w2":15}],"wall_ms":980,"processes":[{"pid":40,"label":"cluster","pss_kb":8328},{"pid":48,"label":"cluster","pss_kb":21755},{"pid":51,"label":"cluster","pss_kb":19297}]}
+client b-c64 exit=0
+--- b.log
+listening w1 pid=48 port=3000 reusePort=false
+worker id=1 pid=48 listening
+listening w2 pid=51 port=3000 reusePort=false
+worker id=2 pid=51 listening
+listening primary pid=40
+VARIANT b end 1796477807186
+VARIANT c begin 1796477807188
+--- c-b1.log
+listening c-b1 pid=86 port=3101 reusePort=false
+--- c-b2.log
+listening c-b2 pid=87 port=3102 reusePort=false
+--- c-p.log
+listening proxy pid=108 port=3000 backends=3101,3102
+RESULT {"bun":"1.4.5","phase":"c-c8","total":1000,"conns":8,"counts":{"c-b1":500,"c-b2":500},"errors":{},"perConn":[{"c-b1":125},{"c-b2":125},{"c-b1":125},{"c-b2":125},{"c-b1":125},{"c-b2":125},{"c-b1":125},{"c-b2":125}],"wall_ms":1984,"processes":[{"pid":86,"label":"http:c-b1","pss_kb":18776},{"pid":87,"label":"http:c-b2","pss_kb":18197},{"pid":108,"label":"proxy:proxy","pss_kb":16253}]}
+client c-c8 exit=0
+RESULT {"bun":"1.4.5","phase":"c-c64","total":1000,"conns":64,"counts":{"c-b1":500,"c-b2":500},"errors":{},"perConn":[{"c-b1":16},{"c-b2":16},{"c-b1":16},{"c-b2":16},{"c-b1":16},{"c-b2":16},{"c-b1":16},{"c-b2":16},{"c-b1":16},{"c-b2":16},{"c-b1":16},{"c-b2":16},{"c-b1":16},{"c-b2":16},{"c-b1":16},{"c-b2":16},{"c-b1":16},{"c-b2":16},{"c-b1":16},{"c-b2":16},{"c-b1":16},{"c-b2":16},{"c-b1":16},{"c-b2":16},{"c-b1":16},{"c-b2":16},{"c-b1":16},{"c-b2":16},{"c-b1":16},{"c-b2":16},{"c-b1":16},{"c-b2":16},{"c-b1":16},{"c-b2":16},{"c-b1":16},{"c-b2":16},{"c-b1":16},{"c-b2":16},{"c-b1":16},{"c-b2":16},{"c-b1":15},{"c-b2":15},{"c-b1":15},{"c-b2":15},{"c-b1":15},{"c-b2":15},{"c-b1":15},{"c-b2":15},{"c-b1":15},{"c-b2":15},{"c-b1":15},{"c-b2":15},{"c-b1":15},{"c-b2":15},{"c-b1":15},{"c-b2":15},{"c-b1":15},{"c-b2":15},{"c-b1":15},{"c-b2":15},{"c-b1":15},{"c-b2":15},{"c-b1":15},{"c-b2":15}],"wall_ms":1796,"processes":[{"pid":86,"label":"http:c-b1","pss_kb":20734},{"pid":87,"label":"http:c-b2","pss_kb":20627},{"pid":108,"label":"proxy:proxy","pss_kb":18958}]}
+client c-c64 exit=0
+VARIANT c end 1796477813388
+VARIANT d begin 1796477813390
+--- d-1.log
+listening d1 pid=136 port=3000 reusePort=true
+--- d-2.log
+listening d2 pid=147 port=3000 reusePort=true
+RESULT {"bun":"1.4.5","phase":"d-c8","total":1000,"conns":8,"counts":{"d1":750,"d2":250},"errors":{},"perConn":[{"d1":125},{"d1":125},{"d1":125},{"d1":125},{"d2":125},{"d1":125},{"d2":125},{"d1":125}],"wall_ms":386,"processes":[{"pid":136,"label":"bun:d1","pss_kb":14005},{"pid":147,"label":"bun:d2","pss_kb":13523}]}
+client d-c8 exit=0
+RESULT {"bun":"1.4.5","phase":"d-c64","total":1000,"conns":64,"counts":{"d2":592,"d1":408},"errors":{},"perConn":[{"d2":16},{"d1":16},{"d2":16},{"d1":16},{"d2":16},{"d2":16},{"d1":16},{"d1":16},{"d2":16},{"d2":16},{"d2":16},{"d1":16},{"d2":16},{"d1":16},{"d2":16},{"d2":16},{"d2":16},{"d1":16},{"d2":16},{"d1":16},{"d2":16},{"d1":16},{"d2":16},{"d1":16},{"d2":16},{"d1":16},{"d2":16},{"d2":16},{"d2":16},{"d1":16},{"d1":16},{"d2":16},{"d1":16},{"d1":16},{"d2":16},{"d1":16},{"d1":16},{"d2":16},{"d1":16},{"d2":16},{"d1":15},{"d1":15},{"d1":15},{"d2":15},{"d2":15},{"d2":15},{"d1":15},{"d2":15},{"d2":15},{"d2":15},{"d1":15},{"d2":15},{"d2":15},{"d2":15},{"d2":15},{"d2":15},{"d2":15},{"d2":15},{"d2":15},{"d1":15},{"d1":15},{"d2":15},{"d1":15},{"d2":15}],"wall_ms":410,"processes":[{"pid":136,"label":"bun:d1","pss_kb":12205},{"pid":147,"label":"bun:d2","pss_kb":10835}]}
+client d-c64 exit=0
+VARIANT d end 1796477816188
+VARIANT dclose begin 1796477816190
+--- dclose-1.log
+listening dclose1 pid=174 port=3000 reusePort=true
+--- dclose-2.log
+listening dclose2 pid=185 port=3000 reusePort=true
+RESULT {"bun":"1.4.5","phase":"dclose-close","total":1000,"concurrency":8,"counts":{"dclose1":477,"dclose2":523},"errors":{},"pids":{"dclose1":174,"dclose2":185},"wall_ms":1394,"processes":[{"pid":174,"label":"bun:dclose1","pss_kb":13502},{"pid":185,"label":"bun:dclose2","pss_kb":13734}]}
+VARIANT dclose end 1796477819085

@@ -1,0 +1,40 @@
+{
+  "name": "@lan-solution-template/api-gateway-e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "nx": {
+    "name": "api-gateway-e2e",
+    "implicitDependencies": [
+      "api-gateway"
+    ],
+    "targets": {
+      "test:types": {
+        "executor": "nx:run-commands",
+        "cache": true,
+        "dependsOn": [],
+        "outputs": [],
+        "options": {
+          "command": "tsc --noEmit -p tsconfig.json",
+          "cwd": "{projectRoot}"
+        }
+      },
+      "test:e2e": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "dependsOn": [
+          "api-gateway:build"
+        ],
+        "options": {
+          "command": "bun test --timeout 60000 ./src/",
+          "cwd": "{projectRoot}"
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

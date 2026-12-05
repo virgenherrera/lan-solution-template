@@ -1,65 +1,57 @@
 {
-  "name": "desktop",
-  "version": "0.1.0",
+  "name": "@lan-solution-template/desktop",
+  "version": "0.0.0",
   "license": "PostgreSQL",
   "private": true,
-  "scripts": {
-    "test": "pnpm run test:static && pnpm run test:dynamic",
-    "build": "node ../../tools/scripts/stage-sidecar.ts && cargo check --manifest-path src-tauri/Cargo.toml",
-    "package": "node ../../tools/scripts/e2e-desktop.ts && node ../../tools/scripts/stage-sidecar.ts && tauri build --no-bundle && node ../../tools/scripts/installer-build.ts",
-    "test:static": "tsc --noEmit -p tsconfig.json",
-    "test:dynamic": "echo \"test:dynamic: not defined for this package\""
-  },
-  "type": "module",
-  "devDependencies": {
-    "@tauri-apps/cli": "catalog:",
-    "@types/node": "catalog:",
-    "@wdio/cli": "catalog:",
-    "@wdio/globals": "catalog:",
-    "@wdio/local-runner": "catalog:",
-    "@wdio/mocha-framework": "catalog:",
-    "@wdio/spec-reporter": "catalog:",
-    "@wdio/tauri-service": "catalog:",
-    "typescript": "catalog:",
-    "webdriverio": "catalog:"
-  },
   "nx": {
+    "name": "desktop",
+    "implicitDependencies": [
+      "api-gateway"
+    ],
     "targets": {
-      "build": {
+      "test:types": {
+        "executor": "nx:run-commands",
+        "cache": true,
         "dependsOn": [
-          {
-            "projects": [
-              "sea-runtime"
-            ],
-            "target": "package"
-          }
-        ]
+          "api-gateway:build"
+        ],
+        "outputs": [],
+        "options": {
+          "command": "bash scripts/desktop.sh sidecar && bash scripts/desktop.sh check",
+          "cwd": "{projectRoot}"
+        }
       },
-      "package": {
+      "build": {
+        "executor": "nx:run-commands",
+        "cache": false,
         "dependsOn": [
-          {
-            "projects": [
-              "sea-runtime"
-            ],
-            "target": "package"
-          },
-          "build",
-          "test"
+          "api-gateway:build"
         ],
-        "outputs": [
-          "{projectRoot}/src-tauri/target/release"
-        ],
-        "inputs": [
-          "default",
-          "^default",
-          "{workspaceRoot}/tools/scripts/e2e-desktop.ts",
-          "{workspaceRoot}/tools/scripts/stage-sidecar.ts",
-          "{workspaceRoot}/tools/scripts/generate-certs.ts",
-          "{workspaceRoot}/artifacts/sea-runtime/**/*",
-          "{workspaceRoot}/tools/scripts/installer-*.ts",
-          "{projectRoot}/installer/**/*",
-          "{workspaceRoot}/libs/shared-core/config.example.json"
-        ]
+        "outputs": [],
+        "options": {
+          "command": "bash scripts/desktop.sh sidecar && bash scripts/desktop.sh build",
+          "cwd": "{projectRoot}"
+        }
+      },
+      "securityCheck": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "dependsOn": [],
+        "outputs": [],
+        "options": {
+          "command": "bash scripts/security.sh",
+          "cwd": "{projectRoot}"
+        }
+      },
+      "cleanup": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "dependsOn": [],
+        "outputs": [],
+        "options": {
+          "command": "pnpm dlx rimraf@6.1.4 src-tauri/binaries \"${TMPDIR:-/tmp}/lan-desktop-target\"",
+          "cwd": "{projectRoot}"
+        }
       }
     }
   }

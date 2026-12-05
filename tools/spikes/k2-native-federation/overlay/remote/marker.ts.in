@@ -1,0 +1,7 @@
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'k2-marker',
+  template: '<p id="k2-remote-marker" data-k2="remote">K2 REMOTE MARKER __BUILD_ID__</p>',
+})
+export class MarkerComponent {}

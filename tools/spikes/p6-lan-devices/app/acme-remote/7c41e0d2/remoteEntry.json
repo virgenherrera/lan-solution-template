@@ -1,0 +1,5 @@
+{
+  "name": "acme_remote",
+  "exposes": { "./widget": "./widget.js" },
+  "shared": {}
+}

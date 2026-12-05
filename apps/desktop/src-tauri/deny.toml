@@ -1,0 +1,11 @@
+# cargo-deny policy for apps/desktop/src-tauri, run by scripts/security.sh (cargo-deny 0.19.4).
+# Default levels apply: a vulnerability, and any unmaintained or unsound advisory not listed below, fails the gate.
+# Each ignored advisory is reviewed when Tauri or tauri-plugin-single-instance moves.
+
+[advisories]
+ignore = [
+    { id = "RUSTSEC-2024-0370", reason = "proc-macro-error 1.0.4 is unmaintained, no safe upgrade; reached through the Tauri tray GTK stack (libappindicator, glib-macros)" },
+    { id = "RUSTSEC-2026-0370", reason = "zvariant 5.15.1 is unmaintained, no safe upgrade; reached through tauri-plugin-single-instance (zbus)" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names 4.3.5 is unmaintained, no safe upgrade; reached through tauri-plugin-single-instance (zbus)" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive 5.15.1 is unmaintained, no safe upgrade; reached through tauri-plugin-single-instance (zbus)" },
+]

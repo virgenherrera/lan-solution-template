@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "declarationMap": false,
+    "emitDeclarationOnly": false,
+    "noEmit": true,
+    "rootDir": ".",
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "types": ["node", "bun"]
+  },
+  "include": ["src/**/*.ts"]
+}

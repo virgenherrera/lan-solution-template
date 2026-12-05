@@ -22,13 +22,19 @@ dist/
 /apps/*/certs/
 /apps/*/data/
 /apps/*/logs/
-/libs/*/config/
-/libs/*/certs/
-/libs/*/data/
-/libs/*/logs/
 
 # Shared VS Code setup is tracked; personal editor settings are not.
 /.vscode/*
 !/.vscode/launch.json
 !/.vscode/tasks.json
 !/.vscode/extensions.json
+
+# Personal agent model routing (Pi); not shared.
+/.pi/
+
+# bun build --compile leaves an ~88 MB temp file in the build cwd (spike rule R3).
+.*.bun-build
+
+# Angular CLI build cache.
+.angular/
+

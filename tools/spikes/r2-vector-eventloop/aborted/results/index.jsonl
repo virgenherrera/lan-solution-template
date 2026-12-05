@@ -1,0 +1,4 @@
+{"id":"run01-c1-unthrottled-nc-50000","cycle":1,"profile":"unthrottled","variant":"nc","size":50000,"exit":143,"waited_ms":10014,"load1_before":4.36,"load1_after":4.69,"noisy":true,"wall_s":9.5}
+{"id":"run02-c1-unthrottled-pc-50000","cycle":1,"profile":"unthrottled","variant":"pc","size":50000,"exit":143,"waited_ms":10019,"load1_before":5.01,"load1_after":4.99,"noisy":true,"wall_s":9.5}
+{"id":"run03-c1-unthrottled-v0-10000","cycle":1,"profile":"unthrottled","variant":"v0","size":10000,"exit":143,"waited_ms":10005,"load1_before":7.25,"load1_after":6.36,"noisy":true,"wall_s":9.4}
+{"id":"run04-c1-unthrottled-v1-10000","cycle":1,"profile":"unthrottled","variant":"v1","size":10000,"exit":143,"waited_ms":10008,"load1_before":5.68,"load1_after":5.39,"noisy":true,"wall_s":9.4}

@@ -1,0 +1,10 @@
+RESULT base run=2 health='HTTP/1.1 200 OK' health2='HTTP/1.1 200 OK' sup_pss=25379 gw_pss=62848 eh_pss=12513 total_pss=100740
+EXIT base run=2 supervisor_exit=0 sock_left=no
+--- base run 2 log
+supervisor: migrate exit=0
+supervisor: started pid=7
+supervisor: extension-host ready pid=23
+supervisor: extension-host pong pid=23
+supervisor: gateway ready pid=22
+supervisor: extension-host exited code=0
+supervisor: gateway exited code=0

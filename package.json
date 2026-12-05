@@ -1,43 +1,36 @@
 {
-  "name": "lan-solution-template",
-  "version": "0.1.0",
-  "scripts": {
-    "test": "node tools/scripts/test-filter.ts",
-    "build": "nx run-many -t build --exclude=lan-solution-template",
-    "package": "nx run-many -t package --exclude=lan-solution-template",
-    "clean": "nx run-many -t clean --exclude=lan-solution-template && rimraf artifacts dist",
-    "clean:all": "pnpm run clean && rimraf .nx/cache .nx/workspace-data \"apps/*/node_modules\" \"libs/*/node_modules\" node_modules",
-    "securityCheck": "pnpm audit --audit-level=high",
-    "dev:gateway": "pnpm --filter api-gateway build && node apps/api-gateway/dist/main.js --web none",
-    "dev:web": "NODE_EXTRA_CA_CERTS=\"$PWD/certs/ca.crt\" pnpm --filter web-angular exec ng serve",
-    "dev:all": "pnpm --filter lan-solution-template --parallel run \"/^dev:(gateway|web)$/\"",
-    "dev:certs": "pnpm --filter shared-core build && node tools/scripts/generate-certs.ts",
-    "dev:trust": "node tools/scripts/trust-ca.ts",
-    "release:version": "nx release version",
-    "release:changelog": "nx release changelog",
-    "release:check": "node tools/scripts/version-check.ts",
-    "release:branch": "node tools/scripts/branch-name.ts"
-  },
+  "name": "@lan-solution-template/source",
+  "version": "0.0.0",
   "license": "PostgreSQL",
-  "devEngines": {
-    "packageManager": {
-      "name": "pnpm",
-      "version": "12.16.1",
-      "onFail": "download"
-    }
-  },
-  "type": "module",
-  "engines": {
-    "node": ">=26.13.0 <27"
+  "private": true,
+  "scripts": {
+    "build": "nx run-many -t build",
+    "cleanup": "nx run-many -t cleanup && pnpm dlx rimraf@6.1.4 dist artifacts",
+    "test:static": "nx run-many -t test:static",
+    "test:types": "nx run-many -t test:types",
+    "test:e2e": "nx run-many -t test:e2e --skip-nx-cache",
+    "test:doctor": "pnpm run cleanup && pnpm run test:static && pnpm run test:types && pnpm run test:e2e",
+    "test": "pnpm run cleanup && pnpm run test:static && pnpm run test:types && pnpm run test:e2e",
+    "securityCheck": "pnpm audit --audit-level high && nx run-many -t securityCheck",
+    "bumpDependencies": "pnpm dlx npm-check-updates@23.1.1 --target minor",
+    "updatePnpm": "corepack up",
+    "prepare": "husky",
+    "lintStaged": "lint-staged",
+    "oxlintStaged": "oxlint --type-aware",
+    "prettierFix": "prettier --write",
+    "test:types:quick": "nx run-many -t test:types --exclude=desktop"
   },
   "devDependencies": {
-    "@rspack/core": "catalog:",
+    "@nx/js": "catalog:",
+    "@swc/helpers": "catalog:",
+    "husky": "catalog:",
+    "lint-staged": "catalog:",
     "nx": "catalog:",
-    "rimraf": "catalog:",
-    "typescript": "catalog:",
-    "zod": "catalog:"
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "prettier": "catalog:",
+    "tslib": "catalog:",
+    "typescript": "catalog:"
   },
-  "nx": {},
-  "packageManager": "pnpm@12.16.1",
-  "private": true
+  "packageManager": "pnpm@12.23.0"
 }

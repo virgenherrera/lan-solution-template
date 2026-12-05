@@ -1,0 +1,36 @@
+{
+  "sqlite-vector@1.1.2": {
+    "source": "npm registry, @sqliteai/sqlite-vector-<package>@1.1.2; values copied from git show archive/pre-bun-reset:tools/vector/sqlite-vector-1.1.2.json",
+    "platforms": {
+      "darwin-arm64": {
+        "tarball": "https://registry.npmjs.org/@sqliteai/sqlite-vector-darwin-arm64/-/sqlite-vector-darwin-arm64-1.1.2.tgz",
+        "tarballIntegrity": "sha512-9BkSBlrTPylyVSw8IaqNRwfFzBpWFQMRFqcngLZz1TtMxqIaxddgem3OKA1RMGaE1wQnA4+/4KFBB1Zd8XmrbQ==",
+        "entry": "package/vector.dylib",
+        "librarySha256": "51e3346eddac1bc7196764de291120361b1967ddd2679a997d173f5e8afd1848"
+      },
+      "linux-arm64": {
+        "tarball": "https://registry.npmjs.org/@sqliteai/sqlite-vector-linux-arm64/-/sqlite-vector-linux-arm64-1.1.2.tgz",
+        "tarballIntegrity": "sha512-waRqD9OevfhuknZn9mVue7+YIFiu2ayozwD2tX1SWETUEOrfg3Kz8RlzQIk4Qst7a69Qjx+jBTbq6hTmaBrH4A==",
+        "entry": "package/vector.so",
+        "librarySha256": "3c485977eca0cd52c664b31ccf0a5c80af66ade16b0a2921f1413bac3f4f5668"
+      },
+      "linux-x64": {
+        "tarball": "https://registry.npmjs.org/@sqliteai/sqlite-vector-linux-x86_64/-/sqlite-vector-linux-x86_64-1.1.2.tgz",
+        "tarballIntegrity": "sha512-dIvF3i+L6lsrP37Y6GilHOdkpFzInRIeKXvneF2KAribkZTlhlYZ6NZ1p2ZYOyVDMM5SjDYk9nUVeY5wC/g3zw==",
+        "entry": "package/vector.so",
+        "librarySha256": "0ce75607b5f5e973f0a1482c848c124ef6ae240677c4b7293446f1f73721d51b"
+      }
+    }
+  },
+  "@effect-native/libsqlite@3.51.0": {
+    "source": "npm registry, MIT; integrity verified in docs/evidence/g1-sqlite-vector.md (G1.2b)",
+    "platforms": {
+      "darwin-arm64": {
+        "tarball": "https://registry.npmjs.org/@effect-native/libsqlite/-/libsqlite-3.51.0.tgz",
+        "tarballIntegrity": "sha512-7zRhTgNp6q6Bk9ip/6SflGKo4rW1ukudOw+a4YLpx9Z3vjcugG1MSQQ+F96+8NGiSLssYxBpyoXW8oqAE5vnRw==",
+        "entry": "package/dist/lib/darwin-aarch64/libsqlite3.dylib",
+        "librarySha256": "9d588804952a6193996a8c7d68ec7e07db8b1635270e8b2299e1f62dd4ec9d60"
+      }
+    }
+  }
+}

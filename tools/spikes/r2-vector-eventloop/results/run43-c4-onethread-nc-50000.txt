@@ -1,0 +1,7 @@
+--- server.log
+ready
+--- load.out
+(no load client)
+--- health.out
+{"role":"health","n":120,"p50_ms":2.58,"p95_ms":5.92,"p99_ms":23.85,"max_ms":64.39}
+RUN variant=nc size=50000 pss_idle_kb=46774 pss_end_kb=36132

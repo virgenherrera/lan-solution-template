@@ -1,0 +1,9 @@
+<h1 id="k2-host">K2 HOST CONTENT</h1>
+<button id="k2-click" type="button" (click)="click()">clicks: {{ clicks() }}</button>
+@if (remote(); as component) {
+  <ng-container *ngComponentOutlet="component" />
+}
+@if (failed(); as reason) {
+  <p id="k2-failed">K2 REMOTE FAILED</p>
+  <pre>{{ reason }}</pre>
+}
