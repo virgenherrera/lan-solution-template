@@ -33,6 +33,8 @@ Every doc states a fact only when a command or test in this repository reproduce
 | [engineering-rules.md](engineering-rules.md) | Docs, dependency, TypeScript, Nx, test and git rules, each with the file that shows it. |
 | [architecture/runtime-options.md](architecture/runtime-options.md) | Runtime architecture ideas for small devices (O1 to O6), what is measured and what is open. |
 | [architecture/overview.md](architecture/overview.md) | Projects, Nx targets, request routing, config contract, base dir rule, compile pipeline. |
+| [architecture/diagrams.md](architecture/diagrams.md) | Mermaid diagrams of projects, process tree, sidecar protocol, boot order, restart policy, routing, pairing, discovery, runtime layouts, plugin hosting and gates; each cites the page that proves it. |
+| [architecture/platform-options.md](architecture/platform-options.md) | Desktop and mobile as one project or two: documented options only, each statement backed by evidence or "not verified". |
 | [architecture/adr/ADR-001-bun-compile-runtime.md](architecture/adr/ADR-001-bun-compile-runtime.md) | Runtime decision, vector search decision, build rules R1-R8, not verified list. |
 | [architecture/adr/ADR-002-desktop-csp-and-sidecar.md](architecture/adr/ADR-002-desktop-csp-and-sidecar.md) | Desktop CSP, sidecar slot, host exit codes and what is verified. |
 | [architecture/adr/ADR-003-toolchain-split.md](architecture/adr/ADR-003-toolchain-split.md) | Toolchain split: Bun runtime and compiler, pnpm package manager, Nx targets; why `bun install` is not used. |
