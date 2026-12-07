@@ -222,7 +222,7 @@ flowchart TD
   subgraph bin[one compiled binary, roles by argv]
     sup[supervisor: migrates once, launches and restarts]
     lb[load balancer: TCP proxy, only if needed]:::notbuilt
-    ctl[ctl restart over a unix socket]:::notbuilt
+    ctl[ctl restart and status over a unix socket]
     sup --> g1[gateway]
     sup --> g2[gateway, second instance]:::notbuilt
     sup --> x[extension-host]

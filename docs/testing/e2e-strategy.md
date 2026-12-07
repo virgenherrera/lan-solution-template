@@ -4,7 +4,7 @@
 
 Rules come from [AGENTS.md](../../AGENTS.md). The only tests are app-level black-box E2E through the assembled app. There are no unit or integration suites.
 
-Counts at a glance (re-count with the commands in "Run"): SQLite gateway suite 85 tests (53 `test(` calls and 7 `test.each` calls that expand to 32 cases), desktop suite 3 tests. The SQLite suite was measured on 2026-12-03 after the PostgreSQL removal: exit 0, `85 pass`, `0 fail`, `250 expect() calls`, `Ran 85 tests across 2 files` (140.33 s). The desktop suite was measured after T19 (`3 pass`) and was not re-run for this change. The PostgreSQL suite (9 tests) was removed from the tree on 2026-12-03; it is readable at commit `436bd44` (`git show 436bd44:tests/api-gateway/src-pg/gateway-pg.e2e.test.ts`).
+Counts at a glance (re-count with the commands in "Run"): SQLite gateway suite 93 tests across 9 files. Measured on 2026-12-07 after the ctl role was added: `93 pass`, `0 fail`, `Ran 93 tests across 9 files` (164.95 s); the 85 tests measured on 2026-12-03 plus the 8 of `ctl.e2e.test.ts`; the per-file counts below are from 2026-12-03 and were not re-counted. The desktop suite was measured after T19 (`3 pass`) and was not re-run for this change. The PostgreSQL suite (9 tests) was removed from the tree on 2026-12-03; it is readable at commit `436bd44` (`git show 436bd44:tests/api-gateway/src-pg/gateway-pg.e2e.test.ts`).
 
 ## What the suite starts
 
@@ -78,7 +78,7 @@ Observed on 2026-11-30 after the review fixes (macOS arm64, Bun 1.4.5, `pnpm nx 
 
 Observed before the review fixes on 2026-11-30 (same machine): SQLite `49 pass`, `0 fail`, `132 expect() calls`; desktop 7 tests. These numbers are history only.
 
-## Current tests: gateway suites (`test:e2e`, 85 cases)
+## Current tests: gateway suites (`test:e2e`, 93 cases)
 
 Files: `tests/api-gateway/src/gateway.e2e.test.ts` and `tests/api-gateway/src/plugins-disk.e2e.test.ts`. The source holds 53 `test(` calls and 7 `test.each` calls (60 titles); the `test.each` calls expand to 32 cases, so the 2026-12-03 run reports 85. The list below was extracted before T20 and is not re-extracted: the child registry and stub extension host titles are missing from it (not verified against the source line by line). The titles were extracted from the source (the `%s`, `%d` are the `test.each` placeholders). The TLS-about tests of the removed generated CA (certificate creation, CA and leaf lifecycle, renewal, redirect 308, `--generate-certs`: 29 plus their `test.each` cases) were deleted in T18 with the code they tested.
 
