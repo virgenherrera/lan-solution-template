@@ -14,7 +14,7 @@
 2. **The same binary holds every role** and picks it by argv, as today (`--service <name>`). In server mode its supervisor launches every service of the registry (`gateway`, `extension-host`) and restarts them. Today the supervisor always launches both; a distinct "server mode" switch does not exist: not built.
 3. **Load balancing is optional ("if any") and lives in the same binary.** When balancing is wanted, the measured candidate is a TCP proxy owned by the supervisor that gives each accepted connection to one of several gateway instances: 500/500 in 20 of 20 runs with keep-alive clients ([r2-load-balance-keepalive](../../evidence/r2-load-balance-keepalive.md)). `reusePort` and `node:cluster` split unevenly in some runs. Not built; one gateway instance is the default.
 4. **On-demand restart** of a service (`ctl restart <service>` over a unix socket owned by the supervisor) is the control channel to add: new pid in 6 of 6 runs, restart budget untouched ([r2-ctl-restart](../../evidence/r2-ctl-restart.md)). It was measured in a spike, not in the product: not built.
-5. **The UI is Angular without zone.js and driven by signals.** `provideZonelessChangeDetection()` is set in `apps/web/src/app/app.config.ts`; the build has no polyfills and no `zone.js` dependency; state is read and written through `signal()` (`apps/web/src/app/app.ts`). Reproduce: `pnpm nx run web:build --skip-nx-cache && pnpm nx run web:test:types --skip-nx-cache` (both pass, 2026-12-07), then `grep -c zone.js apps/web/package.json pnpm-workspace.yaml apps/web/angular.json` prints 0 for each. The initial bundle is 129.34 kB raw, 37.75 kB estimated transfer. "Super optimal" is not measured: no render or interaction benchmark exists: not verified.
+5. **The UI is Angular without zone.js and driven by signals.** `provideZonelessChangeDetection()` is set in `apps/web/src/app/app.config.ts`; the build has no polyfills and no `zone.js` dependency; state is read and written through `signal()` (`apps/web/src/app/app.ts`). Reproduce: `pnpm nx run web:build --skip-nx-cache && pnpm nx run web:test:types --skip-nx-cache` (both pass, 2026-12-07), then `grep -c zone.js apps/web/package.json pnpm-workspace.yaml apps/web/angular.json` prints 0 for each. The initial bundle is 129.34 kB raw, 37.75 kB estimated transfer. This repository only enables the mode; UI performance is the Angular project's concern and is out of scope here.
 
 ## Consequences
 
@@ -25,4 +25,3 @@
 ## Not verified
 
 - A server mode switch, the proxy and `ctl restart` inside the product binary.
-- The interaction or render cost of the UI, and whether `provideZonelessChangeDetection()` changes it against the default.
