@@ -71,7 +71,9 @@ test('an unknown argument exits 2 with a usage line', async () => {
       timeoutMs: 30_000,
     });
     expect(run.code).toBe(2);
-    expect(run.stderr).toStartWith('usage: ');
+    expect(run.stderr).toBe(
+      'usage: api-gateway [--service gateway|extension-host | ctl restart <service> | ctl status]\n',
+    );
     expect(run.stdout).toBe('');
   } finally {
     await rm(dir, { recursive: true, force: true });

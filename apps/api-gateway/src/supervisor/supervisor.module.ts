@@ -4,6 +4,9 @@ import { GATEWAY_CONFIG } from '../config/config.tokens.js';
 import { ChildProcessService } from './child-process.service.js';
 import { ProcessSignals } from './process-signals.service.js';
 import { ConfiguredRestartBudget } from './configured-restart-budget.js';
+import { CtlServer } from './ctl-server.service.js';
+import { CtlSocketPath } from './ctl-socket-path.service.js';
+import { OnDemandRestart } from './on-demand-restart.service.js';
 import { RestartGovernor } from './restart-governor.service.js';
 import { StdinCommandReader } from './stdin-command.reader.js';
 import { SupervisorIpc } from './supervisor-ipc.service.js';
@@ -27,6 +30,9 @@ export class SupervisorModule {
         SupervisorOutput,
         ProcessSignals,
         StdinCommandReader,
+        CtlSocketPath,
+        CtlServer,
+        OnDemandRestart,
         SupervisorService,
       ],
       exports: [SupervisorService],

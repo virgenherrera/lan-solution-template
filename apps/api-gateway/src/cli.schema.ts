@@ -6,6 +6,10 @@ export const cliSchema = z.union([
   z
     .tuple([z.literal('--service'), z.enum(CHILD_NAMES)])
     .transform(([, name]) => name),
+  z
+    .tuple([z.literal('ctl')])
+    .rest(z.string())
+    .transform(([, ...words]) => ({ ctl: words })),
 ]);
 
 export type CliCommand = z.infer<typeof cliSchema>;

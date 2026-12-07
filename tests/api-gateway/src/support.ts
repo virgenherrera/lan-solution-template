@@ -503,3 +503,14 @@ export const children = (statuses: () => Status[]) =>
   statuses()
     .filter((s) => s.state === 'running')
     .at(-1)!.children!;
+
+export const runCtl = (dir: string, words: string[]) =>
+  runUntilExit(dir, { args: ['ctl', ...words], timeoutMs: 20000 });
+
+export const ctlPids = (stdout: string) =>
+  Object.fromEntries(
+    [...stdout.matchAll(/^(\S+) pid=(\d+)$/gm)].map((m) => [
+      m[1],
+      Number(m[2]),
+    ]),
+  ) as Record<string, number>;

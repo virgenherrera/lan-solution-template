@@ -11,6 +11,9 @@ export class ChildSlot {
   readyTimer: Timer | undefined = undefined;
   stableTimer: Timer | undefined = undefined;
   restartTimer: Timer | undefined = undefined;
+  // On-demand restart (ctl): the exit of the old child is not a failure and takes no budget.
+  restarting = false;
+  readyWaiters: Array<() => void> = [];
 
   constructor(@Inject(RestartGovernor) readonly governor: RestartGovernor) {}
 

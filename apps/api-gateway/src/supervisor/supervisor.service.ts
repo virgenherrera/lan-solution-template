@@ -4,9 +4,12 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { Subject, firstValueFrom } from 'rxjs';
 import { GATEWAY_CONFIG } from '../config/config.tokens.js';
+import { ctlOk } from '../ctl.schema.js';
 import { EXIT_TEMPFAIL } from '../process/exit-codes.js';
 import { CHILD_REGISTRY } from './child-registry.js';
 import { ChildProcessService } from './child-process.service.js';
+import { CtlServer } from './ctl-server.service.js';
+import { OnDemandRestart } from './on-demand-restart.service.js';
 import { ProcessSignals } from './process-signals.service.js';
 import { StdinCommandReader } from './stdin-command.reader.js';
 import { SupervisorIpc } from './supervisor-ipc.service.js';
@@ -27,6 +30,8 @@ export class SupervisorService {
     @Inject(ProcessSignals) private readonly signals: ProcessSignals,
     @Inject(StdinCommandReader)
     private readonly stdin: StdinCommandReader,
+    @Inject(CtlServer) private readonly ctl: CtlServer,
+    @Inject(OnDemandRestart) private readonly onDemand: OnDemandRestart,
     @Inject(ModuleRef) private readonly modules: ModuleRef,
   ) {}
 
@@ -40,6 +45,16 @@ export class SupervisorService {
     this.signals.onStop((signal) => this.stop(signal));
     this.signals.onStdoutClosed(() => this.stop('stdout closed'));
     this.stdin.start((why) => this.stop(why));
+    await this.ctl.listen({
+      restart: (name) =>
+        this.onDemand.restart(name, (slot) => this.start(slot)),
+      status: () =>
+        ctlOk(
+          this.state.slots
+            .map((slot) => `${slot.spec.name} pid=${slot.proc?.pid ?? 'none'}`)
+            .join('\n'),
+        ),
+    });
     for (const slot of this.state.slots) this.start(slot);
     return exitCode;
   }
@@ -57,6 +72,7 @@ export class SupervisorService {
     const s = this.state;
     if (s.finished) return;
     s.finished = true;
+    this.ctl.close();
     for (const slot of s.slots) slot.clearTimers();
     clearTimeout(s.graceTimer);
     this.output.flush(() => this.exitCode$.next(code));
@@ -78,6 +94,7 @@ export class SupervisorService {
       this.output.emit('stopped');
       return this.finish(0);
     }
+    if (slot.restarting) return; // on-demand restart: ctl starts the new child, no budget taken
     this.output.log(`${slot.spec.name} ${pid ?? '?'} ${detail}`);
     const now = Date.now();
     if (slot.governor.exhausted(now)) {
@@ -110,6 +127,7 @@ export class SupervisorService {
     const s = this.state;
     slot.ready = true;
     clearTimeout(slot.readyTimer);
+    for (const wake of slot.readyWaiters.splice(0)) wake();
     if (s.stopping) return;
     slot.stableTimer = setTimeout(
       () => slot.governor.reset(),
