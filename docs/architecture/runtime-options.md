@@ -1,6 +1,6 @@
 # Runtime architecture options for small devices
 
-Goal (owner, 2026-12-04): find the most performant architecture for small devices (a Raspberry Pi, an old laptop with little RAM) that still lets a downstream product do what it needs: customizable extension logic and companion apps over a LAN. Nothing below is decided. Each row is an idea, what was measured for it and what is still open.
+Goal (owner, 2026-12-04): find the most performant architecture for small devices (a Raspberry Pi, an old laptop with little RAM) that still lets a downstream product do what it needs: customizable extension logic and companion apps over a LAN. The layout is decided in the last section (2026-12-07); the rows are the measured ideas. Each row is an idea, what was measured for it and what is still open.
 
 Method: linux/arm64 in Docker under a 512 MB cap, memory as per-process PSS from `/proc/<pid>/smaps_rollup` (RSS counts shared pages twice), 3 runs per number, one container at a time. macOS numbers are never used. Timings from containers are relative comparisons only: the CPU profile of a small device could not be calibrated reproducibly ([r2-device-profile](../evidence/r2-device-profile.md)). Real Raspberry hardware: not verified for any row.
 
@@ -17,3 +17,7 @@ Method: linux/arm64 in Docker under a 512 MB cap, memory as per-process PSS from
 The previous tree (`archive/pre-bun-reset`, `apps/sea-runtime/src/sea-entry.ts`) already loaded each role with `import('sea-services/<id>.js')`. The Bun rewrite imports every role statically (O3 above is the difference).
 
 Cold start (E7, `docs/evidence/r2-cold-start.md`, median exec to first `/api/health` 200, 5 runs per cell): the single compiled binary is the fastest (275 ms at `--cpus=2`, 865 ms at `--cpus=0.5`); runtime plus JS bundles costs 1.48-1.51x, bytecode 1.08-1.26x, the Nest supervisor-only runtime 1.70-1.79x; sizes on disk 114-119 MB for all four. Quota throttling is not a Raspberry Pi: compare variants, not absolute times. Every experiment of the R2 battery (E0-E7, E10) is now measured; nothing is left to run.
+
+## Decision (owner, 2026-12-07)
+
+Layout A: the sidecar stays one monolithic compiled binary, with load balancing only if needed and on-demand restart added to the supervisor. O2 and O3 (runtime plus JS bundles) stay measured and are not chosen. The UI is zoneless with signals. Details, evidence and what is not built: [ADR-008](adr/ADR-008-monolithic-sidecar-and-zoneless-ui.md).

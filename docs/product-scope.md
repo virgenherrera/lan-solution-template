@@ -10,7 +10,7 @@ What this repository is for, what it leaves out on purpose, and what earlier des
 - The desktop shell (Tauri) starts a sidecar that is a core runtime for first-party child processes; the gateway is the first child. The gateway also runs on its own as one self-contained binary.
 - This is the direction accepted on 2026-12-02 in [ADR-006](architecture/adr/ADR-006-http-same-origin-on-the-lan.md). The gateway implements its transport part: plain http by default, https only from configured files, no generated CA; the desktop window follows that scheme and has no Trust CA item. The sidecar as a core runtime is not built yet ([overview.md](architecture/overview.md)).
 - The project is a reference that nobody consumes yet, so there is no backward compatibility and no obligation to keep any technology.
-- One question drives the proof of concept: can Bun `build --compile`, Nx and the rest of the stack deliver that single binary with nothing to build before running the project? [ADR-001](architecture/adr/ADR-001-bun-compile-runtime.md) answers it with measured evidence.
+- One question drives the proof of concept: can Bun `build --compile`, Nx and the rest of the stack deliver that single binary with nothing to build before running the project? [ADR-001](architecture/adr/ADR-001-bun-compile-runtime.md) answers it with measured evidence. The sidecar stays that one binary, and the UI is zoneless with signals: [ADR-008](architecture/adr/ADR-008-monolithic-sidecar-and-zoneless-ui.md).
 
 ## Out of scope
 

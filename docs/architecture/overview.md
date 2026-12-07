@@ -22,7 +22,7 @@ web
 | Project | Path | Role |
 |---|---|---|
 | `api-gateway` | `apps/api-gateway` | Nest application on Bun. Serves `/api/*` and the embedded Angular assets. |
-| `web` | `apps/web` | Angular application. Built into `apps/web/dist/web/browser`. |
+| `web` | `apps/web` | Angular application, zoneless (no zone.js) and driven by signals ([ADR-008](adr/ADR-008-monolithic-sidecar-and-zoneless-ui.md)). Built into `apps/web/dist/web/browser`. |
 | `migrations` | `tools/migrations` | The SQLite schema as TypeScript (`sqlite/`) and the generator that writes the SQL, manifests and expected schema into `apps/api-gateway`. drizzle is a dev dependency of this package only ([ADR-005](adr/ADR-005-migrations-as-code.md)). |
 | `api-gateway-e2e` | `tests/api-gateway` | Black-box tests against the compiled binary. |
 | `desktop` | `apps/desktop` | Tauri 2 host (Rust) for the sidecar; `src-tauri/`. |

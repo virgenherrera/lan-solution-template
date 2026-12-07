@@ -211,3 +211,26 @@ flowchart LR
   ci --> e2e[test:e2e]
   ci --> aud[securityCheck]
 ```
+
+## 12. Target shape: one monolithic sidecar (ADR-008)
+
+Source: [ADR-008](adr/ADR-008-monolithic-sidecar-and-zoneless-ui.md). Solid boxes exist in the tree; dashed boxes are not built.
+
+```mermaid
+flowchart TD
+  host[Tauri host or a service manager] -->|spawns| bin
+  subgraph bin[one compiled binary, roles by argv]
+    sup[supervisor: migrates once, launches and restarts]
+    lb[load balancer: TCP proxy, only if needed]:::notbuilt
+    ctl[ctl restart over a unix socket]:::notbuilt
+    sup --> g1[gateway]
+    sup --> g2[gateway, second instance]:::notbuilt
+    sup --> x[extension-host]
+    lb --> g1
+    lb --> g2
+    ctl --> sup
+  end
+  ui[Angular UI: zoneless, signals] -->|http, one origin| lb
+  ui -.->|today, one gateway| g1
+  classDef notbuilt stroke-dasharray: 5 5
+```
