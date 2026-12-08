@@ -68,6 +68,6 @@ Threshold that would reopen it (all values are parameters the owner sets; none i
 | Hardware   | Raspberry Pi 4 class and the owner's minimum device (not measured)                                                                                     |
 | Method     | Load generator on another LAN host, `ps -o %cpu,rss` every 5 s, `Pss` from `/proc/<pid>/smaps_rollup`, at least 3 runs                                 |
 
-Next experiment, not run: with the compiled binary on the target device, run `pnpm dlx autocannon -c N -d 60 -j http://<device>:<port>/<read-endpoint>` for N = 1, 5, 10, 20 from a second LAN host, sampling CPU and RSS. Result: not verified (no target device in this environment).
+Next experiment, not run: with the compiled binary on the target device, run `pnpm dlx autocannon -c N -d 60 -j http://<device>:<port>/<read-endpoint>` for N = 1, 5, 10, 20 from a second LAN host, sampling CPU and RSS. First run on a laptop (not the target device) is in [single-gateway-load](single-gateway-load.md): the vector scan endpoint is CPU-bound on one core at about 300 requests per second; the run on the target device is still not verified (no such device in this environment).
 
 Weakest premise: the load model (terminals times a per-terminal rate) has no measured factor. If the real workload is read-heavy and CPU-bound at low terminal counts, this verdict is wrong.

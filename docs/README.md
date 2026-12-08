@@ -47,7 +47,7 @@ Every doc states a fact only when a command or test in this repository reproduce
 | [quality-gates.md](quality-gates.md) | Echo script system, script taxonomy, workspace matrix, pipeline order, pre-commit and pre-push split. |
 | [ci-guide.md](ci-guide.md) | Commands a pipeline can call, their requirements, and what the implementer decides. |
 | [roadmap.md](roadmap.md) | What the old design had that is not built, and checks never run. |
-| [evidence/](evidence/) | Gate results G1-G5 (`g1-sqlite-vector.md` to `g5-ts-cosine.md`) the extension probes ([extension-probes.md](evidence/extension-probes.md)) and the edge point-of-sale market research on whether a balancer is needed ([edge-pos-market-research.md](evidence/edge-pos-market-research.md)). The spike code was removed in M1; each file says where it is still readable. |
+| [evidence/](evidence/) | One gateway under load ([single-gateway-load.md](evidence/single-gateway-load.md)). Gate results G1-G5 (`g1-sqlite-vector.md` to `g5-ts-cosine.md`) the extension probes ([extension-probes.md](evidence/extension-probes.md)) and the edge point-of-sale market research on whether a balancer is needed ([edge-pos-market-research.md](evidence/edge-pos-market-research.md)). The spike code was removed in M1; each file says where it is still readable. |
 
 ## Not built
 
