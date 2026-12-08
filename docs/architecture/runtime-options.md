@@ -20,4 +20,4 @@ Cold start (E7, `docs/evidence/r2-cold-start.md`, median exec to first `/api/hea
 
 ## Decision (owner, 2026-12-07)
 
-Layout A: the sidecar stays one monolithic compiled binary, with load balancing only if needed and on-demand restart added to the supervisor. O2 and O3 (runtime plus JS bundles) stay measured and are not chosen. The UI is zoneless with signals. Details, evidence and what is not built: [ADR-008](adr/ADR-008-monolithic-sidecar-and-zoneless-ui.md).
+Layout A: the sidecar stays one monolithic compiled binary, with on-demand restart added to the supervisor. Load balancing (O6) is not built and not scheduled: [edge-pos-market-research](../evidence/edge-pos-market-research.md). O2 and O3 (runtime plus JS bundles) stay measured and are not chosen. The UI is zoneless with signals. Details, evidence and what is not built: [ADR-008](adr/ADR-008-monolithic-sidecar-and-zoneless-ui.md).
