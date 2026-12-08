@@ -1,0 +1,5 @@
+RESULT a run=2 health_ms=899 ready_ms=985
+--- a run 2 log
+{"kind":"status","state":"starting","childPid":74}
+supervisor: extension-host pong
+{"kind":"status","state":"running","childPid":74,"restarts":0,"children":{"gateway":74,"extension-host":88}}

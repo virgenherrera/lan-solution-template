@@ -1,0 +1,117 @@
+ENV kernel=7.0.14-linuxkit arch=aarch64 nproc=8 cgroup_cpu_max=200000 100000 mem_max=536870912
+VARIANT b0 begin 1796415099970
+ready b0 rc=0 alive=no
+--- b0.log
+usage: runtime [--service gateway|extension-host|migrate]
+usage: runtime [--service gateway|extension-host|migrate]
+worker id=1 exit code=2 signal=null
+worker id=2 exit code=2 signal=null
+RESULT {"bun":"1.4.5","phase":"b0-balanced","total":1000,"concurrency":8,"counts":{},"errors":{"ECONNREFUSED: connect ECONNREFUSED 127.0.0.1:3000":1000},"pids":{},"wall_ms":40,"processes":[]}
+client b0-balanced exit=0
+no worker id=2 pid in log
+RESULT {"bun":"1.4.5","phase":"b0-negctl","total":1000,"concurrency":8,"counts":{},"errors":{"ECONNREFUSED: connect ECONNREFUSED 127.0.0.1:3000":1000},"pids":{},"wall_ms":38,"processes":[]}
+client b0-negctl exit=0
+--- b0.log
+usage: runtime [--service gateway|extension-host|migrate]
+usage: runtime [--service gateway|extension-host|migrate]
+worker id=1 exit code=2 signal=null
+worker id=2 exit code=2 signal=null
+VARIANT b0 end 1796415101291
+VARIANT b begin 1796415101293
+ready b rc=0 alive=yes
+--- b.log
+listening w2 pid=59 port=3000 reusePort=false
+listening w1 pid=58 port=3000 reusePort=false
+worker id=2 pid=59 listening
+worker id=1 pid=58 listening
+listening primary pid=50
+RESULT {"bun":"1.4.5","phase":"b-balanced","total":1000,"concurrency":8,"counts":{"w2":505,"w1":495},"errors":{},"pids":{"w2":59,"w1":58},"wall_ms":121,"processes":[{"pid":50,"label":"cluster","pss_kb":7700},{"pid":58,"label":"cluster","pss_kb":24643},{"pid":59,"label":"cluster","pss_kb":26039}]}
+client b-balanced exit=0
+killed b worker id=2 pid=59
+RESULT {"bun":"1.4.5","phase":"b-negctl","total":1000,"concurrency":8,"counts":{"w1":1000},"errors":{},"pids":{"w1":58},"wall_ms":58,"processes":[{"pid":50,"label":"cluster","pss_kb":7846},{"pid":58,"label":"cluster","pss_kb":35586}]}
+client b-negctl exit=0
+--- b.log
+listening w2 pid=59 port=3000 reusePort=false
+listening w1 pid=58 port=3000 reusePort=false
+worker id=2 pid=59 listening
+worker id=1 pid=58 listening
+listening primary pid=50
+worker id=2 exit code=null signal=SIGKILL
+VARIANT b end 1796415103361
+VARIANT c begin 1796415103362
+ready c rc=0
+--- c-b1.log
+listening c-b1 pid=97 port=3101 reusePort=false
+--- c-b2.log
+listening c-b2 pid=98 port=3102 reusePort=false
+--- c-p.log
+listening proxy pid=115 port=3000 backends=3101,3102
+RESULT {"bun":"1.4.5","phase":"c-balanced","total":1000,"concurrency":8,"counts":{"c-b2":500,"c-b1":500},"errors":{},"pids":{"c-b2":98,"c-b1":97},"wall_ms":228,"processes":[{"pid":97,"label":"http:c-b1","pss_kb":23391},{"pid":98,"label":"http:c-b2","pss_kb":23487},{"pid":115,"label":"proxy:proxy","pss_kb":34212}]}
+client c-balanced exit=0
+killed c-b2 (alive=no)
+RESULT {"bun":"1.4.5","phase":"c-negctl","total":1000,"concurrency":8,"counts":{"c-b1":500},"errors":{"bad reply: \"\"":250,"ECONNRESET: read ECONNRESET":250},"pids":{"c-b1":97},"wall_ms":116,"processes":[{"pid":97,"label":"http:c-b1","pss_kb":27809},{"pid":115,"label":"proxy:proxy","pss_kb":37739}]}
+client c-negctl exit=0
+--- c-p.log
+listening proxy pid=115 port=3000 backends=3101,3102
+VARIANT c end 1796415105415
+VARIANT d begin 1796415105417
+ready d-1 rc=0 alive=yes
+ready d-2 rc=0 alive=yes
+--- d-1.log
+listening d1 pid=147 port=3000 reusePort=true
+--- d-2.log
+listening d2 pid=158 port=3000 reusePort=true
+alive d-1=yes d-2=yes
+RESULT {"bun":"1.4.5","phase":"d-balanced","total":1000,"concurrency":8,"counts":{"d1":488,"d2":512},"errors":{},"pids":{"d1":147,"d2":158},"wall_ms":60,"processes":[{"pid":147,"label":"bun:d1","pss_kb":13483},{"pid":158,"label":"bun:d2","pss_kb":13507}]}
+client d-balanced exit=0
+killed d-2 (alive=no)
+RESULT {"bun":"1.4.5","phase":"d-negctl","total":1000,"concurrency":8,"counts":{"d1":1000},"errors":{},"pids":{"d1":147},"wall_ms":56,"processes":[{"pid":147,"label":"bun:d1","pss_kb":13430}]}
+client d-negctl exit=0
+VARIANT d end 1796415107233
+VARIANT sql-del begin 1796415107235
+SETUP {"db":"/tmp/sql-del.db","journal_mode":"delete","busy_timeout":5000}
+setup exit=0
+writer w1 exit=0
+writer w2 exit=0
+--- sql-del-w1.out
+WRITER {"id":"w1","pid":198,"ok":1000,"errors":{},"t_start":1796415108811,"t_end":1796415110334,"wall_ms":1523}
+--- sql-del-w2.out
+WRITER {"id":"w2","pid":199,"ok":1000,"errors":{},"t_start":1796415108811,"t_end":1796415111586,"wall_ms":2775}
+CHECK {"journal_mode":"delete","integrity":[{"integrity_check":"ok"}],"count":2000,"distinct_proc_seq":2000,"perProc":[{"proc":"w1","n":1000,"d":1000,"lo":1,"hi":1000},{"proc":"w2","n":1000,"d":1000,"lo":1,"hi":1000}]}
+check exit=0
+-rw-r--r-- 1 root root 172032 Dec  4 20:11 /tmp/sql-del.db
+VARIANT sql-del end 1796415111630
+VARIANT sql-wal begin 1796415111631
+SETUP {"db":"/tmp/sql-wal.db","journal_mode":"wal","busy_timeout":5000}
+setup exit=0
+writer w1 exit=0
+writer w2 exit=0
+--- sql-wal-w1.out
+WRITER {"id":"w1","pid":227,"ok":1000,"errors":{},"t_start":1796415113175,"t_end":1796415113691,"wall_ms":516}
+--- sql-wal-w2.out
+WRITER {"id":"w2","pid":228,"ok":1000,"errors":{},"t_start":1796415113175,"t_end":1796415113860,"wall_ms":685}
+CHECK {"journal_mode":"wal","integrity":[{"integrity_check":"ok"}],"count":2000,"distinct_proc_seq":2000,"perProc":[{"proc":"w1","n":1000,"d":1000,"lo":1,"hi":1000},{"proc":"w2","n":1000,"d":1000,"lo":1,"hi":1000}]}
+check exit=0
+-rw-r--r-- 1 root root 172032 Dec  4 20:11 /tmp/sql-wal.db
+VARIANT sql-wal end 1796415113905
+VARIANT ctl begin 1796415113906
+ready ctl rc=0
+--- ctl.log
+listening ctl1 pid=249 port=3000 reusePort=false
+RESULT {"bun":"1.4.5","phase":"ctl-single","total":1000,"concurrency":8,"counts":{"ctl1":1000},"errors":{},"pids":{"ctl1":249},"wall_ms":60,"processes":[{"pid":249,"label":"http:ctl1","pss_kb":39090}]}
+client ctl-single exit=0
+VARIANT ctl end 1796415114624
+VARIANT a begin 1796415114626
+ready a-1 rc=0 alive=yes
+ready a-2 rc=0 alive=no
+--- a-1.log
+listening a1 pid=269 port=3000 reusePort=true
+--- a-2.log
+error a2 EADDRINUSE: Failed to start server. Is port 3000 in use?
+alive a-1=yes a-2=no
+RESULT {"bun":"1.4.5","phase":"a-balanced","total":1000,"concurrency":8,"counts":{"a1":1000},"errors":{},"pids":{"a1":269},"wall_ms":60,"processes":[{"pid":269,"label":"http:a1","pss_kb":38832}]}
+client a-balanced exit=0
+killed a-2 (alive=no)
+RESULT {"bun":"1.4.5","phase":"a-negctl","total":1000,"concurrency":8,"counts":{"a1":1000},"errors":{},"pids":{"a1":269},"wall_ms":63,"processes":[{"pid":269,"label":"http:a1","pss_kb":36508}]}
+client a-negctl exit=0
+VARIANT a end 1796415116468

@@ -1,0 +1,63 @@
++ bun build --compile --target=bun-linux-arm64 /Users/hugovirgen/projects/nodejs/lan-solution-template/apps/api-gateway/src/main.ts --tsconfig-override /Users/hugovirgen/projects/nodejs/lan-solution-template/apps/api-gateway/tsconfig.json --outfile /var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/a/api-gateway --no-compile-autoload-dotenv --no-compile-autoload-bunfig --bytecode --format=esm --minify-syntax --minify-whitespace -e @nestjs/microservices -e @nestjs/microservices/* -e @nestjs/websockets/* -e class-validator -e class-transformer
+ [124ms]  minify  -1.78 MB (estimate)
+ [410ms]  bundle  944 modules
+ [185ms] compile  /var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/a/api-gateway bun-linux-aarch64-v1.4.5
+   [2ms]  minify
+   [1ms]  bundle  1 modules
+ [157ms] compile  /var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/b/runtime bun-linux-aarch64-v1.4.5
+Bundled 1 module in 3ms
+
+  extension-host.js  389 bytes  (entry point)
+
+Bundled 1042 modules in 64ms
+
+  migrate.js  2.14 MB  (entry point)
+
+Bundled 1309 modules in 80ms
+
+  gateway.js  2.66 MB  (entry point)
+
++ bun build --compile --target=bun-linux-arm64 /Users/hugovirgen/projects/nodejs/lan-solution-template/tools/spikes/r2-cold-start/../r1-js-services/runtime.ts --outfile /var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/c/runtime --no-compile-autoload-dotenv --no-compile-autoload-bunfig --format=esm --minify-syntax --minify-whitespace --bytecode
+  [17ms]  minify
+   [9ms]  bundle  1 modules
+ [177ms] compile  /var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/c/runtime bun-linux-aarch64-v1.4.5
++ bun build --target=bun --format=esm /Users/hugovirgen/projects/nodejs/lan-solution-template/tools/spikes/r2-cold-start/../r1-js-services/extension-host.ts --outfile /var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/c/services/extension-host.js
+Bundled 1 module in 3ms
+
+  extension-host.js  389 bytes  (entry point)
+
++ bun build --target=bun --format=esm /Users/hugovirgen/projects/nodejs/lan-solution-template/tools/spikes/r2-cold-start/../r1-js-services/migrate-entry.ts --tsconfig-override /Users/hugovirgen/projects/nodejs/lan-solution-template/apps/api-gateway/tsconfig.json --outfile /var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/c/services/migrate.js --minify-syntax --minify-whitespace -e @nestjs/microservices -e @nestjs/microservices/* -e @nestjs/websockets/* -e class-validator -e class-transformer
+Bundled 1042 modules in 64ms
+
+  migrate.js  2.14 MB  (entry point)
+
++ bun build --target=bun --format=cjs --bytecode /Users/hugovirgen/projects/nodejs/lan-solution-template/tools/spikes/r2-cold-start/../r2-bytecode/gateway-entry.ts --tsconfig-override /Users/hugovirgen/projects/nodejs/lan-solution-template/apps/api-gateway/tsconfig.json --outdir /var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/c/services --entry-naming gateway.js --minify-syntax --minify-whitespace -e @nestjs/microservices -e @nestjs/microservices/* -e @nestjs/websockets/* -e class-validator -e class-transformer
+Bundled 1313 modules in 458ms
+
+  gateway.js      2.67 MB  (entry point)
+  gateway.js.jsc  4.44 MB  (bytecode)
+
+   [2ms]  minify
+   [1ms]  bundle  1 modules
+ [152ms] compile  /var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/d/runtime bun-linux-aarch64-v1.4.5
+Bundled 1 module in 2ms
+
+  extension-host.js  389 bytes  (entry point)
+
+Bundled 1042 modules in 57ms
+
+  migrate.js  2.14 MB  (entry point)
+
+Bundled 1309 modules in 74ms
+
+  gateway.js  2.66 MB  (entry point)
+
++ bun build --target=bun --format=esm /Users/hugovirgen/projects/nodejs/lan-solution-template/tools/spikes/r2-cold-start/../r2-nest-supervisor-only/supervisor.ts --outfile /var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/d/services/supervisor.js --tsconfig-override /Users/hugovirgen/projects/nodejs/lan-solution-template/apps/api-gateway/tsconfig.json --minify-syntax --minify-whitespace -e @nestjs/microservices -e @nestjs/microservices/* -e @nestjs/websockets/* -e class-validator -e class-transformer
+Bundled 770 modules in 49ms
+
+  supervisor.js  1.91 MB  (entry point)
+
++ bun build --compile --target=bun-linux-arm64 /Users/hugovirgen/projects/nodejs/lan-solution-template/tools/spikes/r2-cold-start/../r2-nest-supervisor-only/runtime-v3.ts --outfile /var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/d/runtime --no-compile-autoload-dotenv --no-compile-autoload-bunfig --format=esm --minify-syntax --minify-whitespace
+   [4ms]  minify
+   [0ms]  bundle  1 modules
+ [120ms] compile  /var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/d/runtime bun-linux-aarch64-v1.4.5

@@ -1,0 +1,34 @@
+== health_ms (ms)
+cpus2 a: runs[275 277 267 283 272 ] n=5 min=267 median=275 max=283 ratio_to_a=1.00
+cpus2 b: runs[403 417 411 408 413 ] n=5 min=403 median=411 max=417 ratio_to_a=1.49
+cpus2 c: runs[356 351 347 344 338 ] n=5 min=338 median=347 max=356 ratio_to_a=1.26
+cpus2 d: runs[484 494 480 482 505 ] n=5 min=480 median=484 max=505 ratio_to_a=1.76
+cpus1 a: runs[373 411 371 366 401 ] n=5 min=366 median=373 max=411 ratio_to_a=1.00
+cpus1 b: runs[553 571 573 566 514 ] n=5 min=514 median=566 max=573 ratio_to_a=1.51
+cpus1 c: runs[433 434 412 454 416 ] n=5 min=412 median=433 max=454 ratio_to_a=1.16
+cpus1 d: runs[671 699 647 688 634 ] n=5 min=634 median=671 max=699 ratio_to_a=1.79
+cpus0.5 a: runs[865 899 847 882 859 ] n=5 min=847 median=865 max=899 ratio_to_a=1.00
+cpus0.5 b: runs[1161 1335 1244 1315 1286 ] n=5 min=1161 median=1286 max=1335 ratio_to_a=1.48
+cpus0.5 c: runs[1029 978 911 939 898 ] n=5 min=898 median=939 max=1029 ratio_to_a=1.08
+cpus0.5 d: runs[1449 1509 1442 1476 1544 ] n=5 min=1442 median=1476 max=1544 ratio_to_a=1.70
+pi4quota a: runs[3528 3388 3554 3566 3544 ] n=5 min=3388 median=3544 max=3566 ratio_to_a=1.00
+pi4quota b: runs[6002 6073 5870 5002 5888 ] n=5 min=5002 median=5888 max=6073 ratio_to_a=1.66
+pi4quota c: runs[3783 4147 3761 3961 4118 ] n=5 min=3761 median=3961 max=4147 ratio_to_a=1.11
+pi4quota d: runs[5542 7255 7305 7047 7277 ] n=5 min=5542 median=7255 max=7305 ratio_to_a=2.04
+== ready_ms (ms)
+cpus2 a: runs[285 287 275 293 280 ] n=5 min=275 median=285 max=293 ratio_to_a=1.00
+cpus2 b: runs[413 426 420 417 421 ] n=5 min=413 median=420 max=426 ratio_to_a=1.47
+cpus2 c: runs[366 361 355 354 348 ] n=5 min=348 median=355 max=366 ratio_to_a=1.24
+cpus2 d: runs[495 504 490 491 514 ] n=5 min=490 median=495 max=514 ratio_to_a=1.73
+cpus1 a: runs[384 421 381 374 449 ] n=5 min=374 median=384 max=449 ratio_to_a=1.00
+cpus1 b: runs[564 580 581 575 524 ] n=5 min=524 median=575 max=581 ratio_to_a=1.49
+cpus1 c: runs[443 491 421 462 425 ] n=5 min=421 median=443 max=491 ratio_to_a=1.15
+cpus1 d: runs[680 710 657 698 643 ] n=5 min=643 median=680 max=710 ratio_to_a=1.77
+cpus0.5 a: runs[878 985 933 895 869 ] n=5 min=869 median=895 max=985 ratio_to_a=1.00
+cpus0.5 b: runs[1173 1346 1254 1326 1297 ] n=5 min=1173 median=1297 max=1346 ratio_to_a=1.44
+cpus0.5 c: runs[1042 1052 995 1015 907 ] n=5 min=907 median=1015 max=1052 ratio_to_a=1.13
+cpus0.5 d: runs[1461 1593 1455 1554 1629 ] n=5 min=1455 median=1554 max=1629 ratio_to_a=1.73
+pi4quota a: runs[3517 3294 3648 3755 3531 ] n=5 min=3294 median=3531 max=3755 ratio_to_a=1.00
+pi4quota b: runs[6011 6164 6066 5185 5986 ] n=5 min=5185 median=6011 max=6164 ratio_to_a=1.70
+pi4quota c: runs[3893 4247 3855 4060 4223 ] n=5 min=3855 median=4060 max=4247 ratio_to_a=1.14
+pi4quota d: runs[5645 7352 7402 7147 7370 ] n=5 min=5645 median=7352 max=7402 ratio_to_a=2.08

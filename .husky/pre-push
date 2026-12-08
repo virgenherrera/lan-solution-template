@@ -1,0 +1,15 @@
+echo '
+INFO: This project has a pre-push hook that runs test:static, and test:types for every project except desktop.
+The desktop host is not typechecked here: its test:types needs Rust and a 97 MB gateway compile. Run `pnpm run test:types` or `pnpm run test:doctor` to cover desktop.
+test:e2e and test:doctor are not run here: run them manually (desktop e2e needs Rust and a window server).
+If necessary, you can disable this with the "--no-verify" flag during the push.
+Example:
+    "git push --no-verify"
+'
+
+pnpm run test:static && \
+pnpm run test:types:quick || \
+{
+  echo "ERROR: Pre-push checks failed. Please address issues before pushing."
+  exit 1
+}

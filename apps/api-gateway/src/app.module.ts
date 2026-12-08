@@ -1,8 +1,11 @@
 import { Module } from '@nestjs/common';
-import { CoreModule } from './modules/core.module.js';
-import { HealthModule } from './modules/health.module.js';
+import { StderrLog } from './log/stderr-log.service.js';
+import { HealthController } from './health/health.controller.js';
+import { VectorsModule } from './vectors/vectors.module.js';
 
 @Module({
-  imports: [CoreModule, HealthModule],
+  imports: [VectorsModule],
+  controllers: [HealthController],
+  providers: [StderrLog],
 })
 export class AppModule {}

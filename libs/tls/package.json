@@ -1,0 +1,34 @@
+{
+  "name": "@lan-solution-template/tls",
+  "version": "0.0.0",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "nx": {
+    "name": "tls",
+    "targets": {
+      "test:types": {
+        "executor": "nx:run-commands",
+        "cache": true,
+        "dependsOn": [],
+        "outputs": [],
+        "options": {
+          "command": "tsc --noEmit -p tsconfig.json",
+          "cwd": "{projectRoot}"
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:"
+  },
+  "scripts": {
+    "test:static": "oxlint --type-aware src/"
+  }
+}

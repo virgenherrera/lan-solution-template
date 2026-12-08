@@ -1,0 +1,7 @@
+--- server.log
+ready
+--- load.out
+{"role":"load","searches":233,"errors":0,"searches_per_s":38.83,"search_p50_ms":82.2,"search_p95_ms":176.6}
+--- health.out
+{"role":"health","n":120,"p50_ms":125.03,"p95_ms":162.58,"p99_ms":176.76,"max_ms":197.54}
+RUN variant=v0 size=10000 pss_idle_kb=46543 pss_end_kb=39314

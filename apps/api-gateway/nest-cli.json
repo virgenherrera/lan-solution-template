@@ -3,12 +3,6 @@
   "collection": "@nestjs/schematics",
   "sourceRoot": "src",
   "compilerOptions": {
-    "deleteOutDir": true,
-    "builder": {
-      "type": "rspack",
-      "options": {
-        "configPath": "../../tools/rspack/nest.config.ts"
-      }
-    }
+    "deleteOutDir": true
   }
 }

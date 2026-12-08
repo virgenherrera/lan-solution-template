@@ -1,0 +1,45 @@
+df before: /dev/disk3s1s1   460Gi    13Gi    36Gi    27%    487k  377M    0%   /
+Bundled 770 modules in 58ms
+
+  supervisor.js  1.91 MB  (entry point)
+
+   [2ms]  minify
+   [1ms]  bundle  1 modules
+  [80ms] compile  /var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gau0rwNR/r2-ctl.Oo8BUn/base/runtime bun-linux-aarch64-v1.4.5
+Bundled 770 modules in 61ms
+
+  supervisor.js  1.91 MB  (entry point)
+
+   [2ms]  minify
+   [1ms]  bundle  1 modules
+  [78ms] compile  /var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gau0rwNR/r2-ctl.Oo8BUn/ctl/runtime bun-linux-aarch64-v1.4.5
+-rwxr-xr-x@ 1 hugovirgen  staff  109300728 Dec  5 07:33 /var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gau0rwNR/r2-ctl.Oo8BUn/base/runtime
+-rwxr-xr-x@ 1 hugovirgen  staff  109300728 Dec  5 07:33 /var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gau0rwNR/r2-ctl.Oo8BUn/ctl/runtime
+
+/var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gau0rwNR/r2-ctl.Oo8BUn/base/services:
+total 13120
+-rw-r--r--@ 1 hugovirgen  staff      389 Dec  5 07:33 extension-host.js
+-rw-r--r--@ 1 hugovirgen  staff  2657546 Dec  5 07:33 gateway.js
+-rw-r--r--@ 1 hugovirgen  staff  2140939 Dec  5 07:33 migrate.js
+-rw-r--r--@ 1 hugovirgen  staff  1911158 Dec  5 07:33 supervisor.js
+
+/var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gau0rwNR/r2-ctl.Oo8BUn/ctl/services:
+total 13120
+-rw-r--r--@ 1 hugovirgen  staff      389 Dec  5 07:33 extension-host.js
+-rw-r--r--@ 1 hugovirgen  staff  2657546 Dec  5 07:33 gateway.js
+-rw-r--r--@ 1 hugovirgen  staff  2140939 Dec  5 07:33 migrate.js
+-rw-r--r--@ 1 hugovirgen  staff  1912731 Dec  5 07:33 supervisor.js
+run01-c1-base-unthrottled waited_s=40 load1_before=1.99 load1_after=1.91 lines=      14 result_lines=1
+run02-c1-ctl-unthrottled waited_s=0 load1_before=1.91 load1_after=2.01 lines=      96 result_lines=1
+run03-c1-ctl-onethread waited_s=6 load1_before=1.85 load1_after=1.80 lines=      96 result_lines=1
+run04-c2-base-unthrottled waited_s=0 load1_before=1.80 load1_after=1.82 lines=      10 result_lines=1
+run05-c2-ctl-unthrottled waited_s=0 load1_before=1.82 load1_after=1.83 lines=      96 result_lines=1
+run06-c2-ctl-onethread waited_s=0 load1_before=1.83 load1_after=1.59 lines=      92 result_lines=1
+run07-c3-base-unthrottled waited_s=0 load1_before=1.59 load1_after=1.54 lines=      10 result_lines=1
+run08-c3-ctl-unthrottled waited_s=0 load1_before=1.54 load1_after=1.46 lines=      96 result_lines=1
+run09-c3-ctl-onethread waited_s=0 load1_before=1.46 load1_after=1.62 lines=      92 result_lines=1
+df after: /dev/disk3s1s1   460Gi    13Gi    36Gi    27%    487k  374M    0%   /
+
+real	2m30.628s
+user	0m1.229s
+sys	0m1.892s

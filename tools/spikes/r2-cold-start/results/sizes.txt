@@ -1,0 +1,55 @@
+SIZE a api-gateway 117754872 services_bytes=0 total_kb=121276
+SIZE b runtime 109300728 services_bytes=4812800 total_kb=125976
+SIZE c runtime 109562872 services_bytes=9256960 total_kb=130316
+SIZE d runtime 109300728 services_bytes=6725632 total_kb=127844
+121276	/var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/a/
+125976	/var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/b/
+130316	/var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/c/
+127844	/var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/d/
+/var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/a:
+-rwxr-xr-x@ 1 hugovirgen  staff  117754872 Dec  5 12:49 api-gateway
+drwxr-xr-x@ 3 hugovirgen  staff         96 Dec  5 12:49 config
+
+/var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/a/config:
+-rw-r--r--@ 1 hugovirgen  staff  317 Dec  5 12:49 config.json
+
+/var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/b:
+drwxr-xr-x@ 3 hugovirgen  staff         96 Dec  5 12:49 config
+-rwxr-xr-x@ 1 hugovirgen  staff  109300728 Dec  5 12:49 runtime
+drwxr-xr-x@ 5 hugovirgen  staff        160 Dec  5 12:49 services
+
+/var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/b/config:
+-rw-r--r--@ 1 hugovirgen  staff  317 Dec  5 12:49 config.json
+
+/var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/b/services:
+-rw-r--r--@ 1 hugovirgen  staff      389 Dec  5 12:49 extension-host.js
+-rw-r--r--@ 1 hugovirgen  staff  2661824 Dec  5 12:49 gateway.js
+-rw-r--r--@ 1 hugovirgen  staff  2142530 Dec  5 12:49 migrate.js
+
+/var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/c:
+drwxr-xr-x@ 3 hugovirgen  staff         96 Dec  5 12:49 config
+-rwxr-xr-x@ 1 hugovirgen  staff  109562872 Dec  5 12:49 runtime
+drwxr-xr-x@ 6 hugovirgen  staff        192 Dec  5 12:49 services
+
+/var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/c/config:
+-rw-r--r--@ 1 hugovirgen  staff  317 Dec  5 12:49 config.json
+
+/var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/c/services:
+-rw-r--r--@ 1 hugovirgen  staff      389 Dec  5 12:49 extension-host.js
+-rw-r--r--@ 1 hugovirgen  staff  2668087 Dec  5 12:49 gateway.js
+-rw-r--r--@ 1 hugovirgen  staff  4435120 Dec  5 12:49 gateway.js.jsc
+-rw-r--r--@ 1 hugovirgen  staff  2142530 Dec  5 12:49 migrate.js
+
+/var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/d:
+drwxr-xr-x@ 3 hugovirgen  staff         96 Dec  5 12:49 config
+-rwxr-xr-x@ 1 hugovirgen  staff  109300728 Dec  5 12:49 runtime
+drwxr-xr-x@ 6 hugovirgen  staff        192 Dec  5 12:49 services
+
+/var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/d/config:
+-rw-r--r--@ 1 hugovirgen  staff  317 Dec  5 12:49 config.json
+
+/var/folders/8l/3wgfw0q14pb6wvs_q0r2qgjm0000gn/T/gpSpVMU3/gaK7Zhg2/r2-cold-start.GF9Fxv/d/services:
+-rw-r--r--@ 1 hugovirgen  staff      389 Dec  5 12:49 extension-host.js
+-rw-r--r--@ 1 hugovirgen  staff  2661824 Dec  5 12:49 gateway.js
+-rw-r--r--@ 1 hugovirgen  staff  2142530 Dec  5 12:49 migrate.js
+-rw-r--r--@ 1 hugovirgen  staff  1911158 Dec  5 12:49 supervisor.js

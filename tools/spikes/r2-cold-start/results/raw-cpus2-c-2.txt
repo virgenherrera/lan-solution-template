@@ -1,0 +1,7 @@
+RESULT c run=2 health_ms=351 ready_ms=361
+--- c run 2 log
+supervisor: migrate exit=0
+supervisor: started pid=11
+supervisor: extension-host ready pid=123
+supervisor: extension-host pong pid=123
+supervisor: gateway ready pid=115

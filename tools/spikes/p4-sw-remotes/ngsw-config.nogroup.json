@@ -1,0 +1,14 @@
+{
+  "index": "/p4/index.html",
+  "navigationUrls": ["/plugins/p4/**"],
+  "assetGroups": [
+    {
+      "name": "shell",
+      "installMode": "prefetch",
+      "resources": {
+        "files": ["/p4/index.html", "/p4/loader.js"]
+      }
+    }
+  ],
+  "dataGroups": []
+}

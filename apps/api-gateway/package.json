@@ -1,62 +1,86 @@
 {
-  "name": "api-gateway",
-  "version": "0.1.0",
+  "name": "@lan-solution-template/api-gateway",
+  "version": "0.0.1",
   "description": "",
   "author": "",
   "private": true,
-  "license": "PostgreSQL",
+  "license": "UNLICENSED",
   "type": "module",
   "scripts": {
-    "build": "nest build",
-    "clean": "rimraf dist",
-    "deploy": "nest deploy",
-    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
-    "start": "nest start",
-    "start:dev": "nest start --watch",
-    "start:debug": "nest start --debug --watch",
-    "start:prod": "node dist/main",
-    "lint": "oxlint --type-aware src/ test/",
-    "test": "pnpm run test:static && pnpm run test:dynamic",
-    "test:static": "tsc --noEmit -p tsconfig.json",
-    "test:dynamic": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
-    "package": "echo \"package: not defined for this package\""
+    "format": "prettier --write \"src/**/*.ts\"",
+    "test:static": "oxlint --type-aware src/"
+  },
+  "nx": {
+    "name": "api-gateway",
+    "targets": {
+      "test:types": {
+        "executor": "nx:run-commands",
+        "cache": true,
+        "dependsOn": [],
+        "outputs": [],
+        "options": {
+          "command": "tsc --noEmit -p tsconfig.json",
+          "cwd": "{projectRoot}"
+        }
+      },
+      "cleanup": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "dependsOn": [],
+        "outputs": [],
+        "options": {
+          "command": "pnpm dlx rimraf@6.1.4 ../../dist/api-gateway",
+          "cwd": "{projectRoot}"
+        }
+      },
+      "serve": {
+        "executor": "nx:run-commands",
+        "continuous": true,
+        "dependsOn": [],
+        "options": {
+          "command": "bun --watch src/main.ts",
+          "cwd": "{projectRoot}"
+        }
+      },
+      "build": {
+        "executor": "nx:run-commands",
+        "cache": true,
+        "dependsOn": [
+          "web:build"
+        ],
+        "inputs": [
+          "default",
+          "^default"
+        ],
+        "outputs": [
+          "{workspaceRoot}/dist/api-gateway"
+        ],
+        "options": {
+          "command": "bash compile.sh",
+          "cwd": "{projectRoot}"
+        }
+      }
+    }
   },
   "dependencies": {
-    "@nestjs/common": "catalog:nest",
-    "@nestjs/config": "catalog:",
-    "@nestjs/core": "catalog:nest",
-    "@nestjs/platform-node": "catalog:nest",
-    "@nestjs/terminus": "catalog:",
-    "nestjs-zod": "catalog:",
+    "@lan-solution-template/config": "workspace:*",
+    "@lan-solution-template/tls": "workspace:*",
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/platform-express": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:",
-    "service-registry": "workspace:*",
-    "shared-core": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@nestjs/cli": "catalog:nest",
-    "@nestjs/schematics": "catalog:nest",
-    "@nestjs/testing": "catalog:nest",
-    "@types/jest": "catalog:",
+    "@nestjs/cli": "catalog:",
+    "@nestjs/schematics": "catalog:",
+    "@types/bun": "catalog:",
+    "@types/express": "catalog:",
     "@types/node": "catalog:",
-    "@types/supertest": "catalog:",
-    "jest": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
     "prettier": "catalog:",
-    "rimraf": "catalog:",
-    "supertest": "catalog:",
-    "ts-jest": "catalog:",
     "typescript": "catalog:"
-  },
-  "nx": {
-    "targets": {
-      "build": {
-        "dependsOn": [
-          "^build"
-        ]
-      }
-    }
   }
 }

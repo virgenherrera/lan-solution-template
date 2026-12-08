@@ -1,0 +1,2 @@
+df before: /dev/disk3s1s1   460Gi    13Gi    36Gi    27%    487k  377M    0%   /
+df after: /dev/disk3s1s1   460Gi    13Gi    36Gi    27%    487k  374M    0%   /
